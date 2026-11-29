@@ -341,3 +341,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .astuce { margin: 0; padding: 12px 16px; border-radius: 12px; background: #fff8ea; color: #7a4e00; font-size: 14px; line-height: 1.5; }
 .champ.invalide select { border-color: #d92d20; }
 .alerte-ok { padding: 14px 18px; border-radius: 12px; background: #e4f6ec; color: #0f6b3f; font-size: 14px; font-weight: 600; }
+/* ===== Gestion des utilisateurs et entreprises (E3) ===== */
+.aide { font-size: 13px; font-weight: 400; color: var(--muted); }
+.actions-rapides { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.actions-rapides .btn { padding: 16px; text-align: center; border: 2px solid #cbd5e6; border-radius: 16px; }
+.actions-rapides .btn:first-child { border-color: var(--accent); color: var(--accent); }

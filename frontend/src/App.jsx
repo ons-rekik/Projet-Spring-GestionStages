@@ -9,6 +9,9 @@ import EspaceLayout from './espace/EspaceLayout.jsx'
 import RouteProtegee from './auth/RouteProtegee.jsx'
 import RedirectionEspace from './auth/RedirectionEspace.jsx'
 import Stages from './pages/admin/Stages.jsx'
+import Etudiants from './pages/admin/Etudiants.jsx'
+import Enseignants from './pages/admin/Enseignants.jsx'
+import Entreprises from './pages/admin/Entreprises.jsx'
 
 export default function App() {
     return (
@@ -33,6 +36,14 @@ export default function App() {
             <Route path="/espace/admin" element={<EspaceLayout />}>
                 <Route index element={<TableauDeBord />} />
                 <Route path="stages" element={<Stages />} />
+            </Route>
+
+            <Route path="/espace/admin" element={<EspaceLayout />}>
+                <Route index element={<TableauDeBord />} />
+                <Route path="stages" element={<Stages />} />
+                <Route path="etudiants" element={<Etudiants />} />
+                <Route path="enseignants" element={<Enseignants />} />
+                <Route path="entreprises" element={<Entreprises />} />
             </Route>
 
             <Route element={<RouteProtegee roles={['ENSEIGNANT']} />}>

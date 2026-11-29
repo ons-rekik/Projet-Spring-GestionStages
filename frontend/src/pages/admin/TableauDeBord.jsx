@@ -143,6 +143,11 @@ function Contenu({ stats, stages }) {
                     </div>
                 )}
             </section>
+            <section className="actions-rapides">
+                <Link to="/espace/admin/stages?filtre=sans" className="btn btn-outline">Affecter un encadrant</Link>
+                <Link to="/espace/admin/etudiants?nouveau=1" className="btn btn-outline">Ajouter un étudiant</Link>
+                <Link to="/espace/admin/entreprises?nouveau=1" className="btn btn-outline">Ajouter une entreprise</Link>
+            </section>
         </>
     )
 }
