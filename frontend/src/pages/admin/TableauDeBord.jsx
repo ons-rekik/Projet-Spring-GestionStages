@@ -5,6 +5,7 @@ import Icone from '../../components/Icone.jsx'
 import { useRequete } from '../../hooks/useRequete.js'
 import { initiales } from '../../utils/format.js'
 import { STATUTS } from '../../utils/statuts.js'
+import { Link } from 'react-router-dom'
 
 const charger = () => Promise.all([api.get('/statistiques'), api.get('/stages')])
 
@@ -32,6 +33,7 @@ export default function TableauDeBord() {
                     <h1>Bonjour {utilisateur.prenom}, voici l’état des stages</h1>
                     <p>Année universitaire 2026/2027 · Vue d’ensemble de l’administration</p>
                 </div>
+                <Link to="/espace/admin/stages?nouveau=1" className="btn btn-blanc">+ Nouveau stage</Link>
             </section>
 
             <EtatRequete chargement={chargement} erreur={erreur} onRecharger={recharger}>
@@ -104,6 +106,7 @@ function Contenu({ stats, stages }) {
                         sansEncadrant.map((s) => (
                             <div className="ligne-liste" key={s.id}>
                                 <div><b>{s.etudiantNomComplet}</b><small>{s.sujet}</small></div>
+                                <Link to="/espace/admin/stages?filtre=sans" className="btn btn-primary btn-sm">Affecter</Link>
                             </div>
                         ))
                     )}

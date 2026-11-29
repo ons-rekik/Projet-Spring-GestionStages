@@ -19,7 +19,7 @@ export function useRequete(chargeur) {
     }, [chargeur, compteur])
 
     const recharger = useCallback(() => {
-        setEtat((e) => ({ ...e, chargement: true }))
+        setEtat((e) => (e.donnees ? e : { ...e, erreur: '', chargement: true }))
         setCompteur((c) => c + 1)
     }, [])
 

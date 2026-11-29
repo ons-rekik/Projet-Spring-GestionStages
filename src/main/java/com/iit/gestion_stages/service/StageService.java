@@ -78,6 +78,10 @@ public class StageService {
         Enseignant enseignant = enseignantRepository.findById(dto.enseignantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Enseignant", dto.enseignantId()));
         stage.setEncadrant(enseignant);
+        // Règle métier : un stage en attente démarre dès qu'un encadrant lui est affecté.
+        if (stage.getStatut() == StatutStage.EN_ATTENTE) {
+            stage.setStatut(StatutStage.EN_COURS);
+        }
         return DtoMapper.toDto(stageRepository.save(stage));
     }
 
