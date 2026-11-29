@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Accès refusé</title>
+</head>
+<body>
+<section>
+    <div class="alert alert-danger">
+        <h1 class="h4">Accès refusé</h1>
+        <p class="mb-0">Votre rôle ne vous permet pas d'ouvrir cette page.</p>
+    </div>
+    <a th:href="@{/}" class="btn btn-outline-primary">Retour à l'accueil</a>
+</section>
+</body>
+</html>

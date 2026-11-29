@@ -9,7 +9,8 @@
         </button>
         <div class="collapse navbar-collapse" id="menu">
             <ul class="navbar-nav me-auto">
-                <li class="nav-item dropdown">
+                <li class="nav-item dropdown"
+                    th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ADMIN'}">
                     <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Administration</a>
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" th:href="@{/admin/etudiants}">Étudiants</a></li>
@@ -19,8 +20,25 @@
                         <li><a class="dropdown-item" th:href="@{/admin/affectations}">Affectations</a></li>
                     </ul>
                 </li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/enseignant/etudiants}">Espace enseignant</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/etudiant/stage}">Espace étudiant</a></li>
+                <li class="nav-item" th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ENSEIGNANT'}">
+                    <a class="nav-link" th:href="@{/enseignant/etudiants}">Espace enseignant</a></li>
+                <li class="nav-item" th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ETUDIANT'}">
+                    <a class="nav-link" th:href="@{/etudiant/stage}">Espace étudiant</a></li>
+            </ul>
+
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                <li class="nav-item" th:if="${utilisateurConnecte == null}">
+                    <a class="nav-link" th:href="@{/login}">Connexion</a>
+                </li>
+                <li class="nav-item text-white me-lg-3" th:if="${utilisateurConnecte != null}">
+                    <span th:text="${utilisateurConnecte.prenom + ' ' + utilisateurConnecte.nom}"></span>
+                    <span class="badge bg-light text-primary" th:text="${utilisateurConnecte.role}"></span>
+                </li>
+                <li class="nav-item" th:if="${utilisateurConnecte != null}">
+                    <form th:action="@{/deconnexion}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-light btn-sm">Déconnexion</button>
+                    </form>
+                </li>
             </ul>
         </div>
     </div>
