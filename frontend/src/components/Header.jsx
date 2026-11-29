@@ -1,7 +1,10 @@
 import { Link, NavLink } from 'react-router-dom'
 import logo from '../assets/logo-iit.png'
+import { useAuth } from '../auth/useAuth.js'
 
 export default function Header() {
+    const { utilisateur, deconnecter } = useAuth()
+
     return (
         <header className="header">
             <div className="header-in">
@@ -14,7 +17,14 @@ export default function Header() {
                     <Link to="/#faq">FAQ</Link>
                     <NavLink to="/contact">Contact</NavLink>
                 </nav>
-                <Link to="/connexion" className="btn btn-primary">Connexion</Link>
+                {utilisateur ? (
+                    <div className="header-user">
+                        <Link to="/espace" className="btn btn-outline btn-sm">Mon espace</Link>
+                        <button className="btn btn-primary btn-sm" onClick={deconnecter}>Déconnexion</button>
+                    </div>
+                ) : (
+                    <Link to="/connexion" className="btn btn-primary">Connexion</Link>
+                )}
             </div>
         </header>
     )

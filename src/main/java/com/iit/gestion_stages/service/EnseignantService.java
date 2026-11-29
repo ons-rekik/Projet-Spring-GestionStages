@@ -12,6 +12,7 @@ import com.iit.gestion_stages.repository.StageRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
 
@@ -23,6 +24,7 @@ public class EnseignantService {
     private final EnseignantRepository enseignantRepository;
     private final EtudiantRepository etudiantRepository;
     private final StageRepository stageRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public List<EnseignantDto> lister() {
         return enseignantRepository.findAll().stream().map(DtoMapper::toDto).toList();
@@ -77,7 +79,7 @@ public class EnseignantService {
         enseignant.setPrenom(dto.prenom());
         enseignant.setEmail(dto.email());
         if (dto.motDePasse() != null && !dto.motDePasse().isBlank()) {
-            enseignant.setMotDePasse(dto.motDePasse());
+            enseignant.setMotDePasse(passwordEncoder.encode(dto.motDePasse()));
         }
         enseignant.setSpecialite(dto.specialite());
         enseignant.setDepartement(dto.departement());

@@ -1,15 +1,36 @@
-import { Routes, Route } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import Accueil from './pages/Accueil.jsx'
 import Contact from './pages/Contact.jsx'
+import Connexion from './pages/Connexion.jsx'
+import EspaceProvisoire from './pages/EspaceProvisoire.jsx'
+import RouteProtegee from './auth/RouteProtegee.jsx'
+import RedirectionEspace from './auth/RedirectionEspace.jsx'
 
 export default function App() {
-  return (
-      <Routes>
-        <Route element={<Layout />}>
-          <Route path="/" element={<Accueil />} />
-            <Route path="/contact" element={<Contact />} />
-        </Route>
-      </Routes>
-  )
+    return (
+        <Routes>
+            <Route element={<Layout />}>
+                <Route path="/" element={<Accueil />} />
+                <Route path="/contact" element={<Contact />} />
+            </Route>
+
+            <Route path="/connexion" element={<Connexion />} />
+
+            <Route element={<RouteProtegee />}>
+                <Route path="/espace" element={<RedirectionEspace />} />
+            </Route>
+            <Route element={<RouteProtegee roles={['ADMIN']} />}>
+                <Route path="/espace/admin" element={<EspaceProvisoire titre="Administration" />} />
+            </Route>
+            <Route element={<RouteProtegee roles={['ENSEIGNANT']} />}>
+                <Route path="/espace/enseignant" element={<EspaceProvisoire titre="Enseignant" />} />
+            </Route>
+            <Route element={<RouteProtegee roles={['ETUDIANT']} />}>
+                <Route path="/espace/etudiant" element={<EspaceProvisoire titre="Étudiant" />} />
+            </Route>
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+    )
 }
