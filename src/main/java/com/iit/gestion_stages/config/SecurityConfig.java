@@ -104,16 +104,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /** Chaîne 2 : pages Thymeleaf, ressources statiques et front. Inchangées, ouvertes comme avant. */
-    @Bean
-    @Order(2)
-    public SecurityFilterChain webChain(HttpSecurity http) throws Exception {
-        http
-                .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
-        return http.build();
-    }
-
     private void nonAuthentifie(HttpServletRequest request, HttpServletResponse response,
                                 AuthenticationException ex) throws IOException {
         ecrireErreur(response, HttpStatus.UNAUTHORIZED, "Authentification requise ou jeton invalide");
