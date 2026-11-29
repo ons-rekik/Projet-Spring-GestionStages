@@ -8,6 +8,7 @@ import TableauDeBord from './pages/admin/TableauDeBord.jsx'
 import EspaceLayout from './espace/EspaceLayout.jsx'
 import RouteProtegee from './auth/RouteProtegee.jsx'
 import RedirectionEspace from './auth/RedirectionEspace.jsx'
+import Stages from './pages/admin/Stages.jsx'
 
 export default function App() {
     return (
@@ -28,6 +29,12 @@ export default function App() {
                     <Route index element={<TableauDeBord />} />
                 </Route>
             </Route>
+
+            <Route path="/espace/admin" element={<EspaceLayout />}>
+                <Route index element={<TableauDeBord />} />
+                <Route path="stages" element={<Stages />} />
+            </Route>
+
             <Route element={<RouteProtegee roles={['ENSEIGNANT']} />}>
                 <Route path="/espace/enseignant" element={<EspaceProvisoire titre="Enseignant" />} />
             </Route>
