@@ -4,6 +4,8 @@ import Accueil from './pages/Accueil.jsx'
 import Contact from './pages/Contact.jsx'
 import Connexion from './pages/Connexion.jsx'
 import EspaceProvisoire from './pages/EspaceProvisoire.jsx'
+import TableauDeBord from './pages/admin/TableauDeBord.jsx'
+import EspaceLayout from './espace/EspaceLayout.jsx'
 import RouteProtegee from './auth/RouteProtegee.jsx'
 import RedirectionEspace from './auth/RedirectionEspace.jsx'
 
@@ -20,8 +22,11 @@ export default function App() {
             <Route element={<RouteProtegee />}>
                 <Route path="/espace" element={<RedirectionEspace />} />
             </Route>
+
             <Route element={<RouteProtegee roles={['ADMIN']} />}>
-                <Route path="/espace/admin" element={<EspaceProvisoire titre="Administration" />} />
+                <Route path="/espace/admin" element={<EspaceLayout />}>
+                    <Route index element={<TableauDeBord />} />
+                </Route>
             </Route>
             <Route element={<RouteProtegee roles={['ENSEIGNANT']} />}>
                 <Route path="/espace/enseignant" element={<EspaceProvisoire titre="Enseignant" />} />
