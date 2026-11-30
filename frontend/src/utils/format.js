@@ -8,3 +8,9 @@ export function formaterDate(iso) {
     const [annee, mois, jour] = iso.split('-')
     return `${jour}/${mois}/${annee}`
 }
+
+export function formaterDateHeure(iso) {
+    if (!iso) return '—'
+    const [date, heure = ''] = iso.split('T')
+    return `${formaterDate(date)} à ${heure.slice(0, 5)}`
+}
