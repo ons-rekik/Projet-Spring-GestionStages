@@ -346,3 +346,24 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .actions-rapides { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 .actions-rapides .btn { padding: 16px; text-align: center; border: 2px solid #cbd5e6; border-radius: 16px; }
 .actions-rapides .btn:first-child { border-color: var(--accent); color: var(--accent); }
+/* ===== Espace enseignant (E4) ===== */
+.disposition-suivi { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
+.liste-stagiaires { display: flex; flex-direction: column; gap: 14px; }
+.carte-stagiaire { width: 100%; padding: 20px; text-align: left; border: 2px solid var(--line); border-radius: 18px; background: #fff; font: inherit; cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+.carte-stagiaire:hover { box-shadow: 0 10px 26px rgba(31, 79, 255, .12); }
+.carte-stagiaire.choisie { border-color: var(--accent); background: #f7f9ff; }
+.carte-stagiaire b { display: block; font: 800 16px 'Sora', sans-serif; color: var(--navy); }
+.carte-stagiaire small { display: block; margin: 2px 0 10px; font-size: 13px; color: var(--muted); }
+.detail-suivi { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.entete-detail { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+.entete-detail h2 { margin: 0 0 4px; }
+.entete-panneau { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.entete-panneau h2 { margin: 0; }
+.element-suivi { padding: 16px 0; border-top: 1px solid #e8ecf4; }
+.element-suivi:first-of-type { border-top: 0; padding-top: 0; }
+.element-suivi.ligne, .element-suivi .ligne { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+.element-suivi small, .meta { display: block; font-size: 13px; color: var(--muted); }
+.texte-suivi { margin: 8px 0 0; line-height: 1.6; }
+.recommandation { margin-top: 10px; padding: 10px 14px; border-radius: 12px; background: #e8eeff; font-size: 14px; }
+.badge-gris { background: #eef1f6; color: #4b5873; }
+@media (max-width: 900px) { .disposition-suivi { grid-template-columns: 1fr; } }

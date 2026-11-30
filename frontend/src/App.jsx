@@ -12,6 +12,7 @@ import Stages from './pages/admin/Stages.jsx'
 import Etudiants from './pages/admin/Etudiants.jsx'
 import Enseignants from './pages/admin/Enseignants.jsx'
 import Entreprises from './pages/admin/Entreprises.jsx'
+import MesStagiaires from './pages/enseignant/MesStagiaires.jsx'
 
 export default function App() {
     return (
@@ -47,7 +48,9 @@ export default function App() {
             </Route>
 
             <Route element={<RouteProtegee roles={['ENSEIGNANT']} />}>
-                <Route path="/espace/enseignant" element={<EspaceProvisoire titre="Enseignant" />} />
+                <Route path="/espace/enseignant" element={<EspaceLayout />}>
+                    <Route index element={<MesStagiaires />} />
+                </Route>
             </Route>
             <Route element={<RouteProtegee roles={['ETUDIANT']} />}>
                 <Route path="/espace/etudiant" element={<EspaceProvisoire titre="Étudiant" />} />
