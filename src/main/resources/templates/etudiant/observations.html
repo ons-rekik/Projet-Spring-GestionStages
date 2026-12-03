@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Observations de mon encadrant</title>
+</head>
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Observations de mon encadrant</h1>
+        <a th:href="@{/etudiant/stage}" class="btn btn-outline-secondary btn-sm">← Mon stage</a>
+    </div>
+
+    <!-- Rappel du stage -->
+    <p class="text-muted">
+        Stage : <strong th:text="${stage.sujet}"></strong> ·
+        Encadrant :
+        <span th:if="${stage.encadrantId != null}" th:text="${stage.encadrantNomComplet}"></span>
+        <span th:if="${stage.encadrantId == null}" class="badge bg-warning text-dark">Pas encore affecté</span>
+    </p>
+
+    <!-- Aucune observation -->
+    <div th:if="${#lists.isEmpty(observations)}" class="card card-body text-center text-muted py-5">
+        <p class="mb-0" th:if="${stage.encadrantId == null}">
+            Aucun encadrant ne vous est encore affecté : il n'y a pas d'observation pour le moment.
+        </p>
+        <p class="mb-0" th:if="${stage.encadrantId != null}">
+            Votre encadrant n'a pas encore ajouté d'observation.
+        </p>
+    </div>
+
+    <!-- Une carte par observation -->
+    <div class="card mb-3" th:each="o : ${observations}">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">
+                <span th:if="${o.auteurNomComplet != null}" th:text="${o.auteurNomComplet}"></span>
+                <span th:if="${o.auteurNomComplet == null}">Encadrant</span>
+            </span>
+            <span class="text-muted small" th:if="${o.date != null}"
+                  th:text="${#temporals.format(o.date, 'dd/MM/yyyy')}"></span>
+        </div>
+        <div class="card-body">
+            <p class="mb-0" style="white-space: pre-line;" th:text="${o.contenu}"></p>
+
+            <div class="alert alert-info mt-3 mb-0"
+                 th:if="${o.recommandation != null and !#strings.isEmpty(o.recommandation)}">
+                <strong>Recommandation :</strong>
+                <span style="white-space: pre-line;" th:text="${o.recommandation}"></span>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
