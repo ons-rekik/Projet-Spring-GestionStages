@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Mon avancement</title>
+</head>
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Avancement de mes travaux</h1>
+        <a th:href="@{/etudiant/stage}" class="btn btn-outline-secondary btn-sm">← Mon stage</a>
+    </div>
+
+    <!-- Rappel du stage -->
+    <p class="text-muted">
+        Stage : <strong th:text="${stage.sujet}"></strong> ·
+        Entreprise : <span th:text="${stage.entrepriseNom}"></span>
+    </p>
+
+    <!-- Progression globale -->
+    <div class="mb-4">
+        <div class="d-flex justify-content-between small text-muted mb-1">
+            <span>
+                <span th:text="${nbValidees}">0</span> étape(s) validée(s) sur
+                <span th:text="${#lists.size(etapes)}">0</span>
+                <span th:if="${nbEnAttente > 0}">
+                    · <span th:text="${nbEnAttente}">0</span> en attente de validation
+                </span>
+            </span>
+            <span th:text="${pourcentageValidees} + ' %'">0 %</span>
+        </div>
+        <div class="progress">
+            <div class="progress-bar bg-success" role="progressbar"
+                 th:style="'width: ' + ${pourcentageValidees} + '%'"></div>
+            <div class="progress-bar bg-warning" role="progressbar"
+                 th:style="'width: ' + ${pourcentageEnAttente} + '%'"></div>
+        </div>
+        <div class="small text-muted mt-1">
+            Vert : étapes validées par votre encadrant · Jaune : terminées, en attente de validation.
+        </div>
+    </div>
+
+    <!-- Liste des étapes -->
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle bg-white">
+            <thead class="table-light">
+            <tr>
+                <th>Étape</th>
+                <th>Description</th>
+                <th>Statut</th>
+                <th>Validation</th>
+                <th class="text-end">Déclarer</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${etapes}">
+                <td class="fw-semibold" th:text="${e.titre}"></td>
+                <td th:text="${e.description}"></td>
+                <td>
+                    <span class="badge" th:text="${e.statut}"
+                          th:classappend="${e.statut.name() == 'A_FAIRE'} ? 'bg-secondary' :
+                                          (${e.statut.name() == 'EN_COURS'} ? 'bg-primary' :
+                                          (${e.statut.name() == 'TERMINEE'} ? 'bg-warning text-dark' : 'bg-success'))"></span>
+                </td>
+                <td>
+                    <span th:if="${e.validee}" class="text-success fw-semibold">Validée ✔</span>
+                    <span th:if="${!e.validee and e.statut.name() == 'TERMINEE'}"
+                          class="text-muted small">En attente de votre encadrant</span>
+                    <span th:if="${!e.validee and e.statut.name() != 'TERMINEE'}"
+                          class="text-muted small">—</span>
+                </td>
+                <td class="text-end">
+                    <!-- Une étape validée ne peut plus être modifiée -->
+                    <form th:if="${!e.validee}"
+                          th:action="@{/etudiant/stages/{sid}/avancement/{id}(sid=${stage.id}, id=${e.id})}"
+                          method="post" class="d-inline-flex gap-1">
+                        <button th:if="${e.statut.name() != 'EN_COURS'}" type="submit"
+                                name="statut" value="EN_COURS"
+                                class="btn btn-sm btn-outline-primary"
+                                th:text="${e.statut.name() == 'TERMINEE'} ? 'Rouvrir (en cours)' : 'Commencer'"></button>
+                        <button th:if="${e.statut.name() != 'TERMINEE'}" type="submit"
+                                name="statut" value="TERMINEE"
+                                class="btn btn-sm btn-outline-success">Terminée</button>
+                    </form>
+                    <span th:if="${e.validee}" class="text-muted small">Verrouillée</span>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(etapes)}">
+                <td colspan="5" class="text-center text-muted py-4">
+                    Votre encadrant n'a pas encore défini d'étapes pour ce stage.
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>
