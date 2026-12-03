@@ -6,7 +6,10 @@
 </head>
 <body>
 <section>
-    <h1 class="h3 mb-3">Stages et statistiques</h1>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Stages et statistiques</h1>
+        <a th:href="@{/admin/stages/nouveau}" class="btn btn-primary">+ Nouveau stage</a>
+    </div>
 
     <!-- Statistiques -->
     <div class="row g-3 mb-3">
@@ -71,6 +74,7 @@
                 <th>Encadrant</th>
                 <th>Période</th>
                 <th>Statut</th>
+                <th class="text-end">Actions</th>
             </tr>
             </thead>
             <tbody>
@@ -93,9 +97,18 @@
                                           (${s.statut.name() == 'EN_COURS'} ? 'bg-primary' :
                                           (${s.statut.name() == 'TERMINE'} ? 'bg-warning text-dark' : 'bg-success'))"></span>
                 </td>
+                <td class="text-end text-nowrap">
+                    <a th:href="@{/admin/stages/{id}/modifier(id=${s.id})}"
+                       class="btn btn-sm btn-outline-primary">Modifier</a>
+                    <form th:action="@{/admin/stages/{id}/supprimer(id=${s.id})}" method="post"
+                          class="d-inline"
+                          onsubmit="return confirm('Supprimer ce stage ? Ses réunions, observations, étapes et livrables seront aussi supprimés.');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                    </form>
+                </td>
             </tr>
             <tr th:if="${#lists.isEmpty(stages)}">
-                <td colspan="6" class="text-center text-muted py-4">Aucun stage trouvé.</td>
+                <td colspan="7" class="text-center text-muted py-4">Aucun stage trouvé.</td>
             </tr>
             </tbody>
         </table>
