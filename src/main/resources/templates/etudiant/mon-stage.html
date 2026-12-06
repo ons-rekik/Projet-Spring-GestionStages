@@ -1,38 +1,38 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+      th:replace="~{layout/etudiant :: layout(~{::title}, ~{::section}, 'stage')}">
 <head>
     <title>Mon stage</title>
 </head>
 <body>
 <section>
-    <h1 class="h3 mb-3">Mon stage</h1>
 
-    <!-- Aucun stage attribué -->
-    <div th:if="${#lists.isEmpty(stages)}" class="card card-body text-center text-muted py-5">
-        <p class="mb-1 fs-5">Aucun stage ne vous a été attribué pour le moment.</p>
+    <div th:if="${#lists.isEmpty(stages)}" class="empty-state">
+        <i class="bi bi-briefcase"></i>
+        <p class="mb-1 fs-5 mt-2">Aucun stage ne vous a été attribué pour le moment.</p>
         <p class="mb-0 small">Le stage est créé par l'administration : contactez-la si vous pensez qu'il s'agit d'une erreur.</p>
     </div>
 
-    <!-- Un bloc par stage (en pratique, un seul) -->
-    <div class="card mb-4" th:each="v : ${stages}">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h2 class="h5 mb-0" th:text="${v.stage.sujet}">Sujet du stage</h2>
-            <span class="badge" th:text="${v.stage.statut}"
+    <div th:each="v : ${stages}" class="mb-4">
+
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+            <div>
+                <div class="text-muted small">Sujet du stage</div>
+                <h1 class="h4 mb-0" th:text="${v.stage.sujet}">Sujet du stage</h1>
+            </div>
+            <span class="badge rounded-pill fs-6" th:text="${v.stage.statut}"
                   th:classappend="${v.stage.statut.name() == 'EN_ATTENTE'} ? 'bg-secondary' :
                                   (${v.stage.statut.name() == 'EN_COURS'} ? 'bg-primary' :
                                   (${v.stage.statut.name() == 'TERMINE'} ? 'bg-warning text-dark' : 'bg-success'))"></span>
         </div>
 
-        <div class="card-body">
-            <div class="row g-4">
-
-                <!-- Informations générales -->
-                <div class="col-md-4">
-                    <h3 class="h6 text-uppercase text-muted">Stage</h3>
-                    <dl class="mb-0">
-                        <dt>Période</dt>
-                        <dd>
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <div class="tile">
+                    <span class="tile-ic"><i class="bi bi-calendar-event"></i></span>
+                    <div>
+                        <div class="tile-lab">Période</div>
+                        <div>
                             <span th:if="${v.stage.dateDebut != null}"
                                   th:text="${#temporals.format(v.stage.dateDebut, 'dd/MM/yyyy')}"></span>
                             <span th:if="${v.stage.dateDebut == null}" class="text-muted">Non définie</span>
@@ -40,85 +40,90 @@
                             <span th:if="${v.stage.dateFin != null}"
                                   th:text="${#temporals.format(v.stage.dateFin, 'dd/MM/yyyy')}"></span>
                             <span th:if="${v.stage.dateFin == null}" class="text-muted">Non définie</span>
-                        </dd>
-                        <dt>Statut</dt>
-                        <dd th:text="${v.stage.statut}"></dd>
-                    </dl>
-                </div>
-
-                <!-- Entreprise d'accueil -->
-                <div class="col-md-4">
-                    <h3 class="h6 text-uppercase text-muted">Entreprise d'accueil</h3>
-                    <dl class="mb-0">
-                        <dt>Nom</dt>
-                        <dd th:text="${v.entreprise.nom}"></dd>
-                        <dt>Secteur</dt>
-                        <dd th:text="${v.entreprise.secteur != null and !v.entreprise.secteur.isBlank()} ? ${v.entreprise.secteur} : '—'"></dd>
-                        <dt>Adresse</dt>
-                        <dd th:text="${v.entreprise.adresse != null and !v.entreprise.adresse.isBlank()} ? ${v.entreprise.adresse} : '—'"></dd>
-                        <dt>Tuteur en entreprise</dt>
-                        <dd th:text="${v.entreprise.tuteur != null and !v.entreprise.tuteur.isBlank()} ? ${v.entreprise.tuteur} : '—'"></dd>
-                        <dt>Contact</dt>
-                        <dd>
-                            <span th:if="${v.entreprise.email != null and !v.entreprise.email.isBlank()}"
-                                  th:text="${v.entreprise.email}"></span>
-                            <span th:if="${v.entreprise.telephone != null and !v.entreprise.telephone.isBlank()}"
-                                  th:text="${' · ' + v.entreprise.telephone}"></span>
-                            <span th:if="${(v.entreprise.email == null or v.entreprise.email.isBlank())
-                                           and (v.entreprise.telephone == null or v.entreprise.telephone.isBlank())}"
-                                  class="text-muted">—</span>
-                        </dd>
-                    </dl>
-                </div>
-
-                <!-- Encadrant -->
-                <div class="col-md-4">
-                    <h3 class="h6 text-uppercase text-muted">Encadrant (enseignant)</h3>
-                    <div th:if="${v.encadrant == null}">
-                        <span class="badge bg-warning text-dark">Pas encore affecté</span>
-                        <p class="small text-muted mt-2 mb-0">
-                            L'administration vous affectera un enseignant encadrant prochainement.
-                        </p>
+                        </div>
                     </div>
-                    <dl class="mb-0" th:if="${v.encadrant != null}">
-                        <dt>Nom</dt>
-                        <dd th:text="${v.encadrant.prenom + ' ' + v.encadrant.nom}"></dd>
-                        <dt>Email</dt>
-                        <dd th:text="${v.encadrant.email}"></dd>
-                        <dt>Spécialité</dt>
-                        <dd th:text="${v.encadrant.specialite != null and !v.encadrant.specialite.isBlank()} ? ${v.encadrant.specialite} : '—'"></dd>
-                        <dt>Département</dt>
-                        <dd th:text="${v.encadrant.departement != null and !v.encadrant.departement.isBlank()} ? ${v.encadrant.departement} : '—'"></dd>
-                    </dl>
                 </div>
             </div>
 
-            <hr>
+            <div class="col-md-4">
+                <div class="tile">
+                    <span class="tile-ic"><i class="bi bi-building"></i></span>
+                    <div>
+                        <div class="tile-lab">Entreprise</div>
+                        <div th:text="${v.entreprise.nom}">Entreprise</div>
+                    </div>
+                </div>
+            </div>
 
-            <!-- Progression des étapes -->
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <h3 class="h6 text-uppercase text-muted mb-0">Progression</h3>
-                <div class="d-flex flex-wrap gap-2">
-                    <a th:href="@{/etudiant/stages/{id}/avancement(id=${v.stage.id})}"
-                       class="btn btn-sm btn-outline-primary">Déclarer mon avancement</a>
-                    <a th:href="@{/etudiant/stages/{id}/livrables(id=${v.stage.id})}"
-                       class="btn btn-sm btn-outline-secondary">Mes livrables</a>
-                    <a th:href="@{/etudiant/stages/{id}/observations(id=${v.stage.id})}"
-                       class="btn btn-sm btn-outline-info">Observations de mon encadrant</a>
+            <div class="col-md-4">
+                <div class="tile">
+                    <span class="tile-ic"><i class="bi bi-graph-up"></i></span>
+                    <div class="flex-grow-1">
+                        <div class="tile-lab">Avancement</div>
+                        <div th:if="${v.nbEtapes == 0}" class="small text-muted">Aucune étape définie</div>
+                        <div th:if="${v.nbEtapes > 0}">
+                            <span class="fw-semibold" th:text="${v.pourcentage} + ' %'">0 %</span>
+                            <span class="small text-muted"
+                                  th:text="'(' + ${v.nbValidees} + '/' + ${v.nbEtapes} + ' validées)'"></span>
+                            <div class="progress mt-1" style="height: 6px;">
+                                <div class="progress-bar bg-success" role="progressbar"
+                                     th:style="'width: ' + ${v.pourcentage} + '%'"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div th:if="${v.nbEtapes == 0}" class="small text-muted">
-                Aucune étape de progression n'a encore été définie par votre encadrant.
-            </div>
-            <div th:if="${v.nbEtapes > 0}">
-                <div class="d-flex justify-content-between small text-muted mb-1">
-                    <span><span th:text="${v.nbValidees}">0</span> étape(s) validée(s) sur
-                          <span th:text="${v.nbEtapes}">0</span></span>
-                    <span th:text="${v.pourcentage} + ' %'">0 %</span>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header"><i class="bi bi-building me-2"></i>Entreprise d'accueil</div>
+                    <div class="card-body">
+                        <dl class="info-list mb-0">
+                            <dt>Nom</dt>
+                            <dd th:text="${v.entreprise.nom}"></dd>
+                            <dt>Secteur</dt>
+                            <dd th:text="${#strings.isEmpty(v.entreprise.secteur) ? '—' : v.entreprise.secteur}"></dd>
+                            <dt>Adresse</dt>
+                            <dd th:text="${#strings.isEmpty(v.entreprise.adresse) ? '—' : v.entreprise.adresse}"></dd>
+                            <dt>Tuteur en entreprise</dt>
+                            <dd th:text="${#strings.isEmpty(v.entreprise.tuteur) ? '—' : v.entreprise.tuteur}"></dd>
+                            <dt>Contact</dt>
+                            <dd>
+                                <span th:if="${!#strings.isEmpty(v.entreprise.email)}"
+                                      th:text="${v.entreprise.email}"></span>
+                                <span th:if="${!#strings.isEmpty(v.entreprise.telephone)}"
+                                      th:text="${' · ' + v.entreprise.telephone}"></span>
+                                <span th:if="${#strings.isEmpty(v.entreprise.email) and #strings.isEmpty(v.entreprise.telephone)}"
+                                      class="text-muted">—</span>
+                            </dd>
+                        </dl>
+                    </div>
                 </div>
-                <div class="progress">
-                    <div class="progress-bar bg-success" role="progressbar"
-                         th:style="'width: ' + ${v.pourcentage} + '%'"></div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header"><i class="bi bi-person-check me-2"></i>Encadrant (enseignant)</div>
+                    <div class="card-body">
+                        <div th:if="${v.encadrant == null}">
+                            <span class="badge bg-warning text-dark">Pas encore affecté</span>
+                            <p class="small text-muted mt-2 mb-0">
+                                L'administration vous affectera un enseignant encadrant prochainement.
+                            </p>
+                        </div>
+                        <dl class="info-list mb-0" th:if="${v.encadrant != null}">
+                            <dt>Nom</dt>
+                            <dd th:text="${v.encadrant.prenom + ' ' + v.encadrant.nom}"></dd>
+                            <dt>Email</dt>
+                            <dd th:text="${v.encadrant.email}"></dd>
+                            <dt>Spécialité</dt>
+                            <dd th:text="${#strings.isEmpty(v.encadrant.specialite) ? '—' : v.encadrant.specialite}"></dd>
+                            <dt>Département</dt>
+                            <dd th:text="${#strings.isEmpty(v.encadrant.departement) ? '—' : v.encadrant.departement}"></dd>
+                        </dl>
+                    </div>
                 </div>
             </div>
         </div>

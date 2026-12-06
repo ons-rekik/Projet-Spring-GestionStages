@@ -6,11 +6,14 @@
 </head>
 <body>
 <section>
-    <div class="alert alert-danger">
-        <h1 class="h4">Accès refusé</h1>
-        <p class="mb-0">Votre rôle ne vous permet pas d'ouvrir cette page.</p>
+    <div class="denied-card">
+        <i class="bi bi-shield-lock denied-ic"></i>
+        <h1 class="h4 mt-2">Accès refusé</h1>
+        <p class="text-muted">Votre rôle ne vous permet pas d'ouvrir cette page.</p>
+        <a th:href="@{/}" class="btn btn-primary">
+            <i class="bi bi-house me-1"></i>Retour à l'accueil
+        </a>
     </div>
-    <a th:href="@{/}" class="btn btn-outline-primary">Retour à l'accueil</a>
 </section>
 </body>
 </html>

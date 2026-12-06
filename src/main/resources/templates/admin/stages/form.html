@@ -6,20 +6,32 @@
 </head>
 <body>
 <section>
-    <h1 class="h3 mb-3" th:text="${stage.id == null} ? 'Nouveau stage' : 'Modifier le stage'"></h1>
+    <div class="page-head">
+        <div class="page-title">
+            <span class="page-ic"><i class="bi bi-briefcase"></i></span>
+            <div>
+                <h1 class="h4 mb-0" th:text="${stage.id == null} ? 'Nouveau stage' : 'Modifier le stage'"></h1>
+                <div class="page-sub">Les champs marqués * sont obligatoires</div>
+            </div>
+        </div>
+    </div>
 
     <form th:action="@{/admin/stages}" th:object="${stage}" method="post"
-          class="card card-body">
+          class="card card-body form-card">
         <input type="hidden" th:field="*{id}">
 
+        <h2 class="form-section"><i class="bi bi-card-text"></i>Sujet</h2>
         <div class="row g-3">
             <div class="col-12">
-                <label for="sujet" class="form-label">Sujet *</label>
+                <label for="sujet" class="form-label">Sujet du stage *</label>
                 <input type="text" id="sujet" th:field="*{sujet}" class="form-control"
                        th:classappend="${#fields.hasErrors('sujet')} ? 'is-invalid'">
                 <div class="invalid-feedback" th:errors="*{sujet}"></div>
             </div>
+        </div>
 
+        <h2 class="form-section"><i class="bi bi-people"></i>Participants</h2>
+        <div class="row g-3">
             <div class="col-md-6">
                 <label for="etudiantId" class="form-label">Étudiant *</label>
                 <select id="etudiantId" th:field="*{etudiantId}" class="form-select"
@@ -30,7 +42,7 @@
                 </select>
                 <div class="invalid-feedback" th:errors="*{etudiantId}"></div>
                 <div class="form-text text-warning" th:if="${#lists.isEmpty(etudiants)}">
-                    Aucun étudiant : ajoutez-en un dans le menu Administration.
+                    Aucun étudiant : ajoutez-en un depuis le menu Étudiants.
                 </div>
             </div>
 
@@ -43,10 +55,13 @@
                 </select>
                 <div class="invalid-feedback" th:errors="*{entrepriseId}"></div>
                 <div class="form-text text-warning" th:if="${#lists.isEmpty(entreprises)}">
-                    Aucune entreprise : ajoutez-en une dans le menu Administration.
+                    Aucune entreprise : ajoutez-en une depuis le menu Entreprises.
                 </div>
             </div>
+        </div>
 
+        <h2 class="form-section"><i class="bi bi-calendar-range"></i>Période</h2>
+        <div class="row g-3">
             <div class="col-md-6">
                 <label for="dateDebut" class="form-label">Date de début</label>
                 <input type="date" id="dateDebut" th:field="*{dateDebut}" class="form-control"
@@ -62,13 +77,14 @@
             </div>
         </div>
 
-        <div class="form-text mt-3" th:if="${stage.id == null}">
+        <div class="alert alert-info mt-4 mb-0" th:if="${stage.id == null}">
+            <i class="bi bi-info-circle me-1"></i>
             Le stage est créé avec le statut EN_ATTENTE. L'encadrant s'affecte ensuite depuis le menu Affectations.
         </div>
 
-        <div class="mt-4">
-            <button type="submit" class="btn btn-primary">Enregistrer</button>
-            <a th:href="@{/admin/stages}" class="btn btn-secondary">Annuler</a>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+            <a th:href="@{/admin/stages}" class="btn btn-outline-secondary"><i class="bi bi-x-lg me-1"></i>Annuler</a>
         </div>
     </form>
 </section>

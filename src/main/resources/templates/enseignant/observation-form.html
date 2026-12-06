@@ -6,23 +6,16 @@
 </head>
 <body>
 <section>
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 mb-0">Observations et recommandations</h1>
-        <a th:href="${stage.encadrantId != null} ? @{/enseignant/etudiants(enseignantId=${stage.encadrantId})} : @{/enseignant/etudiants}"
-           class="btn btn-outline-secondary btn-sm">← Mes étudiants</a>
+    <div class="page-head">
+        <div th:replace="~{fragments/composants :: titre('bi-chat-left-text', 'Observations et recommandations', 'Vos constats sur l\'avancement du stage')}"></div>
+        <a th:replace="~{fragments/composants :: retourEtudiants(${stage})}"></a>
     </div>
 
-    <!-- Rappel du stage -->
-    <p class="text-muted">
-        Étudiant : <strong th:text="${stage.etudiantNomComplet}"></strong> ·
-        Stage : <span th:text="${stage.sujet}"></span> ·
-        Entreprise : <span th:text="${stage.entrepriseNom}"></span>
-    </p>
+    <div th:replace="~{fragments/composants :: contexteStage(${stage})}"></div>
 
-    <!-- Formulaire d'ajout -->
     <form th:action="@{/enseignant/stages/{sid}/observations(sid=${stage.id})}" th:object="${observation}"
           method="post" class="card card-body mb-4">
-        <h2 class="h5 mb-3">Ajouter une observation</h2>
+        <h2 class="h5 mb-3"><i class="bi bi-plus-circle me-2"></i>Ajouter une observation</h2>
 
         <div class="row g-3">
             <div class="col-md-12">
@@ -43,39 +36,44 @@
         </div>
 
         <div class="mt-4">
-            <button type="submit" class="btn btn-primary">Ajouter</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Ajouter</button>
         </div>
     </form>
 
-    <!-- Historique -->
-    <h2 class="h5 mb-3">Historique (<span th:text="${#lists.size(observations)}">0</span>)</h2>
+    <h2 class="h5 mb-3">
+        <i class="bi bi-clock-history me-2"></i>Historique
+        (<span th:text="${#lists.size(observations)}">0</span>)
+    </h2>
 
     <div th:each="o : ${observations}" class="card mb-3">
         <div class="card-header d-flex justify-content-between align-items-center">
             <span>
+                <i class="bi bi-calendar3 me-1"></i>
                 <strong th:text="${#temporals.format(o.date, 'dd/MM/yyyy')}"></strong>
-                <span class="text-muted" th:if="${o.auteurNomComplet != null}"
+                <span class="text-muted fw-normal" th:if="${o.auteurNomComplet != null}"
                       th:text="'· ' + ${o.auteurNomComplet}"></span>
             </span>
             <form th:action="@{/enseignant/stages/{sid}/observations/{id}/supprimer(sid=${stage.id}, id=${o.id})}"
                   method="post" class="d-inline"
                   onsubmit="return confirm('Supprimer cette observation ?');">
-                <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                    <i class="bi bi-trash"></i>
+                </button>
             </form>
         </div>
         <div class="card-body">
             <p class="mb-2" style="white-space: pre-line;" th:text="${o.contenu}"></p>
             <div th:if="${o.recommandation != null and !#strings.isEmpty(o.recommandation)}"
                  class="alert alert-info mb-0">
+                <i class="bi bi-lightbulb me-1"></i>
                 <strong>Recommandation :</strong>
                 <span style="white-space: pre-line;" th:text="${o.recommandation}"></span>
             </div>
         </div>
     </div>
 
-    <div th:if="${#lists.isEmpty(observations)}" class="text-center text-muted py-4">
-        Aucune observation enregistrée pour ce stage.
-    </div>
+    <div th:if="${#lists.isEmpty(observations)}"
+         th:replace="~{fragments/composants :: vide('bi-chat-left-text', 'Aucune observation enregistrée pour ce stage.')}"></div>
 </section>
 </body>
 </html>

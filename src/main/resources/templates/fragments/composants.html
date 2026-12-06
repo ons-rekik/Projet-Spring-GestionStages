@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="titre(icone, titre, sousTitre)" class="page-title">
+    <span class="page-ic"><i class="bi" th:classappend="${icone}"></i></span>
+    <div>
+        <h1 class="h4 mb-0" th:text="${titre}">Titre</h1>
+        <div class="page-sub" th:if="${!#strings.isEmpty(sousTitre)}" th:text="${sousTitre}">Sous-titre</div>
+    </div>
+</div>
+
+<div th:fragment="contexteStage(stage)" class="stage-context">
+    <span><i class="bi bi-mortarboard"></i><strong th:text="${stage.etudiantNomComplet}">Étudiant</strong></span>
+    <span><i class="bi bi-briefcase"></i><span th:text="${stage.sujet}">Sujet</span></span>
+    <span><i class="bi bi-building"></i><span th:text="${stage.entrepriseNom}">Entreprise</span></span>
+</div>
+
+<a th:fragment="retourEtudiants(stage)"
+   th:href="${stage.encadrantId != null} ? @{/enseignant/etudiants(enseignantId=${stage.encadrantId})} : @{/enseignant/etudiants}"
+   class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Mes étudiants</a>
+
+<span th:fragment="statutStage(statut)" class="badge rounded-pill" th:text="${statut}"
+      th:classappend="${statut.name() == 'EN_ATTENTE'} ? 'bg-secondary' :
+                      (${statut.name() == 'EN_COURS'} ? 'bg-primary' :
+                      (${statut.name() == 'TERMINE'} ? 'bg-warning text-dark' : 'bg-success'))"></span>
+
+<span th:fragment="statutEtape(statut)" class="badge rounded-pill" th:text="${statut}"
+      th:classappend="${statut.name() == 'A_FAIRE'} ? 'bg-secondary' :
+                      (${statut.name() == 'EN_COURS'} ? 'bg-primary' :
+                      (${statut.name() == 'TERMINEE'} ? 'bg-warning text-dark' : 'bg-success'))"></span>
+
+<div th:fragment="vide(icone, message)" class="empty-state">
+    <i class="bi" th:classappend="${icone}"></i>
+    <p class="mb-0 mt-2" th:text="${message}">Message</p>
+</div>
+
+</body>
+</html>
