@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:fragment="layout(titre, contenu, onglet)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="${titre}">Espace étudiant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="etu-shell">
+
+    <aside class="etu-side">
+        <a th:href="@{/}" class="etu-brand text-decoration-none">
+            <i class="bi bi-mortarboard-fill"></i><span>Gestion des stages</span>
+        </a>
+
+        <div class="etu-avatar" th:text="${initiales}">OY</div>
+        <div class="etu-nom"
+             th:text="${utilisateurConnecte != null} ? ${utilisateurConnecte.prenom + ' ' + utilisateurConnecte.nom} : ''">Nom Prénom</div>
+        <div class="etu-role">Étudiant</div>
+
+        <th:block th:if="${profil != null}">
+            <span class="etu-statut" th:classappend="${'statut-' + profil.statutClasse}"
+                  th:text="${'● ' + profil.statutLibelle}">● Stage en cours</span>
+
+            <div class="etu-progress"><div th:style="'width: ' + ${profil.pourcentage} + '%'"></div></div>
+            <div class="etu-progress-label">Avancement : <span th:text="${profil.pourcentage}">0</span> %</div>
+
+            <ul class="etu-infos">
+                <li><i class="bi bi-building"></i><span th:text="${profil.entrepriseNom}">Entreprise</span></li>
+                <li><i class="bi bi-person"></i><span th:text="${profil.encadrantNom}">Encadrant</span></li>
+                <li><i class="bi bi-calendar-event"></i><span th:text="${profil.periode}">Période</span></li>
+            </ul>
+        </th:block>
+
+        <form th:action="@{/deconnexion}" method="post" class="mt-auto">
+            <button type="submit" class="etu-logout"><i class="bi bi-box-arrow-right"></i>Déconnexion</button>
+        </form>
+    </aside>
+
+    <div class="etu-main">
+        <nav class="etu-tabs">
+            <a class="etu-tab" th:classappend="${onglet == 'stage'} ? 'active'" th:href="@{/etudiant/stage}">
+                <i class="bi bi-briefcase"></i>Stage
+            </a>
+
+            <th:block th:if="${profil != null}">
+                <a class="etu-tab" th:classappend="${onglet == 'avancement'} ? 'active'"
+                   th:href="@{/etudiant/stages/{id}/avancement(id=${profil.stageId})}">
+                    <i class="bi bi-graph-up"></i>Avancement
+                </a>
+                <a class="etu-tab" th:classappend="${onglet == 'livrables'} ? 'active'"
+                   th:href="@{/etudiant/stages/{id}/livrables(id=${profil.stageId})}">
+                    <i class="bi bi-file-earmark-text"></i>Livrables
+                    <span class="etu-count" th:text="${profil.nbLivrables}">0</span>
+                </a>
+                <a class="etu-tab" th:classappend="${onglet == 'observations'} ? 'active'"
+                   th:href="@{/etudiant/stages/{id}/observations(id=${profil.stageId})}">
+                    <i class="bi bi-chat-left-text"></i>Observations
+                    <span class="etu-count" th:classappend="${profil.nbObservations > 0} ? 'alerte'"
+                          th:text="${profil.nbObservations}">0</span>
+                </a>
+            </th:block>
+
+            <th:block th:if="${profil == null}">
+                <span class="etu-tab disabled"><i class="bi bi-graph-up"></i>Avancement</span>
+                <span class="etu-tab disabled"><i class="bi bi-file-earmark-text"></i>Livrables</span>
+                <span class="etu-tab disabled"><i class="bi bi-chat-left-text"></i>Observations</span>
+            </th:block>
+        </nav>
+
+        <div th:replace="~{fragments/alertes :: alertes}"></div>
+        <div th:replace="${contenu}"></div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

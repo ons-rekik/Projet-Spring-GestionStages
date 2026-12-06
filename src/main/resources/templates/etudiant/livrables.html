@@ -1,25 +1,19 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+      th:replace="~{layout/etudiant :: layout(~{::title}, ~{::section}, 'livrables')}">
 <head>
     <title>Mes livrables</title>
 </head>
 <body>
 <section>
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 mb-0">Mes livrables</h1>
-        <a th:href="@{/etudiant/stage}" class="btn btn-outline-secondary btn-sm">← Mon stage</a>
-    </div>
-
-    <!-- Rappel du stage -->
+    <h1 class="h4 mb-1">Mes livrables</h1>
     <p class="text-muted">
         Stage : <strong th:text="${stage.sujet}"></strong> ·
         Entreprise : <span th:text="${stage.entrepriseNom}"></span>
     </p>
 
-    <!-- Liste des livrables déposés -->
     <div class="table-responsive mb-4">
-        <table class="table table-striped table-hover align-middle bg-white">
+        <table class="table table-hover align-middle">
             <thead class="table-light">
             <tr>
                 <th>Titre</th>
@@ -30,12 +24,17 @@
             </thead>
             <tbody>
             <tr th:each="l : ${livrables}">
-                <td class="fw-semibold" th:text="${l.titre}"></td>
+                <td class="fw-semibold">
+                    <i class="bi bi-file-earmark-text text-muted me-2"></i><span th:text="${l.titre}"></span>
+                </td>
                 <td>
-                    <!-- Lien cliquable uniquement pour les adresses http(s) -->
                     <a th:if="${l.lien != null and (#strings.startsWith(l.lien, 'http://') or #strings.startsWith(l.lien, 'https://'))}"
-                       th:href="${l.lien}" th:text="${l.lien}"
-                       target="_blank" rel="noopener noreferrer"></a>
+                       th:href="${l.lien}" target="_blank" rel="noopener noreferrer" class="lien-livrable">
+                        <i class="bi"
+                           th:classappend="${#strings.contains(l.lien, 'github.com')} ? 'bi-github' :
+                                           (${#strings.contains(l.lien, 'google.com')} ? 'bi-google' : 'bi-link-45deg')"></i>
+                        <span th:text="${l.lien}"></span>
+                    </a>
                     <span th:if="${l.lien != null and !(#strings.startsWith(l.lien, 'http://') or #strings.startsWith(l.lien, 'https://'))}"
                           th:text="${l.lien}"></span>
                     <span th:if="${l.lien == null or #strings.isEmpty(l.lien)}" class="text-muted">—</span>
@@ -48,7 +47,9 @@
                     <form th:action="@{/etudiant/stages/{sid}/livrables/{id}/supprimer(sid=${stage.id}, id=${l.id})}"
                           method="post" class="d-inline"
                           onsubmit="return confirm('Supprimer ce livrable ?');">
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                            <i class="bi bi-trash"></i>
+                        </button>
                     </form>
                 </td>
             </tr>
@@ -59,10 +60,9 @@
         </table>
     </div>
 
-    <!-- Dépôt d'un livrable -->
     <form th:action="@{/etudiant/stages/{sid}/livrables(sid=${stage.id})}" th:object="${livrable}"
           method="post" class="card card-body">
-        <h2 class="h5 mb-3">Déposer un livrable</h2>
+        <h2 class="h5 mb-3"><i class="bi bi-plus-circle me-2"></i>Déposer un livrable</h2>
 
         <div class="row g-3">
             <div class="col-md-5">
@@ -82,8 +82,11 @@
             </div>
         </div>
 
-        <div class="mt-4">
-            <button type="submit" class="btn btn-primary">Déposer</button>
+        <div class="mt-4 d-flex justify-content-between align-items-center">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>Déposer
+            </button>
+            <span class="text-muted small"><i class="bi bi-info-circle me-1"></i>Liens http(s) uniquement</span>
         </div>
     </form>
 </section>

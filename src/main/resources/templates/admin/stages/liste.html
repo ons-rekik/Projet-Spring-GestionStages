@@ -6,49 +6,69 @@
 </head>
 <body>
 <section>
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 mb-0">Stages et statistiques</h1>
-        <a th:href="@{/admin/stages/nouveau}" class="btn btn-primary">+ Nouveau stage</a>
+    <div class="page-head">
+        <div th:replace="~{fragments/composants :: titre('bi-briefcase', 'Stages et statistiques', 'Création, suivi et vue d\'ensemble des stages')}"></div>
+        <a th:href="@{/admin/stages/nouveau}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Nouveau stage
+        </a>
     </div>
 
-    <!-- Statistiques -->
     <div class="row g-3 mb-3">
-        <div class="col-6 col-md-2">
-            <div class="card text-center h-100">
-                <div class="card-body py-3">
-                    <div class="fs-3 fw-bold" th:text="${stats.totalStages}">0</div>
-                    <div class="text-muted small">Total stages</div>
-                </div>
+        <div class="col-6 col-md-3">
+            <div class="stat">
+                <span class="tile-ic"><i class="bi bi-briefcase"></i></span>
+                <div><div class="stat-num" th:text="${stats.totalStages}">0</div><div class="stat-lab">Stages</div></div>
             </div>
         </div>
-        <div class="col-6 col-md-2" th:each="entry : ${stagesParStatut}">
-            <div class="card text-center h-100">
-                <div class="card-body py-3">
-                    <div class="fs-3 fw-bold" th:text="${entry.value}">0</div>
-                    <div class="text-muted small" th:text="${entry.key}">STATUT</div>
-                </div>
+        <div class="col-6 col-md-3">
+            <div class="stat">
+                <span class="tile-ic"><i class="bi bi-mortarboard"></i></span>
+                <div><div class="stat-num" th:text="${stats.totalEtudiants}">0</div><div class="stat-lab">Étudiants</div></div>
             </div>
         </div>
-        <div class="col-6 col-md-2">
-            <div class="card text-center h-100 border-warning">
-                <div class="card-body py-3">
-                    <div class="fs-3 fw-bold" th:text="${stats.stagesSansEncadrant}">0</div>
-                    <div class="text-muted small">Sans encadrant</div>
-                </div>
+        <div class="col-6 col-md-3">
+            <div class="stat">
+                <span class="tile-ic"><i class="bi bi-person-badge"></i></span>
+                <div><div class="stat-num" th:text="${stats.totalEnseignants}">0</div><div class="stat-lab">Enseignants</div></div>
             </div>
         </div>
-    </div>
-    <div class="text-muted small mb-4">
-        <span th:text="${stats.totalEtudiants}">0</span> étudiants ·
-        <span th:text="${stats.totalEnseignants}">0</span> enseignants ·
-        <span th:text="${stats.totalEntreprises}">0</span> entreprises
+        <div class="col-6 col-md-3">
+            <div class="stat">
+                <span class="tile-ic"><i class="bi bi-building"></i></span>
+                <div><div class="stat-num" th:text="${stats.totalEntreprises}">0</div><div class="stat-lab">Entreprises</div></div>
+            </div>
+        </div>
     </div>
 
-    <!-- Filtres -->
-    <form th:action="@{/admin/stages}" method="get" class="row g-2 mb-3">
-        <div class="col-md-4">
-            <input type="text" name="q" th:value="${q}" class="form-control"
-                   placeholder="Rechercher (sujet, étudiant, entreprise, encadrant)...">
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md" th:each="entry : ${stagesParStatut}" th:with="k=${#strings.toString(entry.key)}">
+            <div class="stat"
+                 th:classappend="${k == 'EN_ATTENTE'} ? 'attente' :
+                                 (${k == 'EN_COURS'} ? 'cours' :
+                                 (${k == 'TERMINE'} ? 'termine' : 'valide'))">
+                <div>
+                    <div class="stat-num" th:text="${entry.value}">0</div>
+                    <div class="stat-lab" th:text="${#strings.replace(k, '_', ' ')}">STATUT</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="stat sans-encadrant">
+                <div>
+                    <div class="stat-num" th:text="${stats.stagesSansEncadrant}">0</div>
+                    <div class="stat-lab">Sans encadrant</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form th:action="@{/admin/stages}" method="get" class="toolbar row g-2">
+        <div class="col-md-5">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" th:value="${q}" class="form-control"
+                       placeholder="Sujet, étudiant, entreprise ou encadrant...">
+            </div>
         </div>
         <div class="col-md-3">
             <select name="statut" class="form-select">
@@ -58,14 +78,13 @@
             </select>
         </div>
         <div class="col-auto">
-            <button type="submit" class="btn btn-outline-primary">Filtrer</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Filtrer</button>
             <a th:href="@{/admin/stages}" class="btn btn-outline-secondary">Réinitialiser</a>
         </div>
     </form>
 
-    <!-- Tableau -->
     <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle bg-white">
+        <table class="table table-hover align-middle">
             <thead class="table-light">
             <tr>
                 <th>Sujet</th>
@@ -79,31 +98,27 @@
             </thead>
             <tbody>
             <tr th:each="s : ${stages}">
-                <td th:text="${s.sujet}"></td>
+                <td class="fw-semibold" th:text="${s.sujet}"></td>
                 <td th:text="${s.etudiantNomComplet}"></td>
                 <td th:text="${s.entrepriseNom}"></td>
                 <td>
                     <span th:if="${s.encadrantId != null}" th:text="${s.encadrantNomComplet}"></span>
-                    <span th:if="${s.encadrantId == null}" class="badge bg-warning text-dark">Non affecté</span>
+                    <span th:if="${s.encadrantId == null}" class="badge rounded-pill bg-warning text-dark">Non affecté</span>
                 </td>
-                <td>
-                    <span th:text="${#temporals.format(s.dateDebut, 'dd/MM/yyyy')}"></span>
-                    →
-                    <span th:text="${#temporals.format(s.dateFin, 'dd/MM/yyyy')}"></span>
+                <td class="text-nowrap">
+                    <span th:text="${s.dateDebut != null ? #temporals.format(s.dateDebut, 'dd/MM/yyyy') : '?'}"></span>
+                    <i class="bi bi-arrow-right text-muted"></i>
+                    <span th:text="${s.dateFin != null ? #temporals.format(s.dateFin, 'dd/MM/yyyy') : '?'}"></span>
                 </td>
-                <td>
-                    <span class="badge" th:text="${s.statut}"
-                          th:classappend="${s.statut.name() == 'EN_ATTENTE'} ? 'bg-secondary' :
-                                          (${s.statut.name() == 'EN_COURS'} ? 'bg-primary' :
-                                          (${s.statut.name() == 'TERMINE'} ? 'bg-warning text-dark' : 'bg-success'))"></span>
-                </td>
-                <td class="text-end text-nowrap">
+                <td><span th:replace="~{fragments/composants :: statutStage(${s.statut})}"></span></td>
+                <td class="text-end actions">
                     <a th:href="@{/admin/stages/{id}/modifier(id=${s.id})}"
-                       class="btn btn-sm btn-outline-primary">Modifier</a>
+                       class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil-square me-1"></i>Modifier</a>
                     <form th:action="@{/admin/stages/{id}/supprimer(id=${s.id})}" method="post"
-                          class="d-inline"
                           onsubmit="return confirm('Supprimer ce stage ? Ses réunions, observations, étapes et livrables seront aussi supprimés.');">
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                            <i class="bi bi-trash"></i>
+                        </button>
                     </form>
                 </td>
             </tr>
