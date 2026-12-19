@@ -180,6 +180,7 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5 { color: var(--nv); font-weight: 600
 .stat.attente { border-left: 4px solid #6c757d; }
 .stat.cours { border-left: 4px solid var(--bleu); }
 .stat.termine { border-left: 4px solid #ffc107; }
+.stat.soutenu { border-left: 4px solid #0dcaf0; }
 .stat.valide { border-left: 4px solid #198754; }
 .stat.sans-encadrant { border-left: 4px solid #f0ad4e; }
 .form-card { max-width: 880px; }
@@ -221,6 +222,7 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5 { color: var(--nv); font-weight: 600
 .statut-attente { background: #fff3cd; color: #664d03; }
 .statut-cours { background: #dcf3e4; color: #14532d; }
 .statut-termine { background: #e3ecf7; color: #1e3a5f; }
+.statut-soutenu { background: #cff4fc; color: #055160; }
 .statut-valide { background: #d1e7dd; color: #0f5132; }
 .etu-progress { height: 6px; background: var(--nv-clair); border-radius: 3px; overflow: hidden; }
 .etu-progress > div { height: 100%; background: #8fb3dd; }

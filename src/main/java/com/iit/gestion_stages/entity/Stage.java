@@ -44,4 +44,13 @@ public class Stage {
 
     @OneToMany(mappedBy = "stage", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Livrable> livrables = new ArrayList<>();
+
+    /** Demandes d'encadrement, triées par tour puis par ordre. */
+    @OneToMany(mappedBy = "stage", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("tour ASC, ordre ASC")
+    private List<DemandeEncadrement> demandes = new ArrayList<>();
+
+    /** Soutenance planifiée (au plus une par stage). */
+    @OneToOne(mappedBy = "stage", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Soutenance soutenance;
 }
