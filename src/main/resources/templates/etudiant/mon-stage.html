@@ -23,7 +23,9 @@
             <span class="badge rounded-pill fs-6" th:text="${v.stage.statut}"
                   th:classappend="${v.stage.statut.name() == 'EN_ATTENTE'} ? 'bg-secondary' :
                                   (${v.stage.statut.name() == 'EN_COURS'} ? 'bg-primary' :
-                                  (${v.stage.statut.name() == 'TERMINE'} ? 'bg-warning text-dark' : 'bg-success'))"></span>
+                                  (${v.stage.statut.name() == 'TERMINE'} ? 'bg-warning text-dark' :
+                                  (${v.stage.statut.name() == 'SOUTENU'} ? 'bg-info text-dark' : 'bg-success')))">
+            </span>
         </div>
 
         <div class="row g-3 mb-3">

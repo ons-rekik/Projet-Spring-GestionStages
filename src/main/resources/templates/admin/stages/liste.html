@@ -45,8 +45,8 @@
             <div class="stat"
                  th:classappend="${k == 'EN_ATTENTE'} ? 'attente' :
                                  (${k == 'EN_COURS'} ? 'cours' :
-                                 (${k == 'TERMINE'} ? 'termine' : 'valide'))">
-                <div>
+                                 (${k == 'TERMINE'} ? 'termine' :
+                                 (${k == 'SOUTENU'} ? 'soutenu' : 'valide')))">
                     <div class="stat-num" th:text="${entry.value}">0</div>
                     <div class="stat-lab" th:text="${#strings.replace(k, '_', ' ')}">STATUT</div>
                 </div>

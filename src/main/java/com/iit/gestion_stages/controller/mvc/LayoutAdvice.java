@@ -96,6 +96,10 @@ public class LayoutAdvice {
                     statutLibelle = "Stage terminé";
                     statutClasse = "termine";
                 }
+                case SOUTENU -> {
+                    statutLibelle = "Stage soutenu";
+                    statutClasse = "soutenu";
+                }
                 case VALIDE -> {
                     statutLibelle = "Stage validé";
                     statutClasse = "valide";
