@@ -367,3 +367,19 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .recommandation { margin-top: 10px; padding: 10px 14px; border-radius: 12px; background: #e8eeff; font-size: 14px; }
 .badge-gris { background: #eef1f6; color: #4b5873; }
 @media (max-width: 900px) { .disposition-suivi { grid-template-columns: 1fr; } }
+/* ===== Espace étudiant (E5) ===== */
+.avancement-bandeau { min-width: 260px; font-size: 14px; }
+.avancement-bandeau b { display: block; margin-bottom: 10px; }
+.piste-bandeau { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, .3); overflow: hidden; }
+.piste-bandeau div { height: 100%; border-radius: 999px; background: #fff; }
+.infos-stage { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; }
+.infos-stage small { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.infos-stage b { font-size: 15px; color: var(--navy); }
+.col-suivi { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.etape-gauche { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.cote-droit { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px; }
+.rond-etape { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; background: #eef1f6; color: #4b5873; font-weight: 700; }
+.rond-etape.en-cours { background: #ddf6fb; color: #0b6580; }
+.rond-etape.terminee { background: #fff1d6; color: #7a4e00; }
+.rond-etape.validee { background: #dcf5e7; color: #0f6b3f; }
+.element-suivi a { color: var(--accent); word-break: break-all; }

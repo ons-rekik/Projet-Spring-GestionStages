@@ -7,5 +7,5 @@ export const ONGLETS = {
         { to: '/espace/admin/entreprises', label: 'Entreprises' },
     ],
     ENSEIGNANT: [{ to: '/espace/enseignant', label: 'Mes stagiaires', end: true }],
-    ETUDIANT: [],
+    ETUDIANT: [{ to: '/espace/etudiant', label: 'Mon stage', end: true }],
 }

@@ -3,7 +3,6 @@ import Layout from './components/Layout.jsx'
 import Accueil from './pages/Accueil.jsx'
 import Contact from './pages/Contact.jsx'
 import Connexion from './pages/Connexion.jsx'
-import EspaceProvisoire from './pages/EspaceProvisoire.jsx'
 import TableauDeBord from './pages/admin/TableauDeBord.jsx'
 import EspaceLayout from './espace/EspaceLayout.jsx'
 import RouteProtegee from './auth/RouteProtegee.jsx'
@@ -13,6 +12,7 @@ import Etudiants from './pages/admin/Etudiants.jsx'
 import Enseignants from './pages/admin/Enseignants.jsx'
 import Entreprises from './pages/admin/Entreprises.jsx'
 import MesStagiaires from './pages/enseignant/MesStagiaires.jsx'
+import MonStage from './pages/etudiant/MonStage.jsx'
 
 export default function App() {
     return (
@@ -53,7 +53,9 @@ export default function App() {
                 </Route>
             </Route>
             <Route element={<RouteProtegee roles={['ETUDIANT']} />}>
-                <Route path="/espace/etudiant" element={<EspaceProvisoire titre="Étudiant" />} />
+                <Route path="/espace/etudiant" element={<EspaceLayout />}>
+                    <Route index element={<MonStage />} />
+                </Route>
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />
