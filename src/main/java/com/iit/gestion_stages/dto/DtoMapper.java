@@ -53,4 +53,31 @@ public final class DtoMapper {
     public static LivrableDto toDto(Livrable l) {
         return new LivrableDto(l.getId(), l.getTitre(), l.getLien(), l.getDateDepot());
     }
+
+    public static DemandeEncadrementDto toDto(DemandeEncadrement d) {
+        Stage s = d.getStage();
+        Enseignant e = d.getEnseignant();
+        return new DemandeEncadrementDto(
+                d.getId(), s.getId(), s.getSujet(), nomComplet(s.getEtudiant()),
+                e.getId(), nomComplet(e), d.getOrdre(), d.getTour(), d.getStatut(),
+                d.getDateEnvoi(), d.getDateReponse(), d.getMotifRefus());
+    }
+
+    public static NotificationDto toDto(Notification n) {
+        return new NotificationDto(n.getId(), n.getType(), n.getMessage(), n.getStageId(),
+                n.isLue(), n.getDateCreation());
+    }
+
+    public static SoutenanceDto toDto(Soutenance so) {
+        Stage s = so.getStage();
+        Enseignant encadrant = s.getEncadrant();
+        Enseignant president = so.getPresident();
+        Enseignant rapporteur = so.getRapporteur();
+        return new SoutenanceDto(
+                so.getId(), s.getId(), s.getSujet(), nomComplet(s.getEtudiant()),
+                encadrant == null ? null : encadrant.getId(), nomComplet(encadrant),
+                so.getDateHeure(), so.getDureeMinutes(), so.getSalle(),
+                president == null ? null : president.getId(), nomComplet(president),
+                rapporteur == null ? null : rapporteur.getId(), nomComplet(rapporteur));
+    }
 }
