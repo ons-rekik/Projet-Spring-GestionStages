@@ -6,7 +6,9 @@ import com.iit.gestion_stages.dto.EnseignantDto;
 import com.iit.gestion_stages.entity.Enseignant;
 import com.iit.gestion_stages.exception.BusinessException;
 import com.iit.gestion_stages.exception.ResourceNotFoundException;
+import com.iit.gestion_stages.repository.DemandeEncadrementRepository;
 import com.iit.gestion_stages.repository.EnseignantRepository;
+import com.iit.gestion_stages.repository.SoutenanceRepository;
 import com.iit.gestion_stages.repository.EtudiantRepository;
 import com.iit.gestion_stages.repository.StageRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +26,8 @@ public class EnseignantService {
     private final EnseignantRepository enseignantRepository;
     private final EtudiantRepository etudiantRepository;
     private final StageRepository stageRepository;
+    private final DemandeEncadrementRepository demandeRepository;
+    private final SoutenanceRepository soutenanceRepository;
     private final PasswordEncoder passwordEncoder;
 
     public List<EnseignantDto> lister() {
@@ -55,6 +59,12 @@ public class EnseignantService {
         Enseignant enseignant = trouver(id);
         if (!stageRepository.findByEncadrantId(id).isEmpty()) {
             throw new BusinessException("Impossible de supprimer cet enseignant : il encadre un ou plusieurs stages");
+        }
+        if (demandeRepository.existsByEnseignantId(id)) {
+            throw new BusinessException("Impossible de supprimer cet enseignant : il a des demandes d'encadrement");
+        }
+        if (soutenanceRepository.existsByPresidentIdOrRapporteurId(id, id)) {
+            throw new BusinessException("Impossible de supprimer cet enseignant : il est membre d'un jury de soutenance");
         }
         enseignantRepository.delete(enseignant);
     }

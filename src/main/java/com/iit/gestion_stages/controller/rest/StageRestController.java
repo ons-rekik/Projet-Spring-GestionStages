@@ -71,4 +71,16 @@ public class StageRestController {
     public void supprimer(@PathVariable Long id) {
         stageService.supprimer(id);
     }
+
+    /** L'encadrant signale que le stage est prêt pour la soutenance (notifie l'administration). */
+    @PutMapping("/{id}/pret-soutenance")
+    public StageDto declarerPretSoutenance(@PathVariable Long id) {
+        return stageService.declarerPretSoutenance(id);
+    }
+
+    /** Signale que le stage a été soutenu (notifie l'administration et l'étudiant). */
+    @PutMapping("/{id}/soutenu")
+    public StageDto marquerSoutenu(@PathVariable Long id) {
+        return stageService.marquerSoutenu(id);
+    }
 }
