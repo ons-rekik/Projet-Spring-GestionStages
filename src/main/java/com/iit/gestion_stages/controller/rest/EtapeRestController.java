@@ -1,6 +1,7 @@
 package com.iit.gestion_stages.controller.rest;
 
 import com.iit.gestion_stages.dto.AvancementDto;
+import com.iit.gestion_stages.dto.CorrectionDto;
 import com.iit.gestion_stages.dto.EtapeCreateDto;
 import com.iit.gestion_stages.dto.EtapeDto;
 import com.iit.gestion_stages.service.EtapeService;
@@ -38,6 +39,12 @@ public class EtapeRestController {
     @PutMapping("/etapes/{id}/validation")
     public EtapeDto valider(@PathVariable Long id) {
         return etapeService.valider(id);
+    }
+
+    /** L'encadrant renvoie une étape terminée en correction, avec un message. */
+    @PutMapping("/etapes/{id}/correction")
+    public EtapeDto demanderCorrection(@PathVariable Long id, @Valid @RequestBody CorrectionDto dto) {
+        return etapeService.demanderCorrection(id, dto);
     }
 
     @DeleteMapping("/etapes/{id}")
