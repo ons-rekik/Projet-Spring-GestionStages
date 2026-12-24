@@ -4,7 +4,10 @@ import EtatRequete from '../../components/EtatRequete.jsx'
 import { useRequete } from '../../hooks/useRequete.js'
 import { formaterDate, formaterDateHeure } from '../../utils/format.js'
 import { STATUTS, STATUTS_ETAPE } from '../../utils/statuts.js'
-import { FormulaireEtape, FormulaireObservation, FormulaireReunion } from './PanneauxSuivi.jsx'
+import {
+    ConfirmerValidation, FormulaireCorrection, FormulaireEtape, FormulaireObservation, FormulaireReunion,
+} from './PanneauxSuivi.jsx'
+import ValidationEtapes from './ValidationEtapes.jsx'
 
 export default function DetailStage({ stage }) {
     const charger = useCallback(() => Promise.all([
@@ -16,35 +19,17 @@ export default function DetailStage({ stage }) {
     const [onglet, setOnglet] = useState('etapes')
     const [panneau, setPanneau] = useState(null)
     const [message, setMessage] = useState('')
-    const [occupe, setOccupe] = useState(null)
-    const [erreurAction, setErreurAction] = useState('')
 
     const fermer = () => setPanneau(null)
-    const ouvrir = (type, reunion) => {
+    const ouvrir = (type, objet) => {
         setMessage('')
-        setErreurAction('')
-        setPanneau({ type, reunion })
+        setPanneau({ type, objet })
     }
     const termine = (texte) => {
         setMessage(texte)
         setPanneau(null)
         recharger()
     }
-    const valider = async (etape) => {
-        setOccupe(etape.id)
-        setErreurAction('')
-        setMessage('')
-        try {
-            await api.put(`/etapes/${etape.id}/validation`, {})
-            setMessage(`Étape « ${etape.titre} » validée.`)
-            recharger()
-        } catch (err) {
-            setErreurAction(err.message)
-        } finally {
-            setOccupe(null)
-        }
-    }
-
     const etapes = donnees?.[0] ?? []
     const reunions = [...(donnees?.[1] ?? [])].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
     const observations = [...(donnees?.[2] ?? [])].sort((a, b) => b.id - a.id)
@@ -66,25 +51,13 @@ export default function DetailStage({ stage }) {
             </section>
 
             {message && <div className="alerte-ok" role="status">{message}</div>}
-            {erreurAction && <div className="alerte-erreur" role="alert">{erreurAction}</div>}
 
             <EtatRequete chargement={chargement} erreur={erreur} onRecharger={recharger}>
                 {donnees && (
                     <>
-                        {aValider.length > 0 && (
-                            <div className="a-affecter">
-                                <h2>À valider</h2>
-                                <p className="sous">Étapes déclarées terminées par l’étudiant</p>
-                                {aValider.map((e) => (
-                                    <div className="ligne-liste" key={e.id}>
-                                        <div><b>{e.titre}</b>{e.description && <small>{e.description}</small>}</div>
-                                        <button className="btn btn-primary btn-sm" disabled={occupe === e.id} onClick={() => valider(e)}>
-                                            {occupe === e.id ? 'Validation…' : 'Valider l’étape'}
-                                        </button>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
+                        <ValidationEtapes etapes={aValider}
+                                          onValider={(etape) => ouvrir('valider', etape)}
+                                          onCorriger={(etape) => ouvrir('corriger', etape)} />
 
                         <div className="filtres" role="group" aria-label="Sections du suivi">
                             {[['etapes', 'Étapes', etapes.length], ['reunions', 'Réunions', reunions.length],
@@ -157,9 +130,11 @@ export default function DetailStage({ stage }) {
 
             {panneau?.type === 'etape' && <FormulaireEtape stageId={stage.id} onFermer={fermer} onFait={termine} />}
             {panneau?.type === 'reunion' && (
-                <FormulaireReunion stageId={stage.id} reunion={panneau.reunion} onFermer={fermer} onFait={termine} />
+                <FormulaireReunion stageId={stage.id} reunion={panneau.objet} onFermer={fermer} onFait={termine} />
             )}
             {panneau?.type === 'observation' && <FormulaireObservation stageId={stage.id} onFermer={fermer} onFait={termine} />}
+            {panneau?.type === 'valider' && <ConfirmerValidation etape={panneau.objet} onFermer={fermer} onFait={termine} />}
+            {panneau?.type === 'corriger' && <FormulaireCorrection etape={panneau.objet} onFermer={fermer} onFait={termine} />}
         </div>
     )
 }
