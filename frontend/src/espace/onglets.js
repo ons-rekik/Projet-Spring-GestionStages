@@ -6,6 +6,9 @@ export const ONGLETS = {
         { to: '/espace/admin/enseignants', label: 'Enseignants' },
         { to: '/espace/admin/entreprises', label: 'Entreprises' },
     ],
-    ENSEIGNANT: [{ to: '/espace/enseignant', label: 'Mes stagiaires', end: true }],
+    ENSEIGNANT: [
+        { to: '/espace/enseignant', label: 'Mes stagiaires', end: true },
+        { to: '/espace/enseignant/demandes', label: 'Mes demandes' },
+    ],
     ETUDIANT: [],
 }

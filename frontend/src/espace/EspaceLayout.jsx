@@ -2,6 +2,7 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import logo from '../assets/logo-iit.png'
 import { useAuth } from '../auth/useAuth.js'
+import Cloche from '../components/Cloche.jsx'
 import { ONGLETS } from './onglets.js'
 
 const LIBELLE_ROLE = {
@@ -26,6 +27,7 @@ export default function EspaceLayout() {
                     ))}
                 </nav>
                 <div className="espace-utilisateur">
+                    <Cloche />
                     <span className="puce-role">{LIBELLE_ROLE[utilisateur.role]}</span>
                     <button className="btn btn-outline btn-sm" onClick={deconnecter}>Déconnexion</button>
                 </div>

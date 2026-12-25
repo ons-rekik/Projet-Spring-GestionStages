@@ -82,6 +82,9 @@ export function FormulaireStage({ etudiants, entreprises, onFermer, onFait }) {
                         ))}
                     </select>
                 </Champ>
+                {etudiants.length === 0 && (
+                    <p className="astuce">Tous les étudiants ont déjà un stage. Supprimez un stage pour en recréer un.</p>
+                )}
                 <Champ id="entrepriseId" libelle="Entreprise d’accueil" message={message('entrepriseId')}>
                     <select id="entrepriseId" name="entrepriseId" value={valeurs.entrepriseId} onChange={changer}>
                         <option value="">Choisir une entreprise…</option>
@@ -104,44 +107,6 @@ export function FormulaireStage({ etudiants, entreprises, onFermer, onFait }) {
                     </button>
                 </div>
             </form>
-        </Tiroir>
-    )
-}
-
-export function AffecterEncadrant({ stage, stages, enseignants, onFermer, onFait }) {
-    const [choix, setChoix] = useState(stage.encadrantId ?? null)
-    const { occupe, erreur, envoyer } = useEnvoi()
-    const charge = (id) => stages.filter((s) => s.encadrantId === id).length
-
-    const confirmer = () => envoyer(
-        () => api.put(`/stages/${stage.id}/encadrant`, { enseignantId: choix }),
-        () => onFait(stage.statut === 'EN_ATTENTE' ? 'Encadrant affecté, le stage est en cours.' : 'Encadrant affecté.'),
-    )
-
-    return (
-        <Tiroir titre="Affecter un encadrant" sousTitre={`${stage.etudiantNomComplet} · ${stage.sujet}`} onFermer={onFermer}>
-            <div>
-                {enseignants.length === 0 && <p className="vide">Aucun enseignant enregistré.</p>}
-                {enseignants.map((e) => {
-                    const n = charge(e.id)
-                    return (
-                        <label key={e.id} className={`option-choix${choix === e.id ? ' choisie' : ''}`}>
-                            <input type="radio" name="enseignant" checked={choix === e.id} onChange={() => setChoix(e.id)} />
-                            <span>
-                                <b>{e.prenom} {e.nom}</b>
-                                <small>{n} stagiaire{n > 1 ? 's' : ''} encadré{n > 1 ? 's' : ''}{e.specialite ? ` · ${e.specialite}` : ''}</small>
-                            </span>
-                        </label>
-                    )
-                })}
-            </div>
-            <Alerte erreur={erreur} />
-            <div className="tiroir-pied">
-                <button type="button" className="btn btn-outline btn-sm" onClick={onFermer}>Annuler</button>
-                <button type="button" className="btn btn-primary btn-sm" disabled={choix === null || occupe} onClick={confirmer}>
-                    {occupe ? 'Enregistrement…' : 'Confirmer'}
-                </button>
-            </div>
         </Tiroir>
     )
 }
