@@ -3,6 +3,7 @@ import logo from '../assets/logo-iit.png'
 import { useAuth } from '../auth/useAuth.js'
 import Cloche from '../components/Cloche.jsx'
 import { useMessagesNonVus } from '../hooks/useMessagesNonVus.js'
+import { initiales } from '../utils/format.js'
 import { ONGLETS } from './onglets.js'
 
 const ONGLET_SUIVI = '/espace/etudiant/suivi'
@@ -22,6 +23,8 @@ export default function EspaceLayout() {
     if (!utilisateur) return null
 
     const onglets = ONGLETS[utilisateur.role] ?? []
+    const cheminProfil = `/espace/${utilisateur.role.toLowerCase()}/profil`
+    const initialesUtilisateur = utilisateur.role === 'ADMIN' ? 'AD' : initiales(`${utilisateur.prenom} ${utilisateur.nom}`)
 
     const quitter = () => {
         naviguer('/', { replace: true })
@@ -52,6 +55,9 @@ export default function EspaceLayout() {
                 </nav>
                 <div className="espace-utilisateur">
                     <Cloche />
+                    <NavLink to={cheminProfil} className="bouton-profil" aria-label="Mon profil" title="Mon profil">
+                        {initialesUtilisateur}
+                    </NavLink>
                     <span className="puce-role">{LIBELLE_ROLE[utilisateur.role]}</span>
                     <button className="btn btn-outline btn-sm" onClick={quitter}>Déconnexion</button>
                 </div>
