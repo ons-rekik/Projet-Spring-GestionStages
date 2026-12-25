@@ -5,8 +5,10 @@ import com.iit.gestion_stages.dto.LivrableDto;
 import com.iit.gestion_stages.service.LivrableService;
 import com.iit.gestion_stages.service.LivrableService.FichierLivrable;
 import jakarta.validation.Valid;
+import com.iit.gestion_stages.service.AccesService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
+import org.springframework.security.core.Authentication;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -23,16 +25,19 @@ import java.util.List;
 @RequiredArgsConstructor
 public class LivrableRestController {
 
+    private final AccesService acces;
     private final LivrableService livrableService;
 
     @GetMapping("/stages/{stageId}/livrables")
-    public List<LivrableDto> listerParStage(@PathVariable Long stageId) {
+    public List<LivrableDto> listerParStage(@PathVariable Long stageId, Authentication auth) {
+        acces.verifierStage(stageId, auth);
         return livrableService.listerParStage(stageId);
     }
 
     @PostMapping(value = "/stages/{stageId}/livrables", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<LivrableDto> deposer(@PathVariable Long stageId,
-                                               @Valid @RequestBody LivrableCreateDto dto) {
+                                               @Valid @RequestBody LivrableCreateDto dto, Authentication auth) {
+        acces.verifierStage(stageId, auth);
         return ResponseEntity.status(HttpStatus.CREATED).body(livrableService.deposer(stageId, dto));
     }
 
@@ -40,12 +45,14 @@ public class LivrableRestController {
     @PostMapping(value = "/stages/{stageId}/livrables", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<LivrableDto> deposerFichier(@PathVariable Long stageId,
                                                       @RequestParam("titre") String titre,
-                                                      @RequestParam("fichier") MultipartFile fichier) {
+                                                      @RequestParam("fichier") MultipartFile fichier, Authentication auth) {
+        acces.verifierStage(stageId, auth);
         return ResponseEntity.status(HttpStatus.CREATED).body(livrableService.deposerFichier(stageId, titre, fichier));
     }
 
     @GetMapping("/livrables/{id}/fichier")
-    public ResponseEntity<Resource> telecharger(@PathVariable Long id) {
+    public ResponseEntity<Resource> telecharger(@PathVariable Long id, Authentication auth) {
+        acces.verifierLivrable(id, auth);
         FichierLivrable fichier = livrableService.telecharger(id);
         ContentDisposition disposition = ContentDisposition.attachment()
                 .filename(fichier.nom(), StandardCharsets.UTF_8).build();
@@ -61,7 +68,8 @@ public class LivrableRestController {
 
     @DeleteMapping("/livrables/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void supprimer(@PathVariable Long id) {
+    public void supprimer(@PathVariable Long id, Authentication auth) {
+        acces.verifierLivrable(id, auth);
         livrableService.supprimer(id);
     }
-}
+}

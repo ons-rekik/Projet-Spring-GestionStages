@@ -5,7 +5,9 @@ import com.iit.gestion_stages.dto.ProposerEncadrantsDto;
 import com.iit.gestion_stages.dto.ReponseDemandeDto;
 import com.iit.gestion_stages.service.DemandeEncadrementService;
 import jakarta.validation.Valid;
+import com.iit.gestion_stages.service.AccesService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,11 +19,13 @@ import java.util.List;
 @RequiredArgsConstructor
 public class DemandeEncadrementRestController {
 
+    private final AccesService acces;
     private final DemandeEncadrementService demandeService;
 
     /** Historique des demandes d'un stage (tous les tours). */
     @GetMapping("/stages/{stageId}/demandes-encadrement")
-    public List<DemandeEncadrementDto> listerParStage(@PathVariable Long stageId) {
+    public List<DemandeEncadrementDto> listerParStage(@PathVariable Long stageId, Authentication auth) {
+        acces.verifierAdmin(auth);
         return demandeService.listerParStage(stageId);
     }
 
@@ -34,17 +38,22 @@ public class DemandeEncadrementRestController {
 
     /** « Mes demandes » : les demandes en attente de réponse d'un enseignant. */
     @GetMapping("/demandes-encadrement")
-    public List<DemandeEncadrementDto> mesDemandes(@RequestParam Long enseignantId) {
+    public List<DemandeEncadrementDto> mesDemandes(@RequestParam Long enseignantId, Authentication auth) {
+        acces.verifierEnseignant(enseignantId, auth);
         return demandeService.listerEnAttentePourEnseignant(enseignantId);
     }
 
     @PutMapping("/demandes-encadrement/{id}/accepter")
-    public DemandeEncadrementDto accepter(@PathVariable Long id, @Valid @RequestBody ReponseDemandeDto dto) {
+    public DemandeEncadrementDto accepter(@PathVariable Long id, @Valid @RequestBody ReponseDemandeDto dto, Authentication auth) {
+        acces.verifierDemande(id, auth);
+        acces.verifierEnseignant(dto.enseignantId(), auth);
         return demandeService.accepter(id, dto);
     }
 
     @PutMapping("/demandes-encadrement/{id}/refuser")
-    public DemandeEncadrementDto refuser(@PathVariable Long id, @Valid @RequestBody ReponseDemandeDto dto) {
+    public DemandeEncadrementDto refuser(@PathVariable Long id, @Valid @RequestBody ReponseDemandeDto dto, Authentication auth) {
+        acces.verifierDemande(id, auth);
+        acces.verifierEnseignant(dto.enseignantId(), auth);
         return demandeService.refuser(id, dto);
     }
 }

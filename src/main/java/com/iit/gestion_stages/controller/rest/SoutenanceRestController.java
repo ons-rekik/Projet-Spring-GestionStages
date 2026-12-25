@@ -5,7 +5,10 @@ import com.iit.gestion_stages.dto.SoutenanceDto;
 import com.iit.gestion_stages.service.RappelSoutenanceService;
 import com.iit.gestion_stages.service.SoutenanceService;
 import jakarta.validation.Valid;
+import com.iit.gestion_stages.entity.enums.Role;
+import com.iit.gestion_stages.service.AccesService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,16 +20,27 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class SoutenanceRestController {
 
+    private final AccesService acces;
     private final SoutenanceService soutenanceService;
     private final RappelSoutenanceService rappelService;
 
     @GetMapping("/soutenances")
-    public List<SoutenanceDto> lister() {
-        return soutenanceService.lister();
+    public List<SoutenanceDto> lister(Authentication auth) {
+        AccesService.Acteur acteur = acces.acteur(auth);
+        List<SoutenanceDto> toutes = soutenanceService.lister();
+        if (acteur.estAdmin()) {
+            return toutes;
+        }
+        // Enseignant : les soutenances où il est encadrant, président ou rapporteur. Étudiant : la sienne.
+        return toutes.stream().filter(so -> acteur.role() == Role.ENSEIGNANT
+                ? acteur.id().equals(so.encadrantId()) || acteur.id().equals(so.presidentId())
+                        || acteur.id().equals(so.rapporteurId())
+                : acces.estStageDe(so.stageId(), acteur)).toList();
     }
 
     @GetMapping("/stages/{stageId}/soutenance")
-    public SoutenanceDto obtenir(@PathVariable Long stageId) {
+    public SoutenanceDto obtenir(@PathVariable Long stageId, Authentication auth) {
+        acces.verifierSoutenance(stageId, auth);
         return soutenanceService.obtenirParStage(stageId);
     }
 
