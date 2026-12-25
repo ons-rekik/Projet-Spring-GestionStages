@@ -1,0 +1,344 @@
+package com.iit.gestion_stages.api;
+
+import com.iit.gestion_stages.entity.Enseignant;
+import com.iit.gestion_stages.entity.Entreprise;
+import com.iit.gestion_stages.entity.Etudiant;
+import com.iit.gestion_stages.entity.Reunion;
+import com.iit.gestion_stages.entity.Stage;
+import com.iit.gestion_stages.repository.EnseignantRepository;
+import com.iit.gestion_stages.repository.EntrepriseRepository;
+import com.iit.gestion_stages.repository.EtudiantRepository;
+import com.iit.gestion_stages.repository.ReunionRepository;
+import com.iit.gestion_stages.repository.StageRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * Tests d'API de bout en bout : vraies requêtes HTTP, vrais jetons JWT, vraie chaîne de sécurité,
+ * base H2 en mémoire. Ils prouvent les règles de rôle (401, 403) et de propriété des données.
+ */
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:api-securite;DB_CLOSE_DELAY=-1",
+        "spring.datasource.username=sa",
+        "spring.datasource.password=",
+        "spring.jpa.hibernate.ddl-auto=create-drop",
+        "spring.jpa.show-sql=false",
+        "app.admin.email=admin.test@iit.tn",
+        "app.admin.password=admin-test-123",
+        "app.jwt.secret=cle-secrete-de-test-uniquement-32-caracteres-minimum-0123456789",
+        "app.upload.dir=target/test-uploads"
+})
+@AutoConfigureMockMvc
+@Transactional
+class ApiSecuriteTest {
+
+    private static final String MDP = "etudiant123";
+    private static final Pattern JETON = Pattern.compile("\"token\"\\s*:\\s*\"([^\"]+)\"");
+
+    @Autowired private MockMvc mockMvc;
+    @Autowired private PasswordEncoder encodeur;
+    @Autowired private EtudiantRepository etudiantRepository;
+    @Autowired private EnseignantRepository enseignantRepository;
+    @Autowired private EntrepriseRepository entrepriseRepository;
+    @Autowired private StageRepository stageRepository;
+    @Autowired private ReunionRepository reunionRepository;
+
+    private Etudiant yasmine;
+    private Etudiant omar;
+    private Enseignant karim;
+    private Enseignant sami;
+    private Stage stageYasmine;
+    private Stage stageOmar;
+    private Reunion reunionOmar;
+
+    @BeforeEach
+    void preparer() {
+        yasmine = etudiant("Yasmine", "Khelifi", "yasmine.khelifi@iit.tn");
+        omar = etudiant("Omar", "Ben Salah", "omar@iit.tn");
+        karim = enseignant("Karim", "Mansour", "karim@iit.tn");
+        sami = enseignant("Sami", "Trabelsi", "sami@iit.tn");
+        Entreprise entreprise = new Entreprise();
+        entreprise.setNom("TechCorp");
+        entreprise = entrepriseRepository.save(entreprise);
+        stageYasmine = stage("Sujet Yasmine", yasmine, karim, entreprise);
+        stageOmar = stage("Sujet Omar", omar, sami, entreprise);
+        Reunion r = new Reunion();
+        r.setStage(stageOmar);
+        r.setDate(LocalDateTime.of(2027, 2, 16, 10, 0));
+        r.setLieu("IIT");
+        reunionOmar = reunionRepository.save(r);
+        Reunion rYasmine = new Reunion();
+        rYasmine.setStage(stageYasmine);
+        rYasmine.setDate(LocalDateTime.of(2027, 2, 17, 14, 0));
+        rYasmine.setLieu("En ligne");
+        reunionRepository.save(rYasmine);
+    }
+
+    // ---------- Authentification ----------
+
+    @Test
+    void sansJetonUneRouteProtegeeRepond401() throws Exception {
+        get("/api/stages", null).andExpect(status().isUnauthorized());
+        get("/api/calendrier?debut=2027-02-01T00:00:00&fin=2027-02-28T23:59:59", null).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void unJetonInventeRepond401() throws Exception {
+        get("/api/stages", "Bearer ceci-n-est-pas-un-vrai-jeton").andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void connexionAvecBonsIdentifiantsDonneUnJeton() throws Exception {
+        String reponse = corps(connexion("yasmine.khelifi@iit.tn", MDP).andExpect(status().isOk()).andReturn());
+
+        assertThat(JETON.matcher(reponse).find()).isTrue();
+        assertThat(reponse).doesNotContain("motDePasse").doesNotContain("$2");
+    }
+
+    @Test
+    void connexionAvecUnMauvaisMotDePasseRepond401() throws Exception {
+        connexion("yasmine.khelifi@iit.tn", "faux-mot-de-passe").andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void moiRenvoieLIdentiteContenueDansLeJeton() throws Exception {
+        String reponse = corps(get("/api/auth/moi", jeton("yasmine.khelifi@iit.tn", MDP))
+                .andExpect(status().isOk()).andReturn());
+
+        assertThat(reponse).contains("yasmine.khelifi@iit.tn").contains("ETUDIANT");
+    }
+
+    // ---------- Rôles ----------
+
+    @Test
+    void statistiquesReserveesALAdministration() throws Exception {
+        get("/api/statistiques", jeton("yasmine.khelifi@iit.tn", MDP)).andExpect(status().isForbidden());
+        get("/api/statistiques", jeton("karim@iit.tn", MDP)).andExpect(status().isForbidden());
+        get("/api/statistiques", jetonAdmin()).andExpect(status().isOk());
+        get("/api/statistiques/detail", jeton("karim@iit.tn", MDP)).andExpect(status().isForbidden());
+        get("/api/statistiques/detail", jetonAdmin()).andExpect(status().isOk());
+    }
+
+    @Test
+    void unEtudiantNePeutPasCreerNiListerLesEtudiants() throws Exception {
+        String jeton = jeton("yasmine.khelifi@iit.tn", MDP);
+        envoyer(MockMvcRequestBuilders.post("/api/etudiants"), jeton, "{}").andExpect(status().isForbidden());
+        get("/api/etudiants", jeton).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void exportsReservesALAdministration() throws Exception {
+        for (String url : new String[]{"/api/export/etudiants.csv", "/api/export/stages.csv", "/api/export/soutenances.csv"}) {
+            get(url, jeton("yasmine.khelifi@iit.tn", MDP)).andExpect(status().isForbidden());
+            get(url, jeton("karim@iit.tn", MDP)).andExpect(status().isForbidden());
+        }
+        String csv = corps(get("/api/export/etudiants.csv", jetonAdmin()).andExpect(status().isOk()).andReturn());
+        assertThat(csv).contains("Khelifi").contains("Ben Salah");
+    }
+
+    @Test
+    void importReserveALAdministration() throws Exception {
+        MockMultipartFile fichier = new MockMultipartFile("fichier", "e.csv", "text/csv",
+                "nom;prenom;email\nJlassi;Amine;amine.jlassi@iit.tn\n".getBytes(StandardCharsets.UTF_8));
+
+        mockMvc.perform(MockMvcRequestBuilders.multipart("/api/import/etudiants").file(fichier)
+                        .header(HttpHeaders.AUTHORIZATION, jeton("yasmine.khelifi@iit.tn", MDP)))
+                .andExpect(status().isForbidden());
+
+        String reponse = corps(mockMvc.perform(MockMvcRequestBuilders.multipart("/api/import/etudiants").file(fichier)
+                        .header(HttpHeaders.AUTHORIZATION, jetonAdmin()))
+                .andExpect(status().isOk()).andReturn());
+        assertThat(reponse).contains("\"crees\":1");
+    }
+
+    // ---------- Propriété des données ----------
+
+    @Test
+    void unEtudiantNeVoitQueSonPropreStage() throws Exception {
+        String reponse = corps(get("/api/stages", jeton("yasmine.khelifi@iit.tn", MDP))
+                .andExpect(status().isOk()).andReturn());
+
+        assertThat(reponse).contains("Sujet Yasmine").doesNotContain("Sujet Omar");
+    }
+
+    @Test
+    void unEtudiantNeLitPasLeStageNiLesReunionsDUnAutre() throws Exception {
+        String jeton = jeton("yasmine.khelifi@iit.tn", MDP);
+
+        get("/api/stages/" + stageYasmine.getId(), jeton).andExpect(status().isOk());
+        get("/api/stages/" + stageOmar.getId(), jeton).andExpect(status().isForbidden());
+        get("/api/stages/" + stageOmar.getId() + "/reunions", jeton).andExpect(status().isForbidden());
+        get("/api/reunions/" + reunionOmar.getId(), jeton).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void seulLEncadrantAccedeAuStageDeSesEtudiants() throws Exception {
+        get("/api/stages/" + stageYasmine.getId(), jeton("karim@iit.tn", MDP)).andExpect(status().isOk());
+        get("/api/stages/" + stageYasmine.getId(), jeton("sami@iit.tn", MDP)).andExpect(status().isForbidden());
+        get("/api/stages/" + stageYasmine.getId() + "/reunions", jeton("sami@iit.tn", MDP)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void unEtudiantNePeutPasPlanifierUneReunion() throws Exception {
+        String corps = "{\"date\":\"2027-03-01T10:00:00\",\"lieu\":\"IIT\"}";
+
+        envoyer(MockMvcRequestBuilders.post("/api/stages/" + stageYasmine.getId() + "/reunions"),
+                jeton("yasmine.khelifi@iit.tn", MDP), corps).andExpect(status().isForbidden());
+        envoyer(MockMvcRequestBuilders.post("/api/stages/" + stageYasmine.getId() + "/reunions"),
+                jeton("sami@iit.tn", MDP), corps).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void lAdministrateurAccedeATousLesStages() throws Exception {
+        String jeton = jetonAdmin();
+
+        get("/api/stages/" + stageYasmine.getId(), jeton).andExpect(status().isOk());
+        get("/api/stages/" + stageOmar.getId(), jeton).andExpect(status().isOk());
+        String liste = corps(get("/api/stages", jeton).andExpect(status().isOk()).andReturn());
+        assertThat(liste).contains("Sujet Yasmine").contains("Sujet Omar");
+    }
+
+    // ---------- Profil et mot de passe ----------
+
+    @Test
+    void changerSonMotDePassePuisSeReconnecter() throws Exception {
+        String jeton = jeton("omar@iit.tn", MDP);
+
+        envoyer(MockMvcRequestBuilders.put("/api/profil/mot-de-passe"), jeton,
+                "{\"ancien\":\"" + MDP + "\",\"nouveau\":\"Nouveau2027ok\"}").andExpect(status().isNoContent());
+
+        connexion("omar@iit.tn", "Nouveau2027ok").andExpect(status().isOk());
+        connexion("omar@iit.tn", MDP).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void ancienMotDePasseIncorrectOuNouveauTropCourtSontRefuses() throws Exception {
+        String jeton = jeton("yasmine.khelifi@iit.tn", MDP);
+
+        envoyer(MockMvcRequestBuilders.put("/api/profil/mot-de-passe"), jeton,
+                "{\"ancien\":\"faux\",\"nouveau\":\"Nouveau2027ok\"}").andExpect(status().isConflict());
+        envoyer(MockMvcRequestBuilders.put("/api/profil/mot-de-passe"), jeton,
+                "{\"ancien\":\"" + MDP + "\",\"nouveau\":\"abc\"}").andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void lAdministrateurNePeutPasChangerSonMotDePasseParLApi() throws Exception {
+        envoyer(MockMvcRequestBuilders.put("/api/profil/mot-de-passe"), jetonAdmin(),
+                "{\"ancien\":\"admin-test-123\",\"nouveau\":\"Autre-mot-de-passe\"}").andExpect(status().isConflict());
+    }
+
+    @Test
+    void leProfilNeContientJamaisLeMotDePasse() throws Exception {
+        String reponse = corps(get("/api/profil", jeton("yasmine.khelifi@iit.tn", MDP))
+                .andExpect(status().isOk()).andReturn());
+
+        assertThat(reponse).contains("M-Yasmine").doesNotContain("motDePasse").doesNotContain("$2");
+    }
+
+    // ---------- Calendrier ----------
+
+    @Test
+    void leCalendrierNeContientQueLesRendezVousDeLaPersonneConnectee() throws Exception {
+        String url = "/api/calendrier?debut=2027-02-01T00:00:00&fin=2027-02-28T23:59:59";
+
+        String yasmineCal = corps(get(url, jeton("yasmine.khelifi@iit.tn", MDP)).andExpect(status().isOk()).andReturn());
+        assertThat(yasmineCal).contains("En ligne").doesNotContain("\"lieu\":\"IIT\"");
+
+        String adminCal = corps(get(url, jetonAdmin()).andExpect(status().isOk()).andReturn());
+        assertThat(adminCal).isEqualTo("[]");
+    }
+
+    @Test
+    void lExportIcsEstUnFichierDAgenda() throws Exception {
+        MvcResult resultat = get("/api/calendrier/export.ics?debut=2027-02-01T00:00:00&fin=2027-02-28T23:59:59",
+                jeton("yasmine.khelifi@iit.tn", MDP)).andExpect(status().isOk()).andReturn();
+
+        assertThat(resultat.getResponse().getHeader(HttpHeaders.CONTENT_DISPOSITION)).contains(".ics");
+        assertThat(corps(resultat)).startsWith("BEGIN:VCALENDAR").contains("DTSTART:20270217T140000");
+    }
+
+    // ---------- Outils ----------
+
+    private ResultActions get(String url, String jeton) throws Exception {
+        MockHttpServletRequestBuilder requete = MockMvcRequestBuilders.get(url);
+        if (jeton != null) {
+            requete.header(HttpHeaders.AUTHORIZATION, jeton);
+        }
+        return mockMvc.perform(requete);
+    }
+
+    private ResultActions envoyer(MockHttpServletRequestBuilder requete, String jeton, String json) throws Exception {
+        return mockMvc.perform(requete.header(HttpHeaders.AUTHORIZATION, jeton)
+                .contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    private ResultActions connexion(String email, String motDePasse) throws Exception {
+        return mockMvc.perform(MockMvcRequestBuilders.post("/api/auth/connexion")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"" + email + "\",\"motDePasse\":\"" + motDePasse + "\"}"));
+    }
+
+    private String jeton(String email, String motDePasse) throws Exception {
+        String reponse = corps(connexion(email, motDePasse).andExpect(status().isOk()).andReturn());
+        Matcher m = JETON.matcher(reponse);
+        assertThat(m.find()).as("la réponse de connexion contient un jeton").isTrue();
+        return "Bearer " + m.group(1);
+    }
+
+    private String jetonAdmin() throws Exception {
+        return jeton("admin.test@iit.tn", "admin-test-123");
+    }
+
+    private String corps(MvcResult resultat) throws Exception {
+        return resultat.getResponse().getContentAsString(StandardCharsets.UTF_8);
+    }
+
+    private Etudiant etudiant(String prenom, String nom, String email) {
+        Etudiant e = new Etudiant();
+        e.setPrenom(prenom);
+        e.setNom(nom);
+        e.setEmail(email);
+        e.setMotDePasse(encodeur.encode(MDP));
+        e.setMatricule("M-" + prenom);
+        return etudiantRepository.save(e);
+    }
+
+    private Enseignant enseignant(String prenom, String nom, String email) {
+        Enseignant e = new Enseignant();
+        e.setPrenom(prenom);
+        e.setNom(nom);
+        e.setEmail(email);
+        e.setMotDePasse(encodeur.encode(MDP));
+        return enseignantRepository.save(e);
+    }
+
+    private Stage stage(String sujet, Etudiant etudiant, Enseignant encadrant, Entreprise entreprise) {
+        Stage s = new Stage();
+        s.setSujet(sujet);
+        s.setEtudiant(etudiant);
+        s.setEncadrant(encadrant);
+        s.setEntreprise(entreprise);
+        return stageRepository.save(s);
+    }
+}
