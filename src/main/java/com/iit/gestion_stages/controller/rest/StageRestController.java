@@ -93,10 +93,10 @@ public class StageRestController {
         return stageService.declarerPretSoutenance(id);
     }
 
-    /** Signale que le stage a été soutenu (notifie l'administration et l'étudiant). */
+    /** Signale que le stage a été soutenu (administration uniquement, après la date de soutenance). */
     @PutMapping("/{id}/soutenu")
     public StageDto marquerSoutenu(@PathVariable Long id, Authentication auth) {
-        acces.verifierStage(id, auth);
+        acces.verifierAdmin(auth);
         return stageService.marquerSoutenu(id);
     }
 }

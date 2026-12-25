@@ -61,6 +61,25 @@ public class NotificationService {
         return true;
     }
 
+    /**
+     * Comme {@link #notifierUneFois}, mais pour un rôle entier (ex. toute l'administration) :
+     * rien n'est envoyé si une notification du même type et du même stage commençant par ce marqueur existe déjà.
+     */
+    @Transactional
+    public boolean notifierRoleUneFois(TypeNotification type, String marqueur, String message,
+                                       Role role, Long stageId) {
+        boolean dejaEnvoyee = notificationRepository.findByDestinataireRoleOrderByDateCreationDesc(role)
+                .stream()
+                .anyMatch(n -> n.getType() == type
+                        && stageId.equals(n.getStageId())
+                        && n.getMessage() != null && n.getMessage().startsWith(marqueur));
+        if (dejaEnvoyee) {
+            return false;
+        }
+        notifierRole(type, marqueur + " " + message, role, stageId);
+        return true;
+    }
+
     // ---------- Consultation ----------
 
     public List<NotificationDto> lister(Long destinataireId, Role role) {
