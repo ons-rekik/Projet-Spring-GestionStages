@@ -28,10 +28,21 @@ services:
       DB_URL: jdbc:postgresql://db:5432/gestion_stages
       DB_USER: ${DB_USER:-stages}
       DB_PASSWORD: ${DB_PASSWORD:-stages123}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@iit.tn}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      JWT_SECRET: ${JWT_SECRET:-changez-moi-en-production-cle-secrete-de-32-caracteres-minimum}
       UPLOAD_DIR: /app/uploads
     volumes:
       - uploads:/app/uploads
 
+  frontend:
+    build: ./frontend
+    container_name: gestion-stages-frontend
+    depends_on:
+      - app
+    ports:
+      - "3000:80"
+
 volumes:
   pgdata:
-  uploads:
+  uploads:

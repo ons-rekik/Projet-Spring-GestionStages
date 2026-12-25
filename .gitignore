@@ -34,3 +34,6 @@ build/
 
 ### Fichiers déposés par les étudiants ###
 uploads/
+
+# Secrets locaux Docker Compose
+.env
