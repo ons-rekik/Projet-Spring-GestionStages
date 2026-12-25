@@ -1,4 +1,5 @@
 import { initiales } from '../../utils/format.js'
+import { FILIERES, niveauxPour } from '../../utils/referentiel.js'
 import PageGestion from './gestion/PageGestion.jsx'
 
 const nomComplet = (x) => `${x.prenom} ${x.nom}`
@@ -12,13 +13,20 @@ const CONFIG = {
     nouveau: 'Nouvel étudiant',
     exportCsv: { url: '/export/etudiants.csv', nom: 'etudiants.csv' },
     importCsv: true,
+    serveur: {
+        url: '/etudiants',
+        filtres: [
+            { cle: 'filiere', libelle: 'Filière', toutes: 'Toutes', source: 'filieres' },
+            { cle: 'niveau', libelle: 'Niveau', toutes: 'Tous', source: 'niveaux' },
+        ],
+    },
     modifier: 'Modifier l’étudiant',
     demonstratif: 'cet étudiant',
     singulier: 'étudiant',
     pluriel: 'étudiants',
     vide: 'Aucun étudiant enregistré pour le moment.',
     regleSuppression: 'Un étudiant qui a des stages ne peut pas être supprimé.',
-    placeholderRecherche: 'Nom, prénom, email, matricule ou filière',
+    placeholderRecherche: 'Nom, e-mail, matricule…',
     messages: { cree: 'Étudiant créé.', modifie: 'Étudiant modifié.', supprime: 'Étudiant supprimé.' },
     nomAffiche: nomComplet,
     recherche: (x) => [x.nom, x.prenom, x.email, x.matricule, x.filiere],
@@ -42,8 +50,8 @@ const CONFIG = {
         { nom: 'email', libelle: 'Adresse email', type: 'email', obligatoire: true, placeholder: 'prenom.nom@iit.tn' },
         { nom: 'motDePasse', libelle: 'Mot de passe', type: 'password' },
         { nom: 'matricule', libelle: 'Matricule' },
-        { nom: 'filiere', libelle: 'Filière', placeholder: 'Ex. : Génie Informatique' },
-        { nom: 'niveau', libelle: 'Niveau', placeholder: 'Ex. : 3e année' },
+        { nom: 'filiere', libelle: 'Filière', type: 'select', options: FILIERES },
+        { nom: 'niveau', libelle: 'Niveau', type: 'select', options: (v) => niveauxPour(v.filiere) },
     ],
 }
 

@@ -646,3 +646,23 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .rangee.egale { grid-template-columns: 1fr 1fr; }
 @media (max-width: 900px) { .rangee.egale { grid-template-columns: 1fr; } }
 .tiroir .actions-mdp { margin: 14px 0 12px; }
+
+/* F6 : recherche, filtres et pagination */
+.barre-filtres { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-bottom: 22px; }
+.barre-filtres .champ { min-width: 170px; }
+.barre-filtres .champ-recherche { flex: 1; min-width: 240px; }
+.lien-effacer { border: 0; background: transparent; color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; padding: 14px 6px; cursor: pointer; }
+.lien-effacer:hover { text-decoration: underline; }
+.aucun-resultat { text-align: center; padding: 44px 20px; border: 2px dashed #d5dcf0; border-radius: 16px; }
+.aucun-resultat h3 { margin: 0; font-family: Sora, sans-serif; font-size: 18px; }
+.aucun-resultat p { margin: 8px 0 16px; color: var(--muted); font-size: 14px; }
+.pagination { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 20px; }
+.pagination .resume { font-size: 14px; color: var(--muted); }
+.pagination nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.pagination .taille { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.pagination .taille select { padding: 8px 10px; border-radius: 10px; border: 2px solid var(--line); background: #fff; font: inherit; }
+.page-btn { min-width: 40px; height: 40px; padding: 0 14px; border: 1.5px solid #d5dcf0; border-radius: 999px; background: #fff; color: var(--navy); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.page-btn:hover:not(:disabled) { background: #f0f4ff; }
+.page-btn[aria-current='page'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.page-btn:disabled { color: #9aa5bd; border-color: var(--line); cursor: default; }
+.page-points { align-self: center; color: var(--muted); }

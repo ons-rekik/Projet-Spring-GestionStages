@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { api } from '../../api/client.js'
 import BoutonExport from '../../components/BoutonExport.jsx'
 import EtatRequete from '../../components/EtatRequete.jsx'
+import Pagination from '../../components/Pagination.jsx'
 import { useRequete } from '../../hooks/useRequete.js'
 import { formaterDate, initiales } from '../../utils/format.js'
 import { STATUTS } from '../../utils/statuts.js'
@@ -80,7 +81,7 @@ export default function Stages() {
 
             <EtatRequete chargement={chargement} erreur={erreur} onRecharger={recharger}>
                 {donnees && (
-                    <Liste stages={donnees[0]} demandes={donnees[4]} filtre={filtre} onFiltre={setFiltre}
+                    <Liste stages={donnees[0]} enseignants={donnees[1]} demandes={donnees[4]} filtre={filtre} onFiltre={setFiltre}
                            recherche={recherche} onRecherche={setRecherche} onAction={ouvrir} />
                 )}
             </EtatRequete>
@@ -108,15 +109,29 @@ export default function Stages() {
     )
 }
 
-function Liste({ stages, demandes, filtre, onFiltre, recherche, onRecherche, onAction }) {
+function Liste({ stages, enseignants, demandes, filtre, onFiltre, recherche, onRecherche, onAction }) {
+    const [encadrant, setEncadrant] = useState('')
+    const [numPage, setNumPage] = useState(1)
+    const [taille, setTaille] = useState(10)
     const q = recherche.trim().toLowerCase()
     const visibles = stages
         .filter((s) => correspond(s, filtre))
+        .filter((s) => !encadrant || String(s.encadrantId) === encadrant)
         .filter((s) => !q || [s.etudiantNomComplet, s.sujet, s.entrepriseNom, s.encadrantNomComplet]
             .some((v) => (v ?? '').toLowerCase().includes(q)))
         .sort((a, b) => b.id - a.id)
     const toutRefuse = stages.filter((s) => !s.encadrantId && s.statut === 'EN_ATTENTE'
         && resumerDemandes(demandes[s.id]).etat === 'REFUSEES')
+    const pages = Math.max(1, Math.ceil(visibles.length / taille))
+    const courante = Math.min(numPage, pages)
+    const affiches = visibles.slice((courante - 1) * taille, courante * taille)
+    const actifs = Boolean(q) || Boolean(encadrant) || filtre !== 'TOUS'
+    const effacer = () => {
+        setEncadrant('')
+        onRecherche('')
+        onFiltre('TOUS')
+        setNumPage(1)
+    }
 
     return (
         <>
@@ -141,21 +156,43 @@ function Liste({ stages, demandes, filtre, onFiltre, recherche, onRecherche, onA
             <div className="filtres" role="group" aria-label="Filtrer par statut">
                 {FILTRES.map((f) => (
                     <button key={f.cle} className={`filtre${filtre === f.cle ? ' actif' : ''}`}
-                            aria-pressed={filtre === f.cle} onClick={() => onFiltre(f.cle)}>
+                            aria-pressed={filtre === f.cle} onClick={() => { onFiltre(f.cle); setNumPage(1) }}>
                         {f.libelle} ({stages.filter((s) => correspond(s, f.cle)).length})
                     </button>
                 ))}
             </div>
 
             <section className="panneau">
-                <div className="champ" style={{ marginBottom: 22 }}>
-                    <label htmlFor="recherche">Rechercher un stage</label>
-                    <input id="recherche" type="search" value={recherche} onChange={(e) => onRecherche(e.target.value)}
-                           placeholder="Nom de l’étudiant, sujet, entreprise ou encadrant" />
+                <p className="sous">
+                    {actifs ? `${visibles.length} résultat${visibles.length > 1 ? 's' : ''} sur ${stages.length} stages`
+                        : `${stages.length} stage${stages.length > 1 ? 's' : ''}`}
+                </p>
+                <div className="barre-filtres">
+                    <div className="champ champ-recherche">
+                        <label htmlFor="recherche">Rechercher un stage</label>
+                        <input id="recherche" type="search" value={recherche}
+                               onChange={(e) => { onRecherche(e.target.value); setNumPage(1) }}
+                               placeholder="Sujet, étudiant, encadrant, entreprise…" />
+                    </div>
+                    <div className="champ">
+                        <label htmlFor="filtre-encadrant">Encadrant</label>
+                        <select id="filtre-encadrant" value={encadrant}
+                                onChange={(e) => { setEncadrant(e.target.value); setNumPage(1) }}>
+                            <option value="">Tous</option>
+                            {[...enseignants]
+                                .sort((a, b) => `${a.nom} ${a.prenom}`.localeCompare(`${b.nom} ${b.prenom}`, 'fr'))
+                                .map((e) => <option key={e.id} value={String(e.id)}>{e.prenom} {e.nom}</option>)}
+                        </select>
+                    </div>
+                    {actifs && <button type="button" className="lien-effacer" onClick={effacer}>Effacer les filtres</button>}
                 </div>
 
                 {visibles.length === 0 ? (
-                    <p className="vide">Aucun stage ne correspond.</p>
+                    <div className="aucun-resultat">
+                        <h3>Aucun stage ne correspond à votre recherche</h3>
+                        <p>Vérifiez l’orthographe ou retirez un filtre.</p>
+                        <button type="button" className="btn btn-primary btn-sm" onClick={effacer}>Effacer les filtres</button>
+                    </div>
                 ) : (
                     <div className="tableau-defile">
                         <table className="tableau large tableau-stages">
@@ -166,7 +203,7 @@ function Liste({ stages, demandes, filtre, onFiltre, recherche, onRecherche, onA
                             </tr>
                             </thead>
                             <tbody>
-                            {visibles.map((s) => {
+                            {affiches.map((s) => {
                                 const resume = resumerDemandes(demandes[s.id])
                                 const aDesDemandes = (demandes[s.id] ?? []).length > 0
                                 return (
@@ -208,6 +245,8 @@ function Liste({ stages, demandes, filtre, onFiltre, recherche, onRecherche, onA
                         </table>
                     </div>
                 )}
+                <Pagination page={courante} totalPages={pages} totalElements={visibles.length} taille={taille}
+                            onPage={setNumPage} onTaille={(t) => { setTaille(t); setNumPage(1) }} />
             </section>
         </>
     )

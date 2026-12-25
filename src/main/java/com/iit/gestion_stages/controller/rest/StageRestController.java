@@ -1,6 +1,7 @@
 package com.iit.gestion_stages.controller.rest;
 
 import com.iit.gestion_stages.dto.AffectationDto;
+import com.iit.gestion_stages.dto.PageDto;
 import com.iit.gestion_stages.dto.StageCreateDto;
 import com.iit.gestion_stages.dto.StageDto;
 import com.iit.gestion_stages.dto.StatutStageDto;
@@ -52,6 +53,21 @@ public class StageRestController {
             return stageService.listerSansEncadrant();
         }
         return stageService.lister();
+    }
+
+    /** Recherche paginée : chacun ne cherche que parmi les stages qu'il a le droit de voir. */
+    @GetMapping("/recherche")
+    public PageDto<StageDto> rechercher(@RequestParam(required = false) String q,
+                                        @RequestParam(required = false) StatutStage statut,
+                                        @RequestParam(required = false) Long encadrantId,
+                                        @RequestParam(required = false, defaultValue = "false") boolean sansEncadrant,
+                                        @RequestParam(defaultValue = "1") int page,
+                                        @RequestParam(defaultValue = "10") int taille,
+                                        Authentication auth) {
+        AccesService.Acteur acteur = acces.acteur(auth);
+        Long etudiant = acteur.role() == Role.ETUDIANT ? acteur.id() : null;
+        Long encadrant = acteur.role() == Role.ENSEIGNANT ? acteur.id() : null;
+        return stageService.rechercher(etudiant, encadrant, q, statut, encadrantId, sansEncadrant, page, taille);
     }
 
     @GetMapping("/{id}")
