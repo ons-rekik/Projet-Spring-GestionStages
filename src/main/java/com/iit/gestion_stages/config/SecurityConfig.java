@@ -80,7 +80,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/auth/connexion").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/moi").authenticated()
-                        .requestMatchers("/api/statistiques").hasRole("ADMIN")
+                        .requestMatchers("/api/statistiques", "/api/statistiques/**", "/api/export/**", "/api/import/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/etudiants/**", "/api/enseignants/**", "/api/entreprises/**")
                         .hasAnyRole("ADMIN", "ENSEIGNANT")
                         .requestMatchers("/api/etudiants/**", "/api/enseignants/**", "/api/entreprises/**").hasRole("ADMIN")

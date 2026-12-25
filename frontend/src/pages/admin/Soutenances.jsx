@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../../api/client.js'
+import BoutonExport from '../../components/BoutonExport.jsx'
 import EtatRequete from '../../components/EtatRequete.jsx'
 import { useRequete } from '../../hooks/useRequete.js'
 import { formaterDate, initiales } from '../../utils/format.js'
@@ -61,6 +62,9 @@ export default function Soutenances() {
                             ? `${prets.length} stage${prets.length > 1 ? 's' : ''} prêt${prets.length > 1 ? 's' : ''} à planifier · ${proches} soutenance${proches > 1 ? 's' : ''} dans les 7 jours`
                             : 'Planifiez les soutenances et suivez-les'}
                     </p>
+                </div>
+                <div className="actions-bandeau">
+                    <BoutonExport url="/export/soutenances.csv" nom="soutenances.csv" />
                 </div>
             </section>
 

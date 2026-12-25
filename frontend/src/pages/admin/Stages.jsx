@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { api } from '../../api/client.js'
+import BoutonExport from '../../components/BoutonExport.jsx'
 import EtatRequete from '../../components/EtatRequete.jsx'
 import { useRequete } from '../../hooks/useRequete.js'
 import { formaterDate, initiales } from '../../utils/format.js'
@@ -69,7 +70,10 @@ export default function Stages() {
                     <h1>Gestion des stages</h1>
                     <p>Créez un stage, proposez des encadrants et suivez le statut</p>
                 </div>
-                <button className="btn btn-blanc" onClick={() => ouvrir('creer')}>+ Nouveau stage</button>
+                <div className="actions-bandeau">
+                    <BoutonExport url="/export/stages.csv" nom="stages.csv" />
+                    <button className="btn btn-blanc" onClick={() => ouvrir('creer')}>+ Nouveau stage</button>
+                </div>
             </section>
 
             {message && <div className="alerte-ok" role="status">{message}</div>}

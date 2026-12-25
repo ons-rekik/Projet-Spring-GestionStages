@@ -1,11 +1,13 @@
 import { useCallback, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { api } from '../../../api/client.js'
+import BoutonExport from '../../../components/BoutonExport.jsx'
 import Champ from '../../../components/Champ.jsx'
 import EtatRequete from '../../../components/EtatRequete.jsx'
 import Tiroir from '../../../components/Tiroir.jsx'
 import { useEnvoi } from '../../../hooks/useEnvoi.js'
 import { useRequete } from '../../../hooks/useRequete.js'
+import ImportEtudiants from './ImportEtudiants.jsx'
 
 const REGEX_EMAIL = /^\S+@\S+\.\S+$/
 
@@ -35,7 +37,13 @@ export default function PageGestion({ config }) {
                     <h1>{config.titre}</h1>
                     <p>{config.sousTitre}</p>
                 </div>
-                <button className="btn btn-blanc" onClick={() => ouvrir('formulaire')}>+ {config.nouveau}</button>
+                <div className="actions-bandeau">
+                    {config.exportCsv && <BoutonExport url={config.exportCsv.url} nom={config.exportCsv.nom} />}
+                    {config.importCsv && (
+                        <button type="button" className="btn btn-contour" onClick={() => ouvrir('import')}>Importer (CSV)</button>
+                    )}
+                    <button className="btn btn-blanc" onClick={() => ouvrir('formulaire')}>+ {config.nouveau}</button>
+                </div>
             </section>
 
             {message && <div className="alerte-ok" role="status">{message}</div>}
@@ -49,6 +57,11 @@ export default function PageGestion({ config }) {
 
             {panneau?.type === 'formulaire' && (
                 <Formulaire config={config} element={panneau.element} onFermer={fermer} onFait={termine} />
+            )}
+            {panneau?.type === 'import' && (
+                <ImportEtudiants onTermine={(crees) => (crees > 0
+                    ? termine(`${crees} étudiant${crees > 1 ? 's' : ''} importé${crees > 1 ? 's' : ''}.`)
+                    : fermer())} />
             )}
             {panneau?.type === 'supprimer' && (
                 <Suppression config={config} element={panneau.element} onFermer={fermer} onFait={termine} />
