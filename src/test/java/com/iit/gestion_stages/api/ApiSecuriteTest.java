@@ -145,6 +145,8 @@ class ApiSecuriteTest {
         String jeton = jeton("yasmine.khelifi@iit.tn", MDP);
         envoyer(MockMvcRequestBuilders.post("/api/etudiants"), jeton, "{}").andExpect(status().isForbidden());
         get("/api/etudiants", jeton).andExpect(status().isForbidden());
+        get("/api/etudiants/recherche?q=omar", jeton).andExpect(status().isForbidden());
+        get("/api/etudiants/filtres", jeton).andExpect(status().isForbidden());
     }
 
     @Test
@@ -217,6 +219,55 @@ class ApiSecuriteTest {
         get("/api/stages/" + stageOmar.getId(), jeton).andExpect(status().isOk());
         String liste = corps(get("/api/stages", jeton).andExpect(status().isOk()).andReturn());
         assertThat(liste).contains("Sujet Yasmine").contains("Sujet Omar");
+    }
+
+    // ---------- Recherche et pagination ----------
+
+    @Test
+    void laRechercheDeStagesRespecteLaPropriete() throws Exception {
+        String etudiant = corps(get("/api/stages/recherche?q=sujet", jeton("yasmine.khelifi@iit.tn", MDP))
+                .andExpect(status().isOk()).andReturn());
+        assertThat(etudiant).contains("Sujet Yasmine").doesNotContain("Sujet Omar");
+
+        String enseignant = corps(get("/api/stages/recherche?q=sujet", jeton("sami@iit.tn", MDP))
+                .andExpect(status().isOk()).andReturn());
+        assertThat(enseignant).contains("Sujet Omar").doesNotContain("Sujet Yasmine");
+
+        String admin = corps(get("/api/stages/recherche?q=sujet", jetonAdmin()).andExpect(status().isOk()).andReturn());
+        assertThat(admin).contains("Sujet Omar").contains("Sujet Yasmine").contains("\"totalElements\":2");
+    }
+
+    @Test
+    void laRechercheDeStagesNePeutPasContournerLaPropriete() throws Exception {
+        String reponse = corps(get("/api/stages/recherche?encadrantId=" + sami.getId(), jeton("yasmine.khelifi@iit.tn", MDP))
+                .andExpect(status().isOk()).andReturn());
+
+        assertThat(reponse).contains("\"totalElements\":0");
+    }
+
+    @Test
+    void laRechercheAuthentifieeEstObligatoire() throws Exception {
+        get("/api/stages/recherche", null).andExpect(status().isUnauthorized());
+        get("/api/etudiants/recherche", null).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void lAdministrateurRechercheEtPagineLesEtudiants() throws Exception {
+        String page = corps(get("/api/etudiants/recherche?taille=1&page=2", jetonAdmin())
+                .andExpect(status().isOk()).andReturn());
+        assertThat(page).contains("\"page\":2").contains("\"taille\":1").contains("\"totalElements\":2")
+                .contains("\"totalPages\":2");
+
+        String filtre = corps(get("/api/etudiants/recherche?q=KHELIFI&filiere=genie logiciel", jetonAdmin())
+                .andExpect(status().isOk()).andReturn());
+        assertThat(filtre).contains("Khelifi").doesNotContain("Ben Salah");
+    }
+
+    @Test
+    void lesFiltresProposentLesFilieresPresentes() throws Exception {
+        String reponse = corps(get("/api/etudiants/filtres", jetonAdmin()).andExpect(status().isOk()).andReturn());
+
+        assertThat(reponse).contains("\"filieres\":[\"Génie logiciel\"]").contains("\"niveaux\":[\"3e année\"]");
     }
 
     // ---------- Profil et mot de passe ----------
@@ -321,6 +372,8 @@ class ApiSecuriteTest {
         e.setEmail(email);
         e.setMotDePasse(encodeur.encode(MDP));
         e.setMatricule("M-" + prenom);
+        e.setFiliere("Génie logiciel");
+        e.setNiveau("3e année");
         return etudiantRepository.save(e);
     }
 

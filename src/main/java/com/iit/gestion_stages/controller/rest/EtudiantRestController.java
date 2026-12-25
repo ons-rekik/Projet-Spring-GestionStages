@@ -2,6 +2,8 @@ package com.iit.gestion_stages.controller.rest;
 
 import com.iit.gestion_stages.dto.EtudiantCreateDto;
 import com.iit.gestion_stages.dto.EtudiantDto;
+import com.iit.gestion_stages.dto.FiltresEtudiantsDto;
+import com.iit.gestion_stages.dto.PageDto;
 import com.iit.gestion_stages.service.EtudiantService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +26,20 @@ public class EtudiantRestController {
             return etudiantService.listerParFiliere(filiere);
         }
         return etudiantService.lister();
+    }
+
+    @GetMapping("/recherche")
+    public PageDto<EtudiantDto> rechercher(@RequestParam(required = false) String q,
+                                           @RequestParam(required = false) String filiere,
+                                           @RequestParam(required = false) String niveau,
+                                           @RequestParam(defaultValue = "1") int page,
+                                           @RequestParam(defaultValue = "10") int taille) {
+        return etudiantService.rechercher(q, filiere, niveau, page, taille);
+    }
+
+    @GetMapping("/filtres")
+    public FiltresEtudiantsDto filtres() {
+        return etudiantService.filtres();
     }
 
     @GetMapping("/{id}")

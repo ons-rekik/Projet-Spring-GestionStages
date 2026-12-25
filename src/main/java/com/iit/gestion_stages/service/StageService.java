@@ -2,6 +2,7 @@ package com.iit.gestion_stages.service;
 
 import com.iit.gestion_stages.dto.AffectationDto;
 import com.iit.gestion_stages.dto.DtoMapper;
+import com.iit.gestion_stages.dto.PageDto;
 import com.iit.gestion_stages.dto.StageCreateDto;
 import com.iit.gestion_stages.dto.StageDto;
 import com.iit.gestion_stages.dto.StatutStageDto;
@@ -62,6 +63,18 @@ public class StageService {
 
     public List<StageDto> listerSansEncadrant() {
         return stageRepository.findByEncadrantIsNull().stream().map(DtoMapper::toDto).toList();
+    }
+
+    /**
+     * Recherche paginée. {@code etudiantId} ou {@code encadrantPortee} limitent la recherche aux stages
+     * de la personne connectée (aucun des deux : tous les stages, réservé à l'administration).
+     */
+    public PageDto<StageDto> rechercher(Long etudiantId, Long encadrantPortee, String recherche, StatutStage statut,
+                                        Long encadrantId, boolean sansEncadrant, int page, int taille) {
+        List<StageDto> base = etudiantId != null ? listerParEtudiant(etudiantId)
+                : encadrantPortee != null ? listerParEncadrant(encadrantPortee)
+                : lister();
+        return PageDto.de(Recherche.stages(base, recherche, statut, encadrantId, sansEncadrant), page, taille);
     }
 
     public StageDto obtenir(Long id) {

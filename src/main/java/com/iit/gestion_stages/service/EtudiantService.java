@@ -3,6 +3,8 @@ package com.iit.gestion_stages.service;
 import com.iit.gestion_stages.dto.DtoMapper;
 import com.iit.gestion_stages.dto.EtudiantCreateDto;
 import com.iit.gestion_stages.dto.EtudiantDto;
+import com.iit.gestion_stages.dto.FiltresEtudiantsDto;
+import com.iit.gestion_stages.dto.PageDto;
 import com.iit.gestion_stages.entity.Etudiant;
 import com.iit.gestion_stages.exception.BusinessException;
 import com.iit.gestion_stages.exception.ResourceNotFoundException;
@@ -32,6 +34,23 @@ public class EtudiantService {
 
     public List<EtudiantDto> listerParFiliere(String filiere) {
         return etudiantRepository.findByFiliere(filiere).stream().map(DtoMapper::toDto).toList();
+    }
+
+    public PageDto<EtudiantDto> rechercher(String recherche, String filiere, String niveau, int page, int taille) {
+        return PageDto.de(Recherche.etudiants(lister(), recherche, filiere, niveau), page, taille);
+    }
+
+    /** Filières et niveaux réellement utilisés, pour les listes déroulantes de filtres. */
+    public FiltresEtudiantsDto filtres() {
+        List<EtudiantDto> tous = lister();
+        return new FiltresEtudiantsDto(
+                valeursDistinctes(tous.stream().map(EtudiantDto::filiere)),
+                valeursDistinctes(tous.stream().map(EtudiantDto::niveau)));
+    }
+
+    private static List<String> valeursDistinctes(java.util.stream.Stream<String> valeurs) {
+        return valeurs.filter(v -> v != null && !v.isBlank()).map(String::trim).distinct()
+                .sorted(java.util.Comparator.comparing(Recherche::normaliser)).toList();
     }
 
     public EtudiantDto obtenir(Long id) {
