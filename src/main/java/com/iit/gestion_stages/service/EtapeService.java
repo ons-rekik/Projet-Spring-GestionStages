@@ -15,6 +15,7 @@ import com.iit.gestion_stages.dto.CorrectionDto;
 import com.iit.gestion_stages.entity.Enseignant;
 import com.iit.gestion_stages.entity.Observation;
 import com.iit.gestion_stages.entity.enums.TypeNotification;
+import com.iit.gestion_stages.repository.LivrableRepository;
 import com.iit.gestion_stages.repository.ObservationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,7 @@ public class EtapeService {
     private final StageRepository stageRepository;
     private final ObservationRepository observationRepository;
     private final NotificationService notificationService;
+    private final LivrableRepository livrableRepository;
 
     public List<EtapeDto> listerParStage(Long stageId) {
         if (!stageRepository.existsById(stageId)) {
@@ -58,6 +60,10 @@ public class EtapeService {
         }
         if (dto.statut() == StatutEtape.VALIDEE) {
             throw new BusinessException("Seul l'enseignant encadrant peut valider une étape");
+        }
+        if (dto.statut() == StatutEtape.TERMINEE
+                && livrableRepository.findByStageId(etape.getStage().getId()).isEmpty()) {
+            throw new BusinessException("Déposez au moins un livrable (fichier ou lien) avant de déclarer une étape terminée");
         }
         etape.setStatut(dto.statut());
         return DtoMapper.toDto(etapeRepository.save(etape));

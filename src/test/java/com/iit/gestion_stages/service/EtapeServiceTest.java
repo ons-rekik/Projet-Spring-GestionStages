@@ -13,7 +13,9 @@ import com.iit.gestion_stages.entity.Stage;
 import com.iit.gestion_stages.entity.enums.StatutEtape;
 import com.iit.gestion_stages.entity.enums.TypeNotification;
 import com.iit.gestion_stages.exception.BusinessException;
+import com.iit.gestion_stages.entity.Livrable;
 import com.iit.gestion_stages.repository.EtapeProgressionRepository;
+import com.iit.gestion_stages.repository.LivrableRepository;
 import com.iit.gestion_stages.repository.NotificationRepository;
 import com.iit.gestion_stages.repository.ObservationRepository;
 import com.iit.gestion_stages.repository.StageRepository;
@@ -40,6 +42,7 @@ class EtapeServiceTest {
     @Autowired private StageRepository stageRepository;
     @Autowired private ObservationRepository observationRepository;
     @Autowired private NotificationRepository notificationRepository;
+    @Autowired private LivrableRepository livrableRepository;
 
     private EtapeService service;
     private Etudiant etudiant;
@@ -50,7 +53,7 @@ class EtapeServiceTest {
     @BeforeEach
     void preparer() {
         service = new EtapeService(etapeRepository, stageRepository, observationRepository,
-                new NotificationService(notificationRepository));
+                new NotificationService(notificationRepository), livrableRepository);
         etudiant = etudiant();
         encadrant = enseignant();
         stage = stage(encadrant);
@@ -64,6 +67,30 @@ class EtapeServiceTest {
 
         assertThat(dto.statut()).isEqualTo(StatutEtape.EN_COURS);
         assertThat(dto.validee()).isFalse();
+    }
+
+    @Test
+    void uneEtapeNePeutPasEtreTermineeSansLivrable() {
+        EtapeProgression etape = etape(StatutEtape.EN_COURS);
+
+        assertThatThrownBy(() -> service.declarerAvancement(etape.getId(), new AvancementDto(StatutEtape.TERMINEE)))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("au moins un livrable");
+        assertThat(etapeRepository.findById(etape.getId()).orElseThrow().getStatut()).isEqualTo(StatutEtape.EN_COURS);
+    }
+
+    @Test
+    void avecUnLivrableLEtapePeutEtreDeclareeTerminee() {
+        EtapeProgression etape = etape(StatutEtape.EN_COURS);
+        Livrable livrable = new Livrable();
+        livrable.setStage(stage);
+        livrable.setTitre("Rapport v1");
+        livrable.setLien("https://github.com/lina/projet");
+        em.persist(livrable);
+
+        EtapeDto dto = service.declarerAvancement(etape.getId(), new AvancementDto(StatutEtape.TERMINEE));
+
+        assertThat(dto.statut()).isEqualTo(StatutEtape.TERMINEE);
     }
 
     @Test

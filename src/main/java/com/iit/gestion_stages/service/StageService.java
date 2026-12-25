@@ -9,6 +9,7 @@ import com.iit.gestion_stages.entity.Enseignant;
 import com.iit.gestion_stages.entity.Entreprise;
 import com.iit.gestion_stages.entity.Etudiant;
 import com.iit.gestion_stages.entity.DemandeEncadrement;
+import com.iit.gestion_stages.entity.Soutenance;
 import com.iit.gestion_stages.entity.Stage;
 import com.iit.gestion_stages.entity.enums.Role;
 import com.iit.gestion_stages.entity.enums.StatutDemande;
@@ -26,6 +27,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
@@ -136,13 +139,22 @@ public class StageService {
         return DtoMapper.toDto(enregistre);
     }
 
-    /** Signale que la soutenance a eu lieu : l'administration et l'étudiant sont notifiés. */
+    /**
+     * Signale que la soutenance a eu lieu : l'administration et l'étudiant sont notifiés.
+     * Réservé à l'administration (contrôleur REST) et possible seulement une fois la date de soutenance passée.
+     */
     @Transactional
     public StageDto marquerSoutenu(Long stageId) {
         Stage stage = trouver(stageId);
         if (stage.getStatut() != StatutStage.TERMINE) {
             throw new BusinessException("Seul un stage prêt pour la soutenance peut être marqué comme soutenu (statut actuel : "
                     + stage.getStatut() + ")");
+        }
+        Soutenance soutenance = soutenanceRepository.findByStageId(stageId)
+                .orElseThrow(() -> new BusinessException("Aucune soutenance n'est planifiée pour ce stage"));
+        if (soutenance.getDateHeure().isAfter(LocalDateTime.now())) {
+            throw new BusinessException("La soutenance n'a pas encore eu lieu : elle est prévue le "
+                    + soutenance.getDateHeure().format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm")));
         }
         stage.setStatut(StatutStage.SOUTENU);
         Stage enregistre = stageRepository.save(stage);
