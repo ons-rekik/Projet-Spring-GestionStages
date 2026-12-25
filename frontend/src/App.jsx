@@ -14,7 +14,9 @@ import Enseignants from './pages/admin/Enseignants.jsx'
 import Entreprises from './pages/admin/Entreprises.jsx'
 import MesDemandes from './pages/enseignant/MesDemandes.jsx'
 import MesStagiaires from './pages/enseignant/MesStagiaires.jsx'
+import MesLivrables from './pages/etudiant/MesLivrables.jsx'
 import MonStage from './pages/etudiant/MonStage.jsx'
+import Suivi from './pages/etudiant/Suivi.jsx'
 
 export default function App() {
     return (
@@ -50,10 +52,12 @@ export default function App() {
             <Route element={<RouteProtegee roles={['ETUDIANT']} />}>
                 <Route path="/espace/etudiant" element={<EspaceLayout />}>
                     <Route index element={<MonStage />} />
+                    <Route path="livrables" element={<MesLivrables />} />
+                    <Route path="suivi" element={<Suivi />} />
                 </Route>
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
     )
-}
+}

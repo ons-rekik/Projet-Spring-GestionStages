@@ -42,6 +42,7 @@ function messageParDefaut(statut) {
         case 403: return 'Accès refusé : droits insuffisants'
         case 404: return 'Ressource introuvable'
         case 409: return 'Opération impossible dans l’état actuel'
+        case 413: return 'Fichier trop volumineux : 10 Mo maximum'
         case 429: return 'Trop de tentatives, réessayez dans quelques minutes'
         default: return `Erreur ${statut}`
     }
@@ -60,14 +61,15 @@ async function appeler(methode, url, corps) {
     const entetes = {}
     const session = lireSession()
     if (session) entetes.Authorization = `Bearer ${session.token}`
-    if (corps !== undefined) entetes['Content-Type'] = 'application/json'
+    const formulaire = corps instanceof FormData
+    if (corps !== undefined && !formulaire) entetes['Content-Type'] = 'application/json'
 
     let reponse
     try {
         reponse = await fetch(`/api${url}`, {
             method: methode,
             headers: entetes,
-            body: corps !== undefined ? JSON.stringify(corps) : undefined,
+            body: corps === undefined || formulaire ? corps : JSON.stringify(corps),
         })
     } catch {
         throw new ErreurApi('Serveur injoignable', 0)
@@ -88,9 +90,37 @@ async function appeler(methode, url, corps) {
     return donnees
 }
 
+/** Télécharge un fichier protégé (le jeton est envoyé) et le propose à l'enregistrement. */
+async function telecharger(url, nom) {
+    const session = lireSession()
+    let reponse
+    try {
+        reponse = await fetch(`/api${url}`, {
+            headers: session ? { Authorization: `Bearer ${session.token}` } : {},
+        })
+    } catch {
+        throw new ErreurApi('Serveur injoignable', 0)
+    }
+    if (!reponse.ok) {
+        if (reponse.status === 401) surNonAutorise()
+        const donnees = lireJson(await reponse.text())
+        throw new ErreurApi(donnees?.message || messageParDefaut(reponse.status), reponse.status)
+    }
+    const adresse = URL.createObjectURL(await reponse.blob())
+    const lien = document.createElement('a')
+    lien.href = adresse
+    lien.download = nom
+    document.body.appendChild(lien)
+    lien.click()
+    lien.remove()
+    URL.revokeObjectURL(adresse)
+}
+
 export const api = {
     get: (url) => appeler('GET', url),
+    envoyer: (url, formulaire) => appeler('POST', url, formulaire),
+    telecharger,
     post: (url, corps) => appeler('POST', url, corps),
     put: (url, corps) => appeler('PUT', url, corps),
     supprimer: (url) => appeler('DELETE', url),
-}
+}

@@ -28,6 +28,10 @@ services:
       DB_URL: jdbc:postgresql://db:5432/gestion_stages
       DB_USER: ${DB_USER:-stages}
       DB_PASSWORD: ${DB_PASSWORD:-stages123}
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - uploads:/app/uploads
 
 volumes:
   pgdata:
+  uploads:

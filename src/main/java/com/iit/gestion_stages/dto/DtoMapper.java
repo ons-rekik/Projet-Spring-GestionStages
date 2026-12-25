@@ -51,7 +51,8 @@ public final class DtoMapper {
     }
 
     public static LivrableDto toDto(Livrable l) {
-        return new LivrableDto(l.getId(), l.getTitre(), l.getLien(), l.getDateDepot());
+        return new LivrableDto(l.getId(), l.getTitre(), l.getLien(), l.getNomFichier(),
+                l.getTypeFichier(), l.getTailleFichier(), l.getDateDepot());
     }
 
     public static DemandeEncadrementDto toDto(DemandeEncadrement d) {

@@ -489,3 +489,54 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .tableau-soutenances td b { display: block; }
 .tableau-soutenances .actions-ligne { flex-wrap: wrap; }
 .tableau-soutenances .btn-mini { white-space: nowrap; }
+
+/* ===== Espace étudiant : suivi, soutenance, livrables et dépôt de fichiers ===== */
+.puces-bandeau { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.puces-bandeau span { padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, .16); font-size: 14px; font-weight: 500; }
+
+.alerte-correction { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; padding: 24px 30px; background: #fff8ea; border: 1px solid #f7dda6; border-left: 6px solid var(--amber); border-radius: 20px; }
+.alerte-correction h2 { margin: 0 0 4px; font-size: 18px; font-weight: 800; color: var(--navy); }
+.alerte-correction p { margin: 0; color: #7a4e00; line-height: 1.5; }
+.alerte-bouton { flex: none; background: var(--amber); color: var(--navy); border: 2px solid var(--amber); }
+.texte-correction { color: #7a4e00; font-weight: 600; }
+
+.carte-soutenance { border-top: 5px solid var(--cyan); }
+.bloc-date-ligne { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 14px; background: #f3f6ff; }
+.bloc-date { flex: none; width: 72px; height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 14px; background: var(--accent); color: #fff; }
+.bloc-date.sombre { background: var(--navy); }
+.bloc-date b { font: 800 27px/1 'Sora', sans-serif; }
+.bloc-date span { margin-top: 2px; font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+.gros-texte { display: block; font-size: 18px; color: var(--navy); }
+.jury-liste { margin: 18px 0 0; padding: 0; list-style: none; font-size: 15px; }
+.jury-liste li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid #e8ecf4; }
+.jury-liste small { color: var(--muted); font-size: 14px; }
+.reunions-passees { margin-top: 24px; padding-top: 18px; border-top: 1px solid #e8ecf4; }
+
+.message .ligne { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+
+.ligne-livrable { padding: 18px 0; }
+.livrable-gauche { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.livrable-gauche small { overflow-wrap: anywhere; }
+.icone-fichier { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 12px; font: 800 12px 'Sora', sans-serif; }
+.icone-fichier.pdf { background: #fdecec; color: #b42318; }
+.icone-fichier.doc { background: #e8eeff; color: #1b45d6; }
+.icone-fichier.ppt { background: #fff1d6; color: #7a4e00; }
+.icone-fichier.zip { background: #ede9fe; color: #5b3fc4; }
+.icone-fichier.img { background: #dcf5e7; color: #0f6b3f; }
+.icone-fichier.url { background: #eef1f6; color: #4b5873; }
+
+.segment { display: flex; padding: 4px; border-radius: 999px; background: #eef1f6; }
+.segment button { flex: 1; padding: 9px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.segment button.actif { background: #fff; color: var(--accent); box-shadow: 0 2px 8px rgba(11, 27, 77, .12); }
+.zone-depot { position: relative; display: block; padding: 26px 16px; border: 3px dashed #8fa6ff; border-radius: 18px; background: #f3f6ff; text-align: center; cursor: pointer; }
+.zone-depot input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.zone-depot:focus-within { outline: 3px solid rgba(31, 79, 255, .35); outline-offset: 2px; }
+.zone-depot b { display: block; font-size: 16px; color: var(--navy); }
+.zone-depot small { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+.zone-depot.survol { background: #e4ebff; border-color: var(--accent); box-shadow: 0 0 0 6px rgba(31, 79, 255, .15); }
+.zone-depot.refusee { border-color: #f0b4ae; background: #fff7f6; }
+.fichier-choisi { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.fichier-choisi.refuse { border-color: #f0b4ae; }
+.fichier-choisi b { display: block; overflow-wrap: anywhere; font-size: 14px; }
+
+.titre-livrables-etape { margin: 0 0 6px; font-size: 16px; font-weight: 800; color: var(--navy); }
