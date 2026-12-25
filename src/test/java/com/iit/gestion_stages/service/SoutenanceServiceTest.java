@@ -160,6 +160,21 @@ class SoutenanceServiceTest {
     }
 
     @Test
+    void annulerPrevientLEtudiantEtLeJury() {
+        service.planifier(stage.getId(), demande(date, "B2", ali, rim));
+
+        service.annuler(stage.getId());
+
+        // 1 notification de planification + 1 d'annulation pour chacun
+        for (Long destinataire : new Long[]{stage.getEtudiant().getId(), sami.getId(), ali.getId(), rim.getId()}) {
+            assertThat(notificationRepository.findByDestinataireIdOrderByDateCreationDesc(destinataire))
+                    .hasSize(2)
+                    .anyMatch(n -> n.getMessage().contains("a été annulée"));
+        }
+        assertThat(notificationRepository.findByDestinataireIdOrderByDateCreationDesc(karim.getId())).isEmpty();
+    }
+
+    @Test
     void onNAnnulePasLaSoutenanceDUnStageDejaSoutenuNiUneSoutenanceInexistante() {
         service.planifier(stage.getId(), demande(date, "B2", ali, rim));
         Stage charge = stageRepository.findById(stage.getId()).orElseThrow();

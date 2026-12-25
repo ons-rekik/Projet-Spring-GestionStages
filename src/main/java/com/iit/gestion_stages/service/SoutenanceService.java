@@ -114,8 +114,22 @@ public class SoutenanceService {
         // Stage.soutenance est en cascade ALL : sans détacher le lien côté Stage, Hibernate
         // « re-persiste » la soutenance supprimée au flush et la suppression est annulée.
         Stage stage = soutenance.getStage();
+        String message = "La soutenance du stage « " + stage.getSujet() + " », prévue le "
+                + soutenance.getDateHeure().format(FORMAT) + ", a été annulée. "
+                + "Une nouvelle date vous sera communiquée.";
+        Set<Long> destinataires = new LinkedHashSet<>();
+        destinataires.add(stage.getEtudiant().getId());
+        if (stage.getEncadrant() != null) destinataires.add(stage.getEncadrant().getId());
+        if (soutenance.getPresident() != null) destinataires.add(soutenance.getPresident().getId());
+        if (soutenance.getRapporteur() != null) destinataires.add(soutenance.getRapporteur().getId());
+
         stage.setSoutenance(null);
         soutenanceRepository.delete(soutenance);
+
+        for (Long destinataireId : destinataires) {
+            notificationService.notifierUtilisateur(TypeNotification.SOUTENANCE_PLANIFIEE, message,
+                    destinataireId, stageId);
+        }
     }
 
     // ---------- Conflits : salle, jury ----------

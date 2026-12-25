@@ -243,6 +243,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .espace-onglets a { padding: 10px 18px; border-radius: 999px; text-decoration: none; color: var(--navy); transition: background .2s; }
 .espace-onglets a:hover { background: #e8eeff; }
 .espace-onglets a.active { background: var(--accent); color: #fff; }
+.espace-onglets a { display: inline-flex; align-items: center; }
+.pastille-onglet { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 8px; padding: 0 6px; border-radius: 999px; background: var(--amber); color: var(--navy); font-size: 12px; font-weight: 700; }
 .espace-utilisateur { display: flex; align-items: center; gap: 12px; }
 .puce-role { padding: 8px 14px; border-radius: 999px; background: #e8eeff; color: var(--accent); font-size: 13px; font-weight: 600; }
 .espace-contenu { flex: 1; width: 100%; max-width: 1160px; margin: 0 auto; padding: 30px 32px 10px; display: grid; gap: 26px; align-content: start; }

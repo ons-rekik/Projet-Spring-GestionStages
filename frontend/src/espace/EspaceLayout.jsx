@@ -1,8 +1,11 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import logo from '../assets/logo-iit.png'
 import { useAuth } from '../auth/useAuth.js'
 import Cloche from '../components/Cloche.jsx'
+import { useMessagesNonVus } from '../hooks/useMessagesNonVus.js'
 import { ONGLETS } from './onglets.js'
+
+const ONGLET_SUIVI = '/espace/etudiant/suivi'
 
 const LIBELLE_ROLE = {
     ADMIN: 'Administrateur',
@@ -13,6 +16,8 @@ const LIBELLE_ROLE = {
 export default function EspaceLayout() {
     const { utilisateur, deconnecter } = useAuth()
     const naviguer = useNavigate()
+    const { pathname } = useLocation()
+    const messagesNonVus = useMessagesNonVus(utilisateur, pathname === ONGLET_SUIVI)
 
     if (!utilisateur) return null
 
@@ -31,7 +36,18 @@ export default function EspaceLayout() {
                 </Link>
                 <nav className="espace-onglets" aria-label="Navigation de l’espace">
                     {onglets.map((o) => (
-                        <NavLink key={o.to} to={o.to} end={o.end}>{o.label}</NavLink>
+                        <NavLink key={o.to} to={o.to} end={o.end}>
+                            {o.label}
+                            {o.to === ONGLET_SUIVI && messagesNonVus > 0 && (
+                                <span
+                                    className="pastille-onglet"
+                                    title={`${messagesNonVus} nouveau(x) message(s) de votre encadrant`}
+                                    aria-label={`${messagesNonVus} nouveau(x) message(s)`}
+                                >
+                                    {messagesNonVus}
+                                </span>
+                            )}
+                        </NavLink>
                     ))}
                 </nav>
                 <div className="espace-utilisateur">
