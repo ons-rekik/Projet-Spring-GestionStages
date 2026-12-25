@@ -2,6 +2,7 @@ export const ONGLETS = {
     ADMIN: [
         { to: '/espace/admin', label: 'Tableau de bord', end: true },
         { to: '/espace/admin/stages', label: 'Stages' },
+        { to: '/espace/admin/soutenances', label: 'Soutenances' },
         { to: '/espace/admin/etudiants', label: 'Étudiants' },
         { to: '/espace/admin/enseignants', label: 'Enseignants' },
         { to: '/espace/admin/entreprises', label: 'Entreprises' },
