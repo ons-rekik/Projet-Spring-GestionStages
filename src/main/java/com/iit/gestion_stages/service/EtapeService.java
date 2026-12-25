@@ -11,6 +11,11 @@ import com.iit.gestion_stages.exception.BusinessException;
 import com.iit.gestion_stages.exception.ResourceNotFoundException;
 import com.iit.gestion_stages.repository.EtapeProgressionRepository;
 import com.iit.gestion_stages.repository.StageRepository;
+import com.iit.gestion_stages.dto.CorrectionDto;
+import com.iit.gestion_stages.entity.Enseignant;
+import com.iit.gestion_stages.entity.Observation;
+import com.iit.gestion_stages.entity.enums.TypeNotification;
+import com.iit.gestion_stages.repository.ObservationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +29,8 @@ public class EtapeService {
 
     private final EtapeProgressionRepository etapeRepository;
     private final StageRepository stageRepository;
+    private final ObservationRepository observationRepository;
+    private final NotificationService notificationService;
 
     public List<EtapeDto> listerParStage(Long stageId) {
         if (!stageRepository.existsById(stageId)) {
@@ -67,7 +74,50 @@ public class EtapeService {
         }
         etape.setStatut(StatutEtape.VALIDEE);
         etape.setValidee(true);
-        return DtoMapper.toDto(etapeRepository.save(etape));
+        etape.setProgression(100);
+        EtapeProgression enregistree = etapeRepository.save(etape);
+        Stage stage = etape.getStage();
+        notificationService.notifierUtilisateur(TypeNotification.ETAPE_VALIDEE,
+                "Votre encadrant a validé l'étape « " + etape.getTitre() + " » du stage « "
+                        + stage.getSujet() + " ».",
+                stage.getEtudiant().getId(), stage.getId());
+        return DtoMapper.toDto(enregistree);
+    }
+
+    /**
+     * L'encadrant renvoie une étape terminée en correction : l'étape repasse « en cours »,
+     * son message est enregistré comme observation du stage et l'étudiant est notifié.
+     */
+    @Transactional
+    public EtapeDto demanderCorrection(Long etapeId, CorrectionDto dto) {
+        EtapeProgression etape = trouver(etapeId);
+        if (etape.isValidee()) {
+            throw new BusinessException("Cette étape est déjà validée : correction impossible");
+        }
+        if (etape.getStatut() != StatutEtape.TERMINEE) {
+            throw new BusinessException("Seule une étape terminée peut être renvoyée en correction");
+        }
+        Stage stage = etape.getStage();
+        Enseignant encadrant = stage.getEncadrant();
+        if (encadrant == null) {
+            throw new BusinessException("Ce stage n'a pas d'encadrant");
+        }
+        String commentaire = dto.commentaire().trim();
+
+        etape.setStatut(StatutEtape.EN_COURS);
+        EtapeProgression enregistree = etapeRepository.save(etape);
+
+        Observation observation = new Observation();
+        observation.setStage(stage);
+        observation.setAuteur(encadrant);
+        observation.setContenu("Étape « " + etape.getTitre() + " » à corriger.");
+        observation.setRecommandation(commentaire);
+        observationRepository.save(observation);
+
+        notificationService.notifierUtilisateur(TypeNotification.CORRECTION_DEMANDEE,
+                "Correction demandée sur l'étape « " + etape.getTitre() + " » : " + commentaire,
+                stage.getEtudiant().getId(), stage.getId());
+        return DtoMapper.toDto(enregistree);
     }
 
     @Transactional

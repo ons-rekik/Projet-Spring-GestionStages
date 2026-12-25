@@ -8,13 +8,19 @@ import com.iit.gestion_stages.dto.StatutStageDto;
 import com.iit.gestion_stages.entity.Enseignant;
 import com.iit.gestion_stages.entity.Entreprise;
 import com.iit.gestion_stages.entity.Etudiant;
+import com.iit.gestion_stages.entity.DemandeEncadrement;
 import com.iit.gestion_stages.entity.Stage;
+import com.iit.gestion_stages.entity.enums.Role;
+import com.iit.gestion_stages.entity.enums.StatutDemande;
 import com.iit.gestion_stages.entity.enums.StatutStage;
+import com.iit.gestion_stages.entity.enums.TypeNotification;
 import com.iit.gestion_stages.exception.BusinessException;
 import com.iit.gestion_stages.exception.ResourceNotFoundException;
+import com.iit.gestion_stages.repository.DemandeEncadrementRepository;
 import com.iit.gestion_stages.repository.EnseignantRepository;
 import com.iit.gestion_stages.repository.EntrepriseRepository;
 import com.iit.gestion_stages.repository.EtudiantRepository;
+import com.iit.gestion_stages.repository.SoutenanceRepository;
 import com.iit.gestion_stages.repository.StageRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -31,6 +37,9 @@ public class StageService {
     private final EtudiantRepository etudiantRepository;
     private final EnseignantRepository enseignantRepository;
     private final EntrepriseRepository entrepriseRepository;
+    private final DemandeEncadrementRepository demandeRepository;
+    private final SoutenanceRepository soutenanceRepository;
+    private final NotificationService notificationService;
 
     public List<StageDto> lister() {
         return stageRepository.findAll().stream().map(DtoMapper::toDto).toList();
@@ -59,6 +68,7 @@ public class StageService {
     @Transactional
     public StageDto creer(StageCreateDto dto) {
         verifierDates(dto);
+        verifierEtudiantSansStage(dto.etudiantId(), null);
         Stage stage = new Stage();
         appliquer(dto, stage);
         return DtoMapper.toDto(stageRepository.save(stage));
@@ -68,6 +78,7 @@ public class StageService {
     public StageDto modifier(Long id, StageCreateDto dto) {
         verifierDates(dto);
         Stage stage = trouver(id);
+        verifierEtudiantSansStage(dto.etudiantId(), id);
         appliquer(dto, stage);
         return DtoMapper.toDto(stageRepository.save(stage));
     }
@@ -78,6 +89,7 @@ public class StageService {
         Enseignant enseignant = enseignantRepository.findById(dto.enseignantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Enseignant", dto.enseignantId()));
         stage.setEncadrant(enseignant);
+        annulerDemandesOuvertes(stageId);
         // Règle métier : un stage en attente démarre dès qu'un encadrant lui est affecté.
         if (stage.getStatut() == StatutStage.EN_ATTENTE) {
             stage.setStatut(StatutStage.EN_COURS);
@@ -97,7 +109,61 @@ public class StageService {
 
     @Transactional
     public void supprimer(Long id) {
-        stageRepository.delete(trouver(id));
+        Stage stage = trouver(id);
+        // Les demandes d'encadrement et la soutenance référencent le stage : on les retire d'abord.
+        demandeRepository.deleteAll(demandeRepository.findByStageIdOrderByTourAscOrdreAsc(id));
+        soutenanceRepository.findByStageId(id).ifPresent(soutenanceRepository::delete);
+        stageRepository.delete(stage);
+    }
+
+    /** L'encadrant signale que le stage est prêt pour la soutenance : l'administration est notifiée. */
+    @Transactional
+    public StageDto declarerPretSoutenance(Long stageId) {
+        Stage stage = trouver(stageId);
+        if (stage.getEncadrant() == null) {
+            throw new BusinessException("Ce stage n'a pas d'encadrant");
+        }
+        if (stage.getStatut() != StatutStage.EN_COURS) {
+            throw new BusinessException("Seul un stage en cours peut être déclaré prêt pour la soutenance (statut actuel : "
+                    + stage.getStatut() + ")");
+        }
+        stage.setStatut(StatutStage.TERMINE);
+        Stage enregistre = stageRepository.save(stage);
+        notificationService.notifierRole(TypeNotification.STAGE_PRET_SOUTENANCE,
+                "Le stage « " + stage.getSujet() + " » de " + nomComplet(stage.getEtudiant())
+                        + " est prêt pour la soutenance. Merci de planifier la date.",
+                Role.ADMIN, stageId);
+        return DtoMapper.toDto(enregistre);
+    }
+
+    /** Signale que la soutenance a eu lieu : l'administration et l'étudiant sont notifiés. */
+    @Transactional
+    public StageDto marquerSoutenu(Long stageId) {
+        Stage stage = trouver(stageId);
+        if (stage.getStatut() != StatutStage.TERMINE) {
+            throw new BusinessException("Seul un stage prêt pour la soutenance peut être marqué comme soutenu (statut actuel : "
+                    + stage.getStatut() + ")");
+        }
+        stage.setStatut(StatutStage.SOUTENU);
+        Stage enregistre = stageRepository.save(stage);
+        String message = "La soutenance du stage « " + stage.getSujet() + " » de "
+                + nomComplet(stage.getEtudiant()) + " a eu lieu.";
+        notificationService.notifierRole(TypeNotification.STAGE_SOUTENU, message, Role.ADMIN, stageId);
+        notificationService.notifierUtilisateur(TypeNotification.STAGE_SOUTENU, message,
+                stage.getEtudiant().getId(), stageId);
+        return DtoMapper.toDto(enregistre);
+    }
+
+    private void annulerDemandesOuvertes(Long stageId) {
+        for (DemandeEncadrement d : demandeRepository.findByStageIdAndStatutIn(stageId,
+                List.of(StatutDemande.EN_FILE, StatutDemande.EN_ATTENTE))) {
+            d.setStatut(StatutDemande.ANNULEE);
+            demandeRepository.save(d);
+        }
+    }
+
+    private String nomComplet(Etudiant etudiant) {
+        return etudiant.getPrenom() + " " + etudiant.getNom();
     }
 
     private Stage trouver(Long id) {
@@ -108,6 +174,15 @@ public class StageService {
     private void verifierDates(StageCreateDto dto) {
         if (dto.dateDebut() != null && dto.dateFin() != null && dto.dateFin().isBefore(dto.dateDebut())) {
             throw new BusinessException("La date de fin doit être postérieure à la date de début");
+        }
+    }
+
+    /** Règle métier : un étudiant n'a qu'un seul stage (il faut supprimer l'ancien pour en créer un autre). */
+    private void verifierEtudiantSansStage(Long etudiantId, Long stageIgnoreId) {
+        boolean dejaUnStage = stageRepository.findByEtudiantId(etudiantId).stream()
+                .anyMatch(s -> !s.getId().equals(stageIgnoreId));
+        if (dejaUnStage) {
+            throw new BusinessException("Cet étudiant a déjà un stage : supprimez-le avant d'en créer un autre");
         }
     }
 

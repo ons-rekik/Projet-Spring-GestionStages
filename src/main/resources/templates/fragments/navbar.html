@@ -1,42 +1,79 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-primary">
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark app-nav">
     <div class="container">
-        <a class="navbar-brand" th:href="@{/}">Gestion des stages</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/}">
+            <i class="bi bi-mortarboard-fill"></i><span>Gestion des stages</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#menu" aria-label="Menu">
             <span class="navbar-toggler-icon"></span>
         </button>
+
         <div class="collapse navbar-collapse" id="menu">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item dropdown"
-                    th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ADMIN'}">
-                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Administration</a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" th:href="@{/admin/etudiants}">Étudiants</a></li>
-                        <li><a class="dropdown-item" th:href="@{/admin/enseignants}">Enseignants</a></li>
-                        <li><a class="dropdown-item" th:href="@{/admin/entreprises}">Entreprises</a></li>
-                        <li><a class="dropdown-item" th:href="@{/admin/stages}">Stages</a></li>
-                        <li><a class="dropdown-item" th:href="@{/admin/affectations}">Affectations</a></li>
-                    </ul>
+            <ul class="navbar-nav me-auto gap-lg-1 mt-2 mt-lg-0">
+
+                <th:block th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ADMIN'}">
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           th:classappend="${cheminCourant != null and #strings.startsWith(cheminCourant, '/admin/etudiants')} ? 'active'"
+                           th:href="@{/admin/etudiants}"><i class="bi bi-mortarboard"></i>Étudiants</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           th:classappend="${cheminCourant != null and #strings.startsWith(cheminCourant, '/admin/enseignants')} ? 'active'"
+                           th:href="@{/admin/enseignants}"><i class="bi bi-person-badge"></i>Enseignants</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           th:classappend="${cheminCourant != null and #strings.startsWith(cheminCourant, '/admin/entreprises')} ? 'active'"
+                           th:href="@{/admin/entreprises}"><i class="bi bi-building"></i>Entreprises</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           th:classappend="${cheminCourant != null and #strings.startsWith(cheminCourant, '/admin/stages')} ? 'active'"
+                           th:href="@{/admin/stages}"><i class="bi bi-briefcase"></i>Stages</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           th:classappend="${cheminCourant != null and #strings.startsWith(cheminCourant, '/admin/affectations')} ? 'active'"
+                           th:href="@{/admin/affectations}"><i class="bi bi-diagram-3"></i>Affectations</a>
+                    </li>
+                </th:block>
+
+                <li class="nav-item"
+                    th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ENSEIGNANT'}">
+                    <a class="nav-link"
+                       th:classappend="${cheminCourant != null and #strings.startsWith(cheminCourant, '/enseignant')} ? 'active'"
+                       th:href="@{/enseignant/etudiants}"><i class="bi bi-people"></i>Mes étudiants</a>
                 </li>
-                <li class="nav-item" th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ENSEIGNANT'}">
-                    <a class="nav-link" th:href="@{/enseignant/etudiants}">Espace enseignant</a></li>
-                <li class="nav-item" th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ETUDIANT'}">
-                    <a class="nav-link" th:href="@{/etudiant/stage}">Espace étudiant</a></li>
+
+                <li class="nav-item"
+                    th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ETUDIANT'}">
+                    <a class="nav-link" th:href="@{/etudiant/stage}"><i class="bi bi-briefcase"></i>Mon stage</a>
+                </li>
             </ul>
 
-            <ul class="navbar-nav ms-auto align-items-lg-center">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
                 <li class="nav-item" th:if="${utilisateurConnecte == null}">
-                    <a class="nav-link" th:href="@{/login}">Connexion</a>
+                    <a class="nav-link" th:href="@{/login}"><i class="bi bi-box-arrow-in-right"></i>Connexion</a>
                 </li>
-                <li class="nav-item text-white me-lg-3" th:if="${utilisateurConnecte != null}">
-                    <span th:text="${utilisateurConnecte.prenom + ' ' + utilisateurConnecte.nom}"></span>
-                    <span class="badge bg-light text-primary" th:text="${utilisateurConnecte.role}"></span>
+
+                <li class="nav-item d-flex align-items-center gap-2 text-white" th:if="${utilisateurConnecte != null}">
+                    <span class="avatar-sm" th:text="${initiales}">OY</span>
+                    <span class="d-none d-xl-inline"
+                          th:text="${utilisateurConnecte.prenom + ' ' + utilisateurConnecte.nom}"></span>
+                    <span class="badge role-badge"
+                          th:text="${utilisateurConnecte.role.name() == 'ADMIN'} ? 'Administrateur' :
+                                   (${utilisateurConnecte.role.name() == 'ENSEIGNANT'} ? 'Enseignant' : 'Étudiant')"></span>
                 </li>
+
                 <li class="nav-item" th:if="${utilisateurConnecte != null}">
                     <form th:action="@{/deconnexion}" method="post" class="d-inline">
-                        <button type="submit" class="btn btn-outline-light btn-sm">Déconnexion</button>
+                        <button type="submit" class="btn btn-outline-light btn-sm">
+                            <i class="bi bi-box-arrow-right me-1"></i>Déconnexion
+                        </button>
                     </form>
                 </li>
             </ul>

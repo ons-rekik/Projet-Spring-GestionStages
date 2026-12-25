@@ -148,3 +148,92 @@ export function FormulaireObservation({ stageId, onFermer, onFait }) {
         </Tiroir>
     )
 }
+
+export function ConfirmerValidation({ etape, onFermer, onFait }) {
+    const { occupe, erreur, envoyer } = useEnvoi()
+
+    const soumettre = (e) => {
+        e.preventDefault()
+        envoyer(
+            () => api.put(`/etapes/${etape.id}/validation`, {}),
+            () => onFait(`Étape « ${etape.titre} » validée.`),
+        )
+    }
+
+    return (
+        <Tiroir titre="Valider cette étape ?" sousTitre={etape.titre} onFermer={onFermer}>
+            <form className="formulaire-tiroir" onSubmit={soumettre} noValidate>
+                <p className="texte-suivi">
+                    Une fois validée, l’étape est verrouillée : l’étudiant ne pourra plus la modifier.
+                    Il en sera informé.
+                </p>
+                <PiedFormulaire occupe={occupe} erreur={erreur} onFermer={onFermer}
+                                libelle="Valider l’étape" libelleOccupe="Validation…" />
+            </form>
+        </Tiroir>
+    )
+}
+
+export function FormulaireCorrection({ etape, onFermer, onFait }) {
+    const [commentaire, setCommentaire] = useState('')
+    const [manque, setManque] = useState('')
+    const { occupe, erreur, envoyer } = useEnvoi()
+
+    const soumettre = (e) => {
+        e.preventDefault()
+        if (!commentaire.trim()) {
+            setManque('Expliquez ce que l’étudiant doit corriger')
+            return
+        }
+        setManque('')
+        envoyer(
+            () => api.put(`/etapes/${etape.id}/correction`, { commentaire: commentaire.trim() }),
+            () => onFait(`Étape « ${etape.titre} » renvoyée en correction.`),
+        )
+    }
+
+    return (
+        <Tiroir titre="Demander une correction" sousTitre={etape.titre} onFermer={onFermer}>
+            <form className="formulaire-tiroir" onSubmit={soumettre} noValidate>
+                <Champ id="commentaire" libelle="Message à l’étudiant" message={manque || erreur?.details?.commentaire}>
+                    <textarea id="commentaire" rows={5} value={commentaire} maxLength={1500}
+                              onChange={(e) => setCommentaire(e.target.value)}
+                              placeholder="Ex. : Ajoute des tests unitaires avant de redéclarer l’étape terminée." />
+                </Champ>
+                <p className="meta">L’étape repasse « En cours » et le message apparaît dans les observations.</p>
+                <PiedFormulaire occupe={occupe} erreur={erreur} onFermer={onFermer}
+                                libelle="Envoyer la demande" libelleOccupe="Envoi…" />
+            </form>
+        </Tiroir>
+    )
+}
+
+export function ConfirmerPretSoutenance({ stage, etapesRestantes, onFermer, onFait }) {
+    const { occupe, erreur, envoyer } = useEnvoi()
+
+    const soumettre = (e) => {
+        e.preventDefault()
+        envoyer(
+            () => api.put(`/stages/${stage.id}/pret-soutenance`, {}),
+            () => onFait('Stage déclaré prêt pour la soutenance. L’administration est prévenue.'),
+        )
+    }
+
+    return (
+        <Tiroir titre="Prêt pour la soutenance ?" sousTitre={`${stage.etudiantNomComplet} · ${stage.sujet}`} onFermer={onFermer}>
+            <form className="formulaire-tiroir" onSubmit={soumettre} noValidate>
+                <p className="texte-suivi">
+                    L’administration sera prévenue et planifiera la date de soutenance.
+                </p>
+                {etapesRestantes > 0 && (
+                    <p className="astuce">
+                        {etapesRestantes} étape{etapesRestantes > 1 ? 's ne sont' : ' n’est'} pas encore validée{etapesRestantes > 1 ? 's' : ''}.
+                        Vous pouvez tout de même continuer.
+                    </p>
+                )}
+                <PiedFormulaire occupe={occupe} erreur={erreur} onFermer={onFermer}
+                                libelle="Confirmer" libelleOccupe="Envoi…" />
+            </form>
+        </Tiroir>
+    )
+}

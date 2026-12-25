@@ -23,6 +23,10 @@ public class EtapeProgression {
 
     private boolean validee = false;
 
+    /** Avancement de l'étape en pourcentage (0 à 100). */
+    @Min(0) @Max(100)
+    private Integer progression = 0;
+
     @ManyToOne(optional = false)
     private Stage stage;
 }

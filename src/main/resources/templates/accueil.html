@@ -1,38 +1,229 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+      th:replace="~{layout/accueil :: layout(~{::title}, ~{::main})}">
 <head>
     <title>Accueil</title>
 </head>
 <body>
-<section>
-    <div class="p-5 mb-4 bg-light rounded-3">
-        <h1 class="display-6">Gestion des stages et du suivi des étudiants</h1>
-        <p class="lead">Gérez les étudiants, les enseignants encadrants, les entreprises d'accueil et le suivi des stages.</p>
-    </div>
-    <div class="row g-3">
-        <div class="col-md-4">
-            <div class="card h-100"><div class="card-body">
-                <h5 class="card-title">Administrateur</h5>
-                <p class="card-text">Étudiants, enseignants, entreprises, affectations et statistiques.</p>
-                <a th:href="@{/admin/stages}" class="btn btn-primary">Accéder</a>
-            </div></div>
+<main>
+
+    <section class="lp-hero">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6">
+                    <span class="lp-badge"><i class="bi bi-mortarboard-fill me-2"></i>IIT · Projet Spring 2026/2027</span>
+                    <h1>Gérez les stages et le suivi des étudiants au même endroit</h1>
+                    <p class="lead mt-3 mb-4">
+                        Une application web pour créer les stages, affecter les encadrants, suivre l'avancement
+                        étape par étape, échanger des observations et recueillir les livrables.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:if="${utilisateurConnecte == null}" th:href="@{/login}" class="btn btn-light btn-lg">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+                        </a>
+                        <a th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ADMIN'}"
+                           th:href="@{/admin/stages}" class="btn btn-light btn-lg">
+                            <i class="bi bi-speedometer2 me-2"></i>Accéder à mon espace
+                        </a>
+                        <a th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ENSEIGNANT'}"
+                           th:href="@{/enseignant/etudiants}" class="btn btn-light btn-lg">
+                            <i class="bi bi-people me-2"></i>Accéder à mon espace
+                        </a>
+                        <a th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ETUDIANT'}"
+                           th:href="@{/etudiant/stage}" class="btn btn-light btn-lg">
+                            <i class="bi bi-briefcase me-2"></i>Accéder à mon espace
+                        </a>
+                        <a href="#fonctionnalites" class="btn btn-outline-light btn-lg">Découvrir</a>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="lp-preview">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <div class="small text-muted">Stage en cours</div>
+                                <div class="fw-semibold">Plateforme de suivi RH</div>
+                            </div>
+                            <span class="badge rounded-pill bg-primary">EN_COURS</span>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Avancement</span><span>50 %</span>
+                        </div>
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div class="progress-bar bg-success" style="width: 50%;"></div>
+                        </div>
+                        <div class="lp-line"><i class="bi bi-patch-check-fill text-success"></i>Cahier des charges<span class="ms-auto text-success small">Validée</span></div>
+                        <div class="lp-line"><i class="bi bi-patch-check-fill text-success"></i>Conception UML<span class="ms-auto text-success small">Validée</span></div>
+                        <div class="lp-line"><i class="bi bi-play-circle-fill text-primary"></i>Développement<span class="ms-auto text-primary small">En cours</span></div>
+                        <div class="lp-line"><i class="bi bi-circle text-muted"></i>Tests et rapport<span class="ms-auto text-muted small">À faire</span></div>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="col-md-4">
-            <div class="card h-100"><div class="card-body">
-                <h5 class="card-title">Enseignant</h5>
-                <p class="card-text">Étudiants affectés, réunions, observations et validation des étapes.</p>
-                <a th:href="@{/enseignant/etudiants}" class="btn btn-primary">Accéder</a>
-            </div></div>
+    </section>
+
+    <section class="lp-section" id="fonctionnalites">
+        <div class="container">
+            <div class="lp-title">
+                <h2>Tout le suivi d'un stage, en un seul outil</h2>
+                <p>Des fonctionnalités pensées pour l'administration, les enseignants et les étudiants.</p>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6 col-lg-4">
+                    <div class="lp-feature">
+                        <div class="role-ic"><i class="bi bi-briefcase"></i></div>
+                        <h3 class="h5">Gestion des stages</h3>
+                        <p class="text-muted mb-0">Création, modification et suppression des stages, avec étudiant, entreprise et période.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="lp-feature">
+                        <div class="role-ic"><i class="bi bi-diagram-3"></i></div>
+                        <h3 class="h5">Affectation des encadrants</h3>
+                        <p class="text-muted mb-0">Chaque stage est confié à un enseignant encadrant, modifiable à tout moment.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="lp-feature">
+                        <div class="role-ic"><i class="bi bi-list-check"></i></div>
+                        <h3 class="h5">Suivi par étapes</h3>
+                        <p class="text-muted mb-0">L'étudiant déclare son avancement, l'encadrant valide chaque étape terminée.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="lp-feature">
+                        <div class="role-ic"><i class="bi bi-calendar-event"></i></div>
+                        <h3 class="h5">Réunions de suivi</h3>
+                        <p class="text-muted mb-0">Planification des réunions et comptes rendus conservés pour chaque stage.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="lp-feature">
+                        <div class="role-ic"><i class="bi bi-chat-left-text"></i></div>
+                        <h3 class="h5">Observations et recommandations</h3>
+                        <p class="text-muted mb-0">L'encadrant laisse ses constats, consultables par l'étudiant.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="lp-feature">
+                        <div class="role-ic"><i class="bi bi-file-earmark-text"></i></div>
+                        <h3 class="h5">Dépôt de livrables</h3>
+                        <p class="text-muted mb-0">L'étudiant dépose des informations ou des liens vers ses livrables.</p>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="col-md-4">
-            <div class="card h-100"><div class="card-body">
-                <h5 class="card-title">Étudiant</h5>
-                <p class="card-text">Informations du stage, avancement et livrables.</p>
-                <a th:href="@{/etudiant/stage}" class="btn btn-primary">Accéder</a>
-            </div></div>
+    </section>
+
+    <section class="lp-section alt">
+        <div class="container">
+            <div class="lp-title">
+                <h2>Trois espaces, un accès par rôle</h2>
+                <p>Chaque utilisateur retrouve uniquement ce qui le concerne.</p>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="lp-feature lp-role d-flex flex-column">
+                        <div class="role-ic"><i class="bi bi-gear"></i></div>
+                        <h3 class="h5">Administrateur</h3>
+                        <ul>
+                            <li>Gère étudiants, enseignants et entreprises</li>
+                            <li>Crée et suit les stages</li>
+                            <li>Affecte les encadrants</li>
+                            <li>Consulte les statistiques</li>
+                        </ul>
+                        <div class="mt-auto">
+                            <a th:if="${utilisateurConnecte == null}" th:href="@{/login}" class="btn btn-primary">Se connecter</a>
+                            <a th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ADMIN'}"
+                               th:href="@{/admin/stages}" class="btn btn-primary">Accéder</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="lp-feature lp-role d-flex flex-column">
+                        <div class="role-ic"><i class="bi bi-people"></i></div>
+                        <h3 class="h5">Enseignant</h3>
+                        <ul>
+                            <li>Consulte ses étudiants affectés</li>
+                            <li>Planifie les réunions</li>
+                            <li>Ajoute des observations</li>
+                            <li>Valide les étapes terminées</li>
+                        </ul>
+                        <div class="mt-auto">
+                            <a th:if="${utilisateurConnecte == null}" th:href="@{/login}" class="btn btn-primary">Se connecter</a>
+                            <a th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ENSEIGNANT'}"
+                               th:href="@{/enseignant/etudiants}" class="btn btn-primary">Accéder</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="lp-feature lp-role d-flex flex-column">
+                        <div class="role-ic"><i class="bi bi-mortarboard"></i></div>
+                        <h3 class="h5">Étudiant</h3>
+                        <ul>
+                            <li>Consulte les informations de son stage</li>
+                            <li>Déclare l'avancement de ses travaux</li>
+                            <li>Dépose ses livrables</li>
+                            <li>Lit les observations de son encadrant</li>
+                        </ul>
+                        <div class="mt-auto">
+                            <a th:if="${utilisateurConnecte == null}" th:href="@{/login}" class="btn btn-primary">Se connecter</a>
+                            <a th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ETUDIANT'}"
+                               th:href="@{/etudiant/stage}" class="btn btn-primary">Accéder</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
-</section>
+    </section>
+
+    <section class="lp-section">
+        <div class="container">
+            <div class="lp-title">
+                <h2>Comment ça marche</h2>
+                <p>Le déroulement d'un stage, de sa création à sa validation.</p>
+            </div>
+            <div class="row g-4 text-center">
+                <div class="col-md-3">
+                    <div class="lp-step-num">1</div>
+                    <h3 class="h6">Création du stage</h3>
+                    <p class="text-muted small mb-0">L'administrateur crée le stage pour un étudiant et une entreprise.</p>
+                </div>
+                <div class="col-md-3">
+                    <div class="lp-step-num">2</div>
+                    <h3 class="h6">Affectation</h3>
+                    <p class="text-muted small mb-0">Un enseignant encadrant est affecté au stage.</p>
+                </div>
+                <div class="col-md-3">
+                    <div class="lp-step-num">3</div>
+                    <h3 class="h6">Réalisation</h3>
+                    <p class="text-muted small mb-0">L'étudiant déclare son avancement et dépose ses livrables.</p>
+                </div>
+                <div class="col-md-3">
+                    <div class="lp-step-num">4</div>
+                    <h3 class="h6">Suivi et validation</h3>
+                    <p class="text-muted small mb-0">L'encadrant observe, organise des réunions et valide les étapes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="lp-cta">
+        <div class="container">
+            <h2 class="h3 mb-2">Prêt à suivre vos stages ?</h2>
+            <p class="text-muted mb-3">Connectez-vous avec le compte fourni par l'administration.</p>
+            <a th:if="${utilisateurConnecte == null}" th:href="@{/login}" class="btn btn-primary btn-lg">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+            </a>
+            <a th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ADMIN'}"
+               th:href="@{/admin/stages}" class="btn btn-primary btn-lg">Accéder à mon espace</a>
+            <a th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ENSEIGNANT'}"
+               th:href="@{/enseignant/etudiants}" class="btn btn-primary btn-lg">Accéder à mon espace</a>
+            <a th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ETUDIANT'}"
+               th:href="@{/etudiant/stage}" class="btn btn-primary btn-lg">Accéder à mon espace</a>
+        </div>
+    </section>
+
+</main>
 </body>
 </html>

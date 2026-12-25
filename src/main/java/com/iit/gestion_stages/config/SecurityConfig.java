@@ -88,6 +88,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/stages/*/reunions", "/api/stages/*/observations",
                                 "/api/stages/*/etapes").hasAnyRole("ADMIN", "ENSEIGNANT")
                         .requestMatchers(HttpMethod.POST, "/api/stages/*/livrables").hasAnyRole("ADMIN", "ETUDIANT")
+                        .requestMatchers(HttpMethod.PUT, "/api/stages/*/pret-soutenance", "/api/stages/*/soutenu")
+                        .hasAnyRole("ADMIN", "ENSEIGNANT")
                         .requestMatchers("/api/stages/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/reunions/**", "/api/observations/**",
                                 "/api/etapes/**", "/api/livrables/**").authenticated()
@@ -96,6 +98,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/etapes/*/validation").hasAnyRole("ADMIN", "ENSEIGNANT")
                         .requestMatchers("/api/etapes/**").hasAnyRole("ADMIN", "ENSEIGNANT")
                         .requestMatchers("/api/livrables/**").hasAnyRole("ADMIN", "ETUDIANT")
+                        .requestMatchers(HttpMethod.PUT, "/api/demandes-encadrement/*/accepter",
+                                "/api/demandes-encadrement/*/refuser").hasRole("ENSEIGNANT")
+                        .requestMatchers(HttpMethod.GET, "/api/demandes-encadrement/**", "/api/soutenances/**")
+                        .authenticated()
+                        .requestMatchers("/api/soutenances/**").hasRole("ADMIN")
+                        .requestMatchers("/api/notifications/**").authenticated()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(convertisseur))

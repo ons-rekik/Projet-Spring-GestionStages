@@ -7,10 +7,12 @@ import TableauDeBord from './pages/admin/TableauDeBord.jsx'
 import EspaceLayout from './espace/EspaceLayout.jsx'
 import RouteProtegee from './auth/RouteProtegee.jsx'
 import RedirectionEspace from './auth/RedirectionEspace.jsx'
+import Soutenances from './pages/admin/Soutenances.jsx'
 import Stages from './pages/admin/Stages.jsx'
 import Etudiants from './pages/admin/Etudiants.jsx'
 import Enseignants from './pages/admin/Enseignants.jsx'
 import Entreprises from './pages/admin/Entreprises.jsx'
+import MesDemandes from './pages/enseignant/MesDemandes.jsx'
 import MesStagiaires from './pages/enseignant/MesStagiaires.jsx'
 import MonStage from './pages/etudiant/MonStage.jsx'
 
@@ -31,25 +33,18 @@ export default function App() {
             <Route element={<RouteProtegee roles={['ADMIN']} />}>
                 <Route path="/espace/admin" element={<EspaceLayout />}>
                     <Route index element={<TableauDeBord />} />
+                    <Route path="stages" element={<Stages />} />
+                    <Route path="soutenances" element={<Soutenances />} />
+                    <Route path="etudiants" element={<Etudiants />} />
+                    <Route path="enseignants" element={<Enseignants />} />
+                    <Route path="entreprises" element={<Entreprises />} />
                 </Route>
-            </Route>
-
-            <Route path="/espace/admin" element={<EspaceLayout />}>
-                <Route index element={<TableauDeBord />} />
-                <Route path="stages" element={<Stages />} />
-            </Route>
-
-            <Route path="/espace/admin" element={<EspaceLayout />}>
-                <Route index element={<TableauDeBord />} />
-                <Route path="stages" element={<Stages />} />
-                <Route path="etudiants" element={<Etudiants />} />
-                <Route path="enseignants" element={<Enseignants />} />
-                <Route path="entreprises" element={<Entreprises />} />
             </Route>
 
             <Route element={<RouteProtegee roles={['ENSEIGNANT']} />}>
                 <Route path="/espace/enseignant" element={<EspaceLayout />}>
                     <Route index element={<MesStagiaires />} />
+                    <Route path="demandes" element={<MesDemandes />} />
                 </Route>
             </Route>
             <Route element={<RouteProtegee roles={['ETUDIANT']} />}>

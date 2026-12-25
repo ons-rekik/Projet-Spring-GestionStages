@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/etudiant :: layout(~{::title}, ~{::section}, 'livrables')}">
+<head>
+    <title>Mes livrables</title>
+</head>
+<body>
+<section>
+    <h1 class="h4 mb-1">Mes livrables</h1>
+    <p class="text-muted">
+        Stage : <strong th:text="${stage.sujet}"></strong> ·
+        Entreprise : <span th:text="${stage.entrepriseNom}"></span>
+    </p>
+
+    <div class="table-responsive mb-4">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>Titre</th>
+                <th>Lien</th>
+                <th>Déposé le</th>
+                <th class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="l : ${livrables}">
+                <td class="fw-semibold">
+                    <i class="bi bi-file-earmark-text text-muted me-2"></i><span th:text="${l.titre}"></span>
+                </td>
+                <td>
+                    <a th:if="${l.lien != null and (#strings.startsWith(l.lien, 'http://') or #strings.startsWith(l.lien, 'https://'))}"
+                       th:href="${l.lien}" target="_blank" rel="noopener noreferrer" class="lien-livrable">
+                        <i class="bi"
+                           th:classappend="${#strings.contains(l.lien, 'github.com')} ? 'bi-github' :
+                                           (${#strings.contains(l.lien, 'google.com')} ? 'bi-google' : 'bi-link-45deg')"></i>
+                        <span th:text="${l.lien}"></span>
+                    </a>
+                    <span th:if="${l.lien != null and !(#strings.startsWith(l.lien, 'http://') or #strings.startsWith(l.lien, 'https://'))}"
+                          th:text="${l.lien}"></span>
+                    <span th:if="${l.lien == null or #strings.isEmpty(l.lien)}" class="text-muted">—</span>
+                </td>
+                <td>
+                    <span th:if="${l.dateDepot != null}"
+                          th:text="${#temporals.format(l.dateDepot, 'dd/MM/yyyy')}"></span>
+                </td>
+                <td class="text-end">
+                    <form th:action="@{/etudiant/stages/{sid}/livrables/{id}/supprimer(sid=${stage.id}, id=${l.id})}"
+                          method="post" class="d-inline"
+                          onsubmit="return confirm('Supprimer ce livrable ?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(livrables)}">
+                <td colspan="4" class="text-center text-muted py-4">Aucun livrable déposé pour le moment.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <form th:action="@{/etudiant/stages/{sid}/livrables(sid=${stage.id})}" th:object="${livrable}"
+          method="post" class="card card-body">
+        <h2 class="h5 mb-3"><i class="bi bi-plus-circle me-2"></i>Déposer un livrable</h2>
+
+        <div class="row g-3">
+            <div class="col-md-5">
+                <label for="titre" class="form-label">Titre / information *</label>
+                <input type="text" id="titre" th:field="*{titre}" class="form-control"
+                       placeholder="Ex : Rapport de stage (version 1)"
+                       th:classappend="${#fields.hasErrors('titre')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{titre}"></div>
+            </div>
+
+            <div class="col-md-7">
+                <label for="lien" class="form-label">Lien (facultatif)</label>
+                <input type="text" id="lien" th:field="*{lien}" class="form-control"
+                       placeholder="https://drive.google.com/... ou https://github.com/..."
+                       th:classappend="${#fields.hasErrors('lien')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{lien}"></div>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-between align-items-center">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>Déposer
+            </button>
+            <span class="text-muted small"><i class="bi bi-info-circle me-1"></i>Liens http(s) uniquement</span>
+        </div>
+    </form>
+</section>
+</body>
+</html>

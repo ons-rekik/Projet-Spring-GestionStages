@@ -6,20 +6,24 @@
 </head>
 <body>
 <section>
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 mb-0">Affecter un enseignant à un étudiant</h1>
-        <div>
+    <div class="page-head">
+        <div th:replace="~{fragments/composants :: titre('bi-diagram-3', 'Affectations', 'Affecter un enseignant encadrant à chaque stage')}"></div>
+        <div class="d-flex gap-2">
             <a th:href="@{/admin/affectations}"
                class="btn btn-sm"
-               th:classappend="${!nonAffectes} ? 'btn-primary' : 'btn-outline-primary'">Tous</a>
+               th:classappend="${!nonAffectes} ? 'btn-primary' : 'btn-outline-primary'">
+                <i class="bi bi-list-ul me-1"></i>Tous
+            </a>
             <a th:href="@{/admin/affectations(nonAffectes=true)}"
                class="btn btn-sm"
-               th:classappend="${nonAffectes} ? 'btn-warning' : 'btn-outline-warning'">Sans encadrant</a>
+               th:classappend="${nonAffectes} ? 'btn-warning' : 'btn-outline-warning'">
+                <i class="bi bi-person-exclamation me-1"></i>Sans encadrant
+            </a>
         </div>
     </div>
 
     <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle bg-white">
+        <table class="table table-hover align-middle">
             <thead class="table-light">
             <tr>
                 <th>Étudiant</th>
@@ -31,12 +35,18 @@
             </thead>
             <tbody>
             <tr th:each="s : ${stages}">
-                <td th:text="${s.etudiantNomComplet}"></td>
+                <td>
+                    <div class="cell-nom">
+                        <span class="avatar-cell"
+                              th:text="${#strings.isEmpty(s.etudiantNomComplet) ? '?' : #strings.toUpperCase(#strings.substring(s.etudiantNomComplet, 0, 1))}">A</span>
+                        <span th:text="${s.etudiantNomComplet}"></span>
+                    </div>
+                </td>
                 <td th:text="${s.sujet}"></td>
                 <td th:text="${s.entrepriseNom}"></td>
                 <td>
                     <span th:if="${s.encadrantId != null}" th:text="${s.encadrantNomComplet}"></span>
-                    <span th:if="${s.encadrantId == null}" class="badge bg-warning text-dark">Non affecté</span>
+                    <span th:if="${s.encadrantId == null}" class="badge rounded-pill bg-warning text-dark">Non affecté</span>
                 </td>
                 <td>
                     <form th:action="@{/admin/affectations/{id}(id=${s.id})}" method="post"
@@ -47,7 +57,9 @@
                                     th:selected="${s.encadrantId != null and s.encadrantId == e.id}"
                                     th:text="${e.prenom + ' ' + e.nom}"></option>
                         </select>
-                        <button type="submit" class="btn btn-sm btn-success">Affecter</button>
+                        <button type="submit" class="btn btn-sm btn-success text-nowrap">
+                            <i class="bi bi-person-check me-1"></i>Affecter
+                        </button>
                     </form>
                 </td>
             </tr>
