@@ -1,13 +1,15 @@
 import { api } from '../../api/client.js'
 import { useAuth } from '../../auth/useAuth.js'
+import BoutonExport from '../../components/BoutonExport.jsx'
 import EtatRequete from '../../components/EtatRequete.jsx'
 import Icone from '../../components/Icone.jsx'
 import { useRequete } from '../../hooks/useRequete.js'
 import { initiales } from '../../utils/format.js'
 import { STATUTS } from '../../utils/statuts.js'
 import { Link } from 'react-router-dom'
+import AnalyseDetaillee from './AnalyseDetaillee.jsx'
 
-const charger = () => Promise.all([api.get('/statistiques'), api.get('/stages')])
+const charger = () => Promise.all([api.get('/statistiques'), api.get('/stages'), api.get('/statistiques/detail')])
 
 function degrade(parStatut, total) {
     if (total === 0) return '#eef1f6'
@@ -33,11 +35,14 @@ export default function TableauDeBord() {
                     <h1>Bonjour {utilisateur.prenom}, voici l’état des stages</h1>
                     <p>Année universitaire 2026/2027 · Vue d’ensemble de l’administration</p>
                 </div>
-                <Link to="/espace/admin/stages?nouveau=1" className="btn btn-blanc">+ Nouveau stage</Link>
+                <div className="actions-bandeau">
+                    <BoutonExport url="/export/stages.csv" nom="stages.csv" libelle="Exporter les stages (CSV)" />
+                    <Link to="/espace/admin/stages?nouveau=1" className="btn btn-blanc">+ Nouveau stage</Link>
+                </div>
             </section>
 
             <EtatRequete chargement={chargement} erreur={erreur} onRecharger={recharger}>
-                {donnees && <Contenu stats={donnees[0]} stages={donnees[1]} />}
+                {donnees && <Contenu stats={donnees[0]} stages={donnees[1]} detail={donnees[2]} />}
             </EtatRequete>
         </>
     )
@@ -56,7 +61,7 @@ function Tuile({ icone, couleur, fond, libelle, valeur, legende, alerte }) {
     )
 }
 
-function Contenu({ stats, stages }) {
+function Contenu({ stats, stages, detail }) {
     const parStatut = stats.stagesParStatut
     const total = Object.values(parStatut).reduce((somme, n) => somme + n, 0)
     const recents = [...stages].sort((a, b) => b.id - a.id).slice(0, 5)
@@ -143,6 +148,8 @@ function Contenu({ stats, stages }) {
                     </div>
                 )}
             </section>
+            <AnalyseDetaillee detail={detail} />
+
             <section className="actions-rapides">
                 <Link to="/espace/admin/stages?filtre=sans" className="btn btn-outline">Affecter un encadrant</Link>
                 <Link to="/espace/admin/etudiants?nouveau=1" className="btn btn-outline">Ajouter un étudiant</Link>

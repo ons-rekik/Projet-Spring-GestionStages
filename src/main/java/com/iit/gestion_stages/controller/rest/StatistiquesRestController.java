@@ -1,5 +1,6 @@
 package com.iit.gestion_stages.controller.rest;
 
+import com.iit.gestion_stages.dto.StatistiquesDetailDto;
 import com.iit.gestion_stages.dto.StatistiquesDto;
 import com.iit.gestion_stages.service.StatistiquesService;
 import lombok.RequiredArgsConstructor;
@@ -17,5 +18,10 @@ public class StatistiquesRestController {
     @GetMapping
     public StatistiquesDto obtenir() {
         return statistiquesService.obtenir();
+    }
+
+    @GetMapping("/detail")
+    public StatistiquesDetailDto detail() {
+        return statistiquesService.detail();
     }
 }

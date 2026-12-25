@@ -10,6 +10,8 @@ const CONFIG = {
     titreListe: 'Liste des étudiants',
     sousTitre: 'Créez les comptes étudiants et mettez à jour leurs informations',
     nouveau: 'Nouvel étudiant',
+    exportCsv: { url: '/export/etudiants.csv', nom: 'etudiants.csv' },
+    importCsv: true,
     modifier: 'Modifier l’étudiant',
     demonstratif: 'cet étudiant',
     singulier: 'étudiant',

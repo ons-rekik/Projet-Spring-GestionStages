@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-export default function Tiroir({ titre, sousTitre, onFermer, children }) {
+export default function Tiroir({ titre, sousTitre, onFermer, large = false, children }) {
     useEffect(() => {
         const touche = (e) => {
             if (e.key === 'Escape') onFermer()
@@ -11,7 +11,7 @@ export default function Tiroir({ titre, sousTitre, onFermer, children }) {
 
     return (
         <div className="voile" onClick={onFermer}>
-            <div className="tiroir" role="dialog" aria-modal="true" aria-labelledby="tiroir-titre"
+            <div className={`tiroir${large ? ' tiroir-large' : ''}`} role="dialog" aria-modal="true" aria-labelledby="tiroir-titre"
                  onClick={(e) => e.stopPropagation()}>
                 <div className="tiroir-tete">
                     <div>

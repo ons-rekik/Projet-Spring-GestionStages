@@ -610,3 +610,39 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .cal-bloc.reunion { background: #dff6fb; color: #0b5568; }
 .cal-bloc.soutenance { background: #e8eeff; color: #1b45d6; }
 @media (max-width: 760px) { .cal-case { min-height: 64px; padding: 4px; } .cal-puce { font-size: 10px; padding: 2px 4px; } }
+
+/* ===== Export CSV, import d'étudiants, analyse détaillée (F4, F11, F5) ===== */
+.actions-bandeau { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.btn-contour { background: transparent; color: #fff; border: 2px solid #fff; }
+.btn-contour:hover { background: rgba(255, 255, 255, .16); }
+.btn-contour:disabled { opacity: .7; cursor: wait; }
+.erreur-export { padding: 8px 12px; border-radius: 10px; background: #fdecec; color: #a12626; font-size: 13px; }
+.tiroir-large { width: min(600px, 100%); }
+.etape-import { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: #f3f6ff; font-size: 14px; }
+.etape-import small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.resume-import { display: flex; gap: 10px; }
+.resume-import span { flex: 1; padding: 12px 14px; border-radius: 12px; background: #eef1f6; color: var(--muted); font-size: 14px; font-weight: 600; }
+.resume-import span.ok { background: #dcf5e7; color: #0f6b3f; }
+.resume-import span.attention { background: #fff3dc; color: #7a4e00; }
+.titre-petit { margin: 0 0 8px; font-size: 16px; font-weight: 800; color: var(--navy); }
+.tableau.compact { min-width: 0; }
+.tableau.compact td small { margin-top: 2px; }
+.mdp-temporaire { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; font-weight: 600; letter-spacing: .04em; color: var(--navy); }
+.liste-erreurs-import { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 13px; }
+.liste-erreurs-import li { padding: 10px 12px; border-radius: 10px; background: #fdecec; color: #a12626; }
+.titre-section { margin: 0 0 4px; font-size: 22px; font-weight: 800; color: var(--navy); }
+.barres { display: grid; gap: 14px; }
+.barre-ligne { display: grid; grid-template-columns: minmax(90px, 140px) 1fr 28px; align-items: center; gap: 12px; font-size: 14px; }
+.barre-ligne span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barre-ligne b { text-align: right; }
+.piste-barre { height: 10px; border-radius: 99px; background: #eef1f6; }
+.piste-barre i { display: block; height: 10px; border-radius: 99px; }
+.histogramme { display: flex; align-items: flex-end; gap: 14px; overflow-x: auto; padding-bottom: 4px; }
+.colonne-histo { flex: 1; min-width: 46px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; }
+.colonne-histo b { font-size: 13px; }
+.colonne-histo i { width: 100%; max-width: 44px; border-radius: 10px 10px 4px 4px; background: var(--cyan); }
+.colonne-histo span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.cellule-barre { width: 40%; }
+.rangee.egale { grid-template-columns: 1fr 1fr; }
+@media (max-width: 900px) { .rangee.egale { grid-template-columns: 1fr; } }
+.tiroir .actions-mdp { margin: 14px 0 12px; }
