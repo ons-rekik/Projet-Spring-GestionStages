@@ -395,3 +395,71 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .zone-corriger.survol { background: #fff8ea; box-shadow: 0 0 0 6px rgba(245, 158, 11, .2); }
 .astuce { margin: 16px 0 0; font-size: 14px; color: var(--muted); }
 @media (max-width: 900px) { .dnd { grid-template-columns: 1fr; } .zone { min-height: 120px; } }
+
+/* ===== Workflow d'encadrement : cloche, propositions, demandes ===== */
+.badge-rouge { background: #fdecec; color: #b42318; }
+.entete-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+.cloche-zone { position: relative; }
+.cloche { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 50%; background: #fff; color: var(--navy); cursor: pointer; transition: background .2s; }
+.cloche:hover { background: #f0f4ff; }
+.cloche-compteur { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; border-radius: 99px; background: #f04438; color: #fff; font-size: 11px; font-weight: 700; }
+.notifs { position: absolute; right: 0; top: calc(100% + 12px); z-index: 30; width: min(410px, 92vw); max-height: 70vh; overflow-y: auto; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 20px 50px rgba(11, 27, 77, .2); }
+.notifs-tete { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid #e8ecf4; }
+.notifs-tete b { font: 800 16px 'Sora', sans-serif; color: var(--navy); }
+.lien-bouton { padding: 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--accent); cursor: pointer; }
+.notifs ul { margin: 0; padding: 0; list-style: none; }
+.notif { display: flex; gap: 12px; width: 100%; padding: 14px 18px; border: 0; border-bottom: 1px solid #f0f3f9; background: #fff; text-align: left; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; }
+.notif:hover { background: #f6f8fc; }
+.notif.nouvelle { background: #f3f6ff; }
+.notif .point { flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: #cbd5e6; }
+.notif.nouvelle .point { background: var(--accent); }
+.notif small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+.notifs .vide { padding: 18px; }
+
+.liste-ordre { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ligne-ordre { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #fff; border: 2px solid var(--line); border-radius: 14px; cursor: grab; transition: border-color .2s, box-shadow .2s; }
+.ligne-ordre.glisse { opacity: .45; border-color: var(--accent); }
+.ligne-ordre.cible { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(31, 79, 255, .15); }
+.ligne-ordre b { display: block; }
+.ligne-ordre small { display: block; font-size: 13px; color: var(--muted); }
+.rang { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; }
+.fleches { display: flex; gap: 6px; margin-left: auto; }
+.carre { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #cbd5e6; border-radius: 10px; background: #fff; font: inherit; font-weight: 700; color: var(--navy); cursor: pointer; }
+.carre:hover:not(:disabled) { background: #f0f4ff; }
+.carre:disabled { opacity: .35; cursor: not-allowed; }
+.carre.retirer { color: #b42318; }
+
+.chrono { margin: 0; padding: 0 0 0 36px; list-style: none; }
+.etape-chrono { position: relative; padding-bottom: 22px; }
+.etape-chrono::before { content: ''; position: absolute; left: -24px; top: 28px; bottom: 0; width: 2px; background: var(--line); }
+.etape-chrono:last-child::before { display: none; }
+.puce-etape { position: absolute; left: -36px; top: 0; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: #cbd5e6; color: #fff; font-size: 13px; font-weight: 700; }
+.puce-etape.p-refusee { background: #f04438; }
+.puce-etape.p-attente { background: var(--amber); }
+.puce-etape.p-acceptee { background: var(--green); }
+.chrono small { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+.titre-tour { margin: 0 0 12px; font: 800 14px 'Sora', sans-serif; letter-spacing: .04em; color: var(--navy); }
+
+.alerte-refus { padding: 22px 26px; background: #fff8ea; border: 1px solid #f7dda6; border-left: 6px solid var(--amber); border-radius: 20px; }
+.alerte-refus h2 { margin: 0 0 4px; font-size: 18px; font-weight: 800; color: var(--navy); }
+.alerte-refus .meta { margin: 0 0 6px; }
+.ligne-refus { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid #f7dda6; margin-top: 12px; }
+
+.liste-demandes { display: flex; flex-direction: column; gap: 20px; }
+.carte-demande { position: relative; overflow: hidden; display: grid; gap: 14px; padding: 26px 28px; background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 8px 24px rgba(31, 79, 255, .07); }
+.carte-demande::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--amber); }
+.carte-demande h2 { margin: 0; font-size: 20px; font-weight: 800; color: var(--navy); }
+.carte-demande .meta { margin: 0; }
+.rang-demande { justify-self: start; padding: 6px 12px; border-radius: 999px; background: #e8eeff; color: #1b45d6; font-size: 13px; font-weight: 600; }
+.actions-demande { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Tableau des stages : sujet long lisible et boutons d'action sur une seule ligne */
+.tableau-stages { min-width: 1180px; }
+.tableau-stages th:first-child, .tableau-stages td:first-child { width: 26%; min-width: 280px; }
+.tableau-stages th:last-child, .tableau-stages td:last-child { min-width: 330px; }
+.tableau-stages td.periode { white-space: nowrap; }
+.tableau-stages .actions-ligne { flex-wrap: wrap; }
+.tableau-stages .btn-mini { white-space: nowrap; }
+.case-refuses { display: flex; align-items: flex-start; gap: 10px; margin-top: 10px; cursor: pointer; font-weight: 600; }
+.case-refuses input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); }

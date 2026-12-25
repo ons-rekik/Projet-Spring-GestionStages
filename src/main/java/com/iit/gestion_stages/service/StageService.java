@@ -68,6 +68,7 @@ public class StageService {
     @Transactional
     public StageDto creer(StageCreateDto dto) {
         verifierDates(dto);
+        verifierEtudiantSansStage(dto.etudiantId(), null);
         Stage stage = new Stage();
         appliquer(dto, stage);
         return DtoMapper.toDto(stageRepository.save(stage));
@@ -77,6 +78,7 @@ public class StageService {
     public StageDto modifier(Long id, StageCreateDto dto) {
         verifierDates(dto);
         Stage stage = trouver(id);
+        verifierEtudiantSansStage(dto.etudiantId(), id);
         appliquer(dto, stage);
         return DtoMapper.toDto(stageRepository.save(stage));
     }
@@ -172,6 +174,15 @@ public class StageService {
     private void verifierDates(StageCreateDto dto) {
         if (dto.dateDebut() != null && dto.dateFin() != null && dto.dateFin().isBefore(dto.dateDebut())) {
             throw new BusinessException("La date de fin doit être postérieure à la date de début");
+        }
+    }
+
+    /** Règle métier : un étudiant n'a qu'un seul stage (il faut supprimer l'ancien pour en créer un autre). */
+    private void verifierEtudiantSansStage(Long etudiantId, Long stageIgnoreId) {
+        boolean dejaUnStage = stageRepository.findByEtudiantId(etudiantId).stream()
+                .anyMatch(s -> !s.getId().equals(stageIgnoreId));
+        if (dejaUnStage) {
+            throw new BusinessException("Cet étudiant a déjà un stage : supprimez-le avant d'en créer un autre");
         }
     }
 

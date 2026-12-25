@@ -5,11 +5,11 @@ import { useRequete } from '../../hooks/useRequete.js'
 import { formaterDate, formaterDateHeure } from '../../utils/format.js'
 import { STATUTS, STATUTS_ETAPE } from '../../utils/statuts.js'
 import {
-    ConfirmerValidation, FormulaireCorrection, FormulaireEtape, FormulaireObservation, FormulaireReunion,
+    ConfirmerPretSoutenance, ConfirmerValidation, FormulaireCorrection, FormulaireEtape, FormulaireObservation, FormulaireReunion,
 } from './PanneauxSuivi.jsx'
 import ValidationEtapes from './ValidationEtapes.jsx'
 
-export default function DetailStage({ stage }) {
+export default function DetailStage({ stage, onStageChange }) {
     const charger = useCallback(() => Promise.all([
         api.get(`/stages/${stage.id}/etapes`),
         api.get(`/stages/${stage.id}/reunions`),
@@ -46,8 +46,16 @@ export default function DetailStage({ stage }) {
                             Du {formaterDate(stage.dateDebut)} au {formaterDate(stage.dateFin)}
                         </p>
                     </div>
-                    <span className={`badge ${STATUTS[stage.statut]?.classe ?? ''}`}>{STATUTS[stage.statut]?.libelle ?? stage.statut}</span>
+                    <div className="entete-actions">
+                        <span className={`badge ${STATUTS[stage.statut]?.classe ?? ''}`}>{STATUTS[stage.statut]?.libelle ?? stage.statut}</span>
+                        {stage.statut === 'EN_COURS' && (
+                            <button className="btn btn-primary btn-sm" onClick={() => ouvrir('pret')}>Prêt pour la soutenance</button>
+                        )}
+                    </div>
                 </div>
+                {stage.statut === 'TERMINE' && (
+                    <p className="astuce">Stage déclaré prêt : l’administration planifie la soutenance.</p>
+                )}
             </section>
 
             {message && <div className="alerte-ok" role="status">{message}</div>}
@@ -133,6 +141,14 @@ export default function DetailStage({ stage }) {
                 <FormulaireReunion stageId={stage.id} reunion={panneau.objet} onFermer={fermer} onFait={termine} />
             )}
             {panneau?.type === 'observation' && <FormulaireObservation stageId={stage.id} onFermer={fermer} onFait={termine} />}
+            {panneau?.type === 'pret' && (
+                <ConfirmerPretSoutenance stage={stage} etapesRestantes={etapes.filter((e) => !e.validee).length}
+                                         onFermer={fermer}
+                                         onFait={(texte) => {
+                                             termine(texte)
+                                             onStageChange?.()
+                                         }} />
+            )}
             {panneau?.type === 'valider' && <ConfirmerValidation etape={panneau.objet} onFermer={fermer} onFait={termine} />}
             {panneau?.type === 'corriger' && <FormulaireCorrection etape={panneau.objet} onFermer={fermer} onFait={termine} />}
         </div>

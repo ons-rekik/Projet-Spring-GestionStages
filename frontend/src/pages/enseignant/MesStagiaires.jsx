@@ -24,13 +24,13 @@ export default function MesStagiaires() {
             </section>
 
             <EtatRequete chargement={chargement} erreur={erreur} onRecharger={recharger}>
-                {donnees && <Contenu stages={mesStages} />}
+                {donnees && <Contenu stages={mesStages} onMaj={recharger} />}
             </EtatRequete>
         </>
     )
 }
 
-function Contenu({ stages }) {
+function Contenu({ stages, onMaj }) {
     const [choisiId, setChoisiId] = useState(null)
     const choisi = stages.find((s) => s.id === choisiId) ?? stages[0]
 
@@ -54,7 +54,7 @@ function Contenu({ stages }) {
                     </button>
                 ))}
             </div>
-            <DetailStage key={choisi.id} stage={choisi} />
+            <DetailStage key={choisi.id} stage={choisi} onStageChange={onMaj} />
         </section>
     )
 }

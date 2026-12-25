@@ -207,3 +207,33 @@ export function FormulaireCorrection({ etape, onFermer, onFait }) {
         </Tiroir>
     )
 }
+
+export function ConfirmerPretSoutenance({ stage, etapesRestantes, onFermer, onFait }) {
+    const { occupe, erreur, envoyer } = useEnvoi()
+
+    const soumettre = (e) => {
+        e.preventDefault()
+        envoyer(
+            () => api.put(`/stages/${stage.id}/pret-soutenance`, {}),
+            () => onFait('Stage déclaré prêt pour la soutenance. L’administration est prévenue.'),
+        )
+    }
+
+    return (
+        <Tiroir titre="Prêt pour la soutenance ?" sousTitre={`${stage.etudiantNomComplet} · ${stage.sujet}`} onFermer={onFermer}>
+            <form className="formulaire-tiroir" onSubmit={soumettre} noValidate>
+                <p className="texte-suivi">
+                    L’administration sera prévenue et planifiera la date de soutenance.
+                </p>
+                {etapesRestantes > 0 && (
+                    <p className="astuce">
+                        {etapesRestantes} étape{etapesRestantes > 1 ? 's ne sont' : ' n’est'} pas encore validée{etapesRestantes > 1 ? 's' : ''}.
+                        Vous pouvez tout de même continuer.
+                    </p>
+                )}
+                <PiedFormulaire occupe={occupe} erreur={erreur} onFermer={onFermer}
+                                libelle="Confirmer" libelleOccupe="Envoi…" />
+            </form>
+        </Tiroir>
+    )
+}
