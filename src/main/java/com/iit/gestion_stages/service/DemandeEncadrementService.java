@@ -75,10 +75,15 @@ public class DemandeEncadrementService {
         if (new HashSet<>(ids).size() != ids.size()) {
             throw new BusinessException("Un même enseignant ne peut pas être choisi deux fois");
         }
+        boolean inclureRefuses = Boolean.TRUE.equals(dto.inclureRefuses());
         Set<Long> dejaRefuses = existantes.stream()
                 .filter(d -> d.getStatut() == StatutDemande.REFUSEE)
                 .map(d -> d.getEnseignant().getId())
                 .collect(Collectors.toSet());
+        if (ids.size() < 2 && !inclureRefuses) {
+            throw new BusinessException("Choisissez au moins 2 enseignants "
+                    + "(1 seul suffit si vous reproposez un enseignant qui a déjà refusé)");
+        }
         int tour = existantes.stream().mapToInt(DemandeEncadrement::getTour).max().orElse(0) + 1;
 
         List<DemandeEncadrement> demandes = new ArrayList<>();
@@ -86,7 +91,7 @@ public class DemandeEncadrementService {
             Long enseignantId = ids.get(i);
             Enseignant enseignant = enseignantRepository.findById(enseignantId)
                     .orElseThrow(() -> new ResourceNotFoundException("Enseignant", enseignantId));
-            if (dejaRefuses.contains(enseignantId)) {
+            if (!inclureRefuses && dejaRefuses.contains(enseignantId)) {
                 throw new BusinessException(nomComplet(enseignant)
                         + " a déjà refusé d'encadrer ce stage : choisissez un autre enseignant");
             }

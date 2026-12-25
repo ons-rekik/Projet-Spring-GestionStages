@@ -461,3 +461,5 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .tableau-stages td.periode { white-space: nowrap; }
 .tableau-stages .actions-ligne { flex-wrap: wrap; }
 .tableau-stages .btn-mini { white-space: nowrap; }
+.case-refuses { display: flex; align-items: flex-start; gap: 10px; margin-top: 10px; cursor: pointer; font-weight: 600; }
+.case-refuses input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); }

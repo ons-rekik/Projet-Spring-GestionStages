@@ -10,16 +10,23 @@ export function ProposerEncadrants({ stage, stages, enseignants, refuses, onFerm
     const [ids, setIds] = useState([])
     const [source, setSource] = useState(null)
     const [cible, setCible] = useState(null)
+    const [inclureRefuses, setInclureRefuses] = useState(false)
     const { occupe, erreur, envoyer } = useEnvoi()
 
+    const minimum = inclureRefuses ? 1 : 2
     const parId = (id) => enseignants.find((e) => e.id === id)
     const charge = (id) => stages.filter((s) => s.encadrantId === id).length
-    const disponibles = enseignants.filter((e) => !ids.includes(e.id) && !refuses.includes(e.id))
+    const disponibles = enseignants.filter((e) => !ids.includes(e.id) && (inclureRefuses || !refuses.includes(e.id)))
     const nomsRefuses = refuses.map((id) => parId(id)).filter(Boolean).map((e) => `${e.prenom} ${e.nom}`)
 
     const ajouter = (e) => {
         const id = Number(e.target.value)
         if (id) setIds((liste) => [...liste, id])
+    }
+    const basculerRefuses = (e) => {
+        const coche = e.target.checked
+        setInclureRefuses(coche)
+        if (!coche) setIds((liste) => liste.filter((id) => !refuses.includes(id)))
     }
     const retirer = (index) => setIds((liste) => liste.filter((_, i) => i !== index))
     const deplacer = (de, vers) => {
@@ -39,7 +46,7 @@ export function ProposerEncadrants({ stage, stages, enseignants, refuses, onFerm
     const confirmer = () => {
         const premier = parId(ids[0])
         envoyer(
-            () => api.post(`/stages/${stage.id}/demandes-encadrement`, { enseignantIds: ids }),
+            () => api.post(`/stages/${stage.id}/demandes-encadrement`, { enseignantIds: ids, inclureRefuses }),
             () => onFait(`Demande envoyée à ${premier ? `${premier.prenom} ${premier.nom}` : 'l’enseignant n°1'}.`),
         )
     }
@@ -47,10 +54,22 @@ export function ProposerEncadrants({ stage, stages, enseignants, refuses, onFerm
     return (
         <Tiroir titre="Proposer des encadrants" sousTitre={`${stage.etudiantNomComplet} · ${stage.sujet}`} onFermer={onFermer}>
             {nomsRefuses.length > 0 && (
-                <p className="astuce">Ont déjà refusé ce stage (non proposables) : {nomsRefuses.join(', ')}.</p>
+                <div className="astuce">
+                    <p style={{ margin: 0 }}>Ont déjà refusé ce stage : {nomsRefuses.join(', ')}.</p>
+                    <label className="case-refuses">
+                        <input type="checkbox" checked={inclureRefuses} onChange={basculerRefuses} />
+                        <span>Inclure aussi les enseignants qui ont refusé (à utiliser après en avoir discuté avec eux)</span>
+                    </label>
+                </div>
             )}
 
-            {ids.length === 0 && <p className="meta">Choisissez au moins 2 enseignants, puis classez-les par ordre de préférence.</p>}
+            {ids.length === 0 && (
+                <p className="meta">
+                    {inclureRefuses
+                        ? 'Choisissez au moins 1 enseignant (accord déjà obtenu par téléphone), puis classez-les si vous en proposez plusieurs.'
+                        : 'Choisissez au moins 2 enseignants, puis classez-les par ordre de préférence.'}
+                </p>
+            )}
             <ol className="liste-ordre">
                 {ids.map((id, i) => {
                     const e = parId(id)
@@ -77,7 +96,10 @@ export function ProposerEncadrants({ stage, stages, enseignants, refuses, onFerm
                             <span className="rang">{i + 1}</span>
                             <span>
                                 <b>{e ? `${e.prenom} ${e.nom}` : `Enseignant ${id}`}</b>
-                                <small>{n} stagiaire{n > 1 ? 's' : ''} encadré{n > 1 ? 's' : ''}{e?.specialite ? ` · ${e.specialite}` : ''}</small>
+                                <small>
+                                    {n} stagiaire{n > 1 ? 's' : ''} encadré{n > 1 ? 's' : ''}{e?.specialite ? ` · ${e.specialite}` : ''}
+                                    {refuses.includes(id) ? ' · a refusé au tour précédent' : ''}
+                                </small>
                             </span>
                             <span className="fleches">
                                 <button type="button" className="carre" aria-label="Monter" disabled={i === 0}
@@ -96,19 +118,22 @@ export function ProposerEncadrants({ stage, stages, enseignants, refuses, onFerm
                 <label htmlFor="ajout-enseignant">Ajouter un enseignant</label>
                 <select id="ajout-enseignant" value="" onChange={ajouter} disabled={disponibles.length === 0}>
                     <option value="">{disponibles.length === 0 ? 'Aucun autre enseignant disponible' : 'Choisir un enseignant…'}</option>
-                    {disponibles.map((e) => <option key={e.id} value={e.id}>{e.prenom} {e.nom}</option>)}
+                    {disponibles.map((e) => (
+                        <option key={e.id} value={e.id}>{e.prenom} {e.nom}{refuses.includes(e.id) ? ' (a refusé)' : ''}</option>
+                    ))}
                 </select>
             </div>
 
             <p className="astuce">
                 La demande part au n°1. S’il refuse, elle passe au n°2, et ainsi de suite.
+                {inclureRefuses && ' Avec l’option cochée, un seul enseignant suffit.'}
                 Glissez les lignes ou utilisez les flèches pour changer l’ordre.
             </p>
 
             {erreur && <div className="alerte-erreur" role="alert">{erreur.message}</div>}
             <div className="tiroir-pied">
                 <button type="button" className="btn btn-outline btn-sm" onClick={onFermer}>Annuler</button>
-                <button type="button" className="btn btn-primary btn-sm" disabled={ids.length < 2 || occupe} onClick={confirmer}>
+                <button type="button" className="btn btn-primary btn-sm" disabled={ids.length < minimum || occupe} onClick={confirmer}>
                     {occupe ? 'Envoi…' : 'Envoyer la demande au n°1'}
                 </button>
             </div>
