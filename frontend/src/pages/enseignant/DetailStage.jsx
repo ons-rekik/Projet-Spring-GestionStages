@@ -14,6 +14,7 @@ export default function DetailStage({ stage, onStageChange }) {
         api.get(`/stages/${stage.id}/etapes`),
         api.get(`/stages/${stage.id}/reunions`),
         api.get(`/stages/${stage.id}/observations`),
+        api.get('/soutenances'),
     ]), [stage.id])
     const { donnees, chargement, erreur, recharger } = useRequete(charger)
     const [onglet, setOnglet] = useState('etapes')
@@ -33,6 +34,7 @@ export default function DetailStage({ stage, onStageChange }) {
     const etapes = donnees?.[0] ?? []
     const reunions = [...(donnees?.[1] ?? [])].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
     const observations = [...(donnees?.[2] ?? [])].sort((a, b) => b.id - a.id)
+    const soutenance = (donnees?.[3] ?? []).find((so) => so.stageId === stage.id)
     const aValider = etapes.filter((e) => e.statut === 'TERMINEE' && !e.validee)
 
     return (
@@ -63,6 +65,18 @@ export default function DetailStage({ stage, onStageChange }) {
             <EtatRequete chargement={chargement} erreur={erreur} onRecharger={recharger}>
                 {donnees && (
                     <>
+                        {soutenance && (
+                            <section className="panneau">
+                                <h2>Soutenance</h2>
+                                <p className="sous" style={{ margin: 0 }}>
+                                    {formaterDateHeure(soutenance.dateHeure)} · salle {soutenance.salle} · {soutenance.dureeMinutes} min
+                                </p>
+                                <p className="meta" style={{ margin: '8px 0 0' }}>
+                                    Jury : {soutenance.encadrantNomComplet} (encadrant), {soutenance.presidentNomComplet} (président),{' '}
+                                    {soutenance.rapporteurNomComplet} (rapporteur)
+                                </p>
+                            </section>
+                        )}
                         <ValidationEtapes etapes={aValider}
                                           onValider={(etape) => ouvrir('valider', etape)}
                                           onCorriger={(etape) => ouvrir('corriger', etape)} />

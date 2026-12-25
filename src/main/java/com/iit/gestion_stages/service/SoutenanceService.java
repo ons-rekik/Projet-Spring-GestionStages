@@ -111,6 +111,10 @@ public class SoutenanceService {
                 || soutenance.getStage().getStatut() == StatutStage.VALIDE) {
             throw new BusinessException("Impossible d'annuler la soutenance d'un stage déjà soutenu");
         }
+        // Stage.soutenance est en cascade ALL : sans détacher le lien côté Stage, Hibernate
+        // « re-persiste » la soutenance supprimée au flush et la suppression est annulée.
+        Stage stage = soutenance.getStage();
+        stage.setSoutenance(null);
         soutenanceRepository.delete(soutenance);
     }
 

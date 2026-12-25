@@ -7,7 +7,9 @@ import { formaterDateHeure } from '../utils/format.js'
 const INTERVALLE_MS = 30000
 
 function destination(role, type) {
-    if (role === 'ADMIN') return '/espace/admin/stages'
+    if (role === 'ADMIN') {
+        return type === 'ENCADREMENT_REFUSE' ? '/espace/admin/stages' : '/espace/admin/soutenances'
+    }
     if (role === 'ENSEIGNANT') {
         return type === 'DEMANDE_ENCADREMENT' ? '/espace/enseignant/demandes' : '/espace/enseignant'
     }

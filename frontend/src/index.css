@@ -463,3 +463,13 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .tableau-stages .btn-mini { white-space: nowrap; }
 .case-refuses { display: flex; align-items: flex-start; gap: 10px; margin-top: 10px; cursor: pointer; font-weight: 600; }
 .case-refuses input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); }
+
+/* ===== Soutenances ===== */
+.ligne-pret { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid #e8ecf4; }
+.ligne-pret:first-of-type { border-top: 0; }
+.ligne-pret small { display: block; font-size: 13px; color: var(--muted); }
+.tableau-soutenances { min-width: 1000px; }
+.tableau-soutenances td { vertical-align: top; }
+.tableau-soutenances td b { display: block; }
+.tableau-soutenances .actions-ligne { flex-wrap: wrap; }
+.tableau-soutenances .btn-mini { white-space: nowrap; }
