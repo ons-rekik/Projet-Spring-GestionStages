@@ -147,7 +147,7 @@ Projet-Spring-GestionStages/
 │   │       ├── static/            Ressources statiques
 │   │       └── application.properties
 │   └── test/                      Tests
-├── frontend/                      Interface CSR
+├── frontend/                      Interface CSR (React) + Dockerfile et nginx.conf
 ├── docs/                          Documentation (contrat d'API, etc.)
 ├── Dockerfile
 ├── docker-compose.yml
@@ -178,10 +178,15 @@ Le premier démarrage est plus long (téléchargement des images et des dépenda
 Started GestionStagesApplication
 ```
 
+Trois conteneurs démarrent : la base, l'API Spring Boot et l'interface React servie par nginx.
+
 | Service | Adresse |
 |---|---|
-| Application | http://localhost:8080 |
+| Interface React (CSR) | http://localhost:3000 |
+| Interface Thymeleaf (SSR) et API REST | http://localhost:8080 |
 | Base PostgreSQL | `localhost:5432` |
+
+Dans l'interface React, nginx envoie les appels `/api/...` vers le conteneur Spring Boot : le navigateur ne parle qu'à une seule adresse, sans configuration CORS. Le compte administrateur par défaut (développement uniquement) est `admin@iit.tn` / `admin123`.
 
 Arrêt des conteneurs :
 
@@ -209,6 +214,9 @@ Les données sont stockées dans le volume Docker `pgdata` : elles **persistent*
 |---|---|
 | `port 5432 is already allocated` | PostgreSQL est déjà installé sur la machine. Changer le mapping `5432:5432` en `5433:5432` dans `docker-compose.yml`, et utiliser `localhost:5433` dans `DB_URL`. |
 | `port 8080 is already in use` | Arrêter le processus qui utilise le port, ou modifier le mapping du service `app`. |
+| `port 3000 is already in use` | Modifier le mapping `3000:80` du service `frontend` dans `docker-compose.yml`. |
+| Page blanche ou erreur 502 sur le port 3000 | L'API n'a pas fini de démarrer : attendre `Started GestionStagesApplication` dans les logs de `app`, puis recharger. |
+| Modification du code non prise en compte | Relancer avec `docker compose up --build` pour reconstruire les images. |
 | L'application démarre avant la base | Le service `app` attend que la base soit saine (`healthcheck`). Relancer `docker compose up --build`. |
 | Les données ont disparu | `docker compose down -v` supprime le volume. Utiliser `docker compose down` pour les conserver. |
 
@@ -221,10 +229,14 @@ La connexion à la base de données est réglée par **variables d'environnement
 | `DB_URL` | `jdbc:postgresql://localhost:5432/gestion_stages` | URL JDBC de la base |
 | `DB_USER` | `stages` | Utilisateur de la base |
 | `DB_PASSWORD` | `stages123` | Mot de passe de la base |
+| `ADMIN_EMAIL` | `admin@iit.tn` | Compte administrateur |
+| `ADMIN_PASSWORD` | `admin123` | Mot de passe administrateur |
+| `JWT_SECRET` | clé de développement | Clé de signature des jetons de l'API (32 caractères minimum) |
+| `UPLOAD_DIR` | `uploads` | Dossier des fichiers déposés (volume `uploads` dans Docker) |
 
 Dans Docker Compose, `DB_URL` pointe vers le service `db` (`jdbc:postgresql://db:5432/gestion_stages`).
 
-> Les identifiants par défaut sont réservés au développement. Ils doivent être remplacés pour tout autre usage.
+> Les identifiants et la clé JWT par défaut sont réservés au développement. Pour tout autre usage, les remplacer en créant un fichier `.env` à côté de `docker-compose.yml` (par exemple `JWT_SECRET=...`, `ADMIN_PASSWORD=...`) : Docker Compose le lit automatiquement. Ce fichier ne doit jamais être versionné.
 
 Le schéma de la base est créé et mis à jour automatiquement par Hibernate (`spring.jpa.hibernate.ddl-auto=update`).
 

@@ -1,2 +1,7 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+
+# Fins de ligne : les fichiers Docker restent en LF (sinon les scripts shell cassent dans les conteneurs)
+Dockerfile text eol=lf
+*.conf text eol=lf
+docker-compose.yml text eol=lf

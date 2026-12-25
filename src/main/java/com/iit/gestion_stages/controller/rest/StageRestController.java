@@ -4,10 +4,13 @@ import com.iit.gestion_stages.dto.AffectationDto;
 import com.iit.gestion_stages.dto.StageCreateDto;
 import com.iit.gestion_stages.dto.StageDto;
 import com.iit.gestion_stages.dto.StatutStageDto;
+import com.iit.gestion_stages.entity.enums.Role;
 import com.iit.gestion_stages.entity.enums.StatutStage;
 import com.iit.gestion_stages.service.StageService;
 import jakarta.validation.Valid;
+import com.iit.gestion_stages.service.AccesService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,13 +22,23 @@ import java.util.List;
 @RequiredArgsConstructor
 public class StageRestController {
 
+    private final AccesService acces;
     private final StageService stageService;
 
     @GetMapping
     public List<StageDto> lister(@RequestParam(required = false) StatutStage statut,
                                  @RequestParam(required = false) Long etudiantId,
                                  @RequestParam(required = false) Long encadrantId,
-                                 @RequestParam(required = false, defaultValue = "false") boolean sansEncadrant) {
+                                 @RequestParam(required = false, defaultValue = "false") boolean sansEncadrant,
+                                 Authentication auth) {
+        AccesService.Acteur acteur = acces.acteur(auth);
+        if (!acteur.estAdmin()) {
+            // Un étudiant ne reçoit que son stage, un enseignant que ses stagiaires, quels que soient les paramètres.
+            List<StageDto> miens = acteur.role() == Role.ETUDIANT
+                    ? stageService.listerParEtudiant(acteur.id())
+                    : stageService.listerParEncadrant(acteur.id());
+            return statut == null ? miens : miens.stream().filter(s -> s.statut() == statut).toList();
+        }
         if (statut != null) {
             return stageService.listerParStatut(statut);
         }
@@ -42,7 +55,8 @@ public class StageRestController {
     }
 
     @GetMapping("/{id}")
-    public StageDto obtenir(@PathVariable Long id) {
+    public StageDto obtenir(@PathVariable Long id, Authentication auth) {
+        acces.verifierStage(id, auth);
         return stageService.obtenir(id);
     }
 
@@ -74,13 +88,15 @@ public class StageRestController {
 
     /** L'encadrant signale que le stage est prêt pour la soutenance (notifie l'administration). */
     @PutMapping("/{id}/pret-soutenance")
-    public StageDto declarerPretSoutenance(@PathVariable Long id) {
+    public StageDto declarerPretSoutenance(@PathVariable Long id, Authentication auth) {
+        acces.verifierStage(id, auth);
         return stageService.declarerPretSoutenance(id);
     }
 
     /** Signale que le stage a été soutenu (notifie l'administration et l'étudiant). */
     @PutMapping("/{id}/soutenu")
-    public StageDto marquerSoutenu(@PathVariable Long id) {
+    public StageDto marquerSoutenu(@PathVariable Long id, Authentication auth) {
+        acces.verifierStage(id, auth);
         return stageService.marquerSoutenu(id);
     }
 }
