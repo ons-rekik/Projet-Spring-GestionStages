@@ -7,6 +7,7 @@ import { STATUTS, STATUTS_ETAPE } from '../../utils/statuts.js'
 import {
     ConfirmerPretSoutenance, ConfirmerValidation, FormulaireCorrection, FormulaireEtape, FormulaireObservation, FormulaireReunion,
 } from './PanneauxSuivi.jsx'
+import PanneauEtape from './PanneauEtape.jsx'
 import ValidationEtapes from './ValidationEtapes.jsx'
 
 export default function DetailStage({ stage, onStageChange }) {
@@ -78,6 +79,7 @@ export default function DetailStage({ stage, onStageChange }) {
                             </section>
                         )}
                         <ValidationEtapes etapes={aValider}
+                                          onOuvrir={(etape) => ouvrir('etape-ouverte', etape)}
                                           onValider={(etape) => ouvrir('valider', etape)}
                                           onCorriger={(etape) => ouvrir('corriger', etape)} />
 
@@ -103,7 +105,10 @@ export default function DetailStage({ stage, onStageChange }) {
                                 {etapes.map((e) => (
                                     <div className="element-suivi ligne" key={e.id}>
                                         <div><b>{e.titre}</b>{e.description && <small className="meta">{e.description}</small>}</div>
-                                        <span className={`badge ${STATUTS_ETAPE[e.statut]?.classe ?? ''}`}>{STATUTS_ETAPE[e.statut]?.libelle ?? e.statut}</span>
+                                        <div className="cote-droit">
+                                            <span className={`badge ${STATUTS_ETAPE[e.statut]?.classe ?? ''}`}>{STATUTS_ETAPE[e.statut]?.libelle ?? e.statut}</span>
+                                            <button className="btn-mini" onClick={() => ouvrir('etape-ouverte', e)}>Ouvrir</button>
+                                        </div>
                                     </div>
                                 ))}
                             </section>
@@ -163,8 +168,13 @@ export default function DetailStage({ stage, onStageChange }) {
                                              onStageChange?.()
                                          }} />
             )}
+            {panneau?.type === 'etape-ouverte' && (
+                <PanneauEtape etape={panneau.objet} stageId={stage.id} onFermer={fermer}
+                              onValider={(etape) => ouvrir('valider', etape)}
+                              onCorriger={(etape) => ouvrir('corriger', etape)} />
+            )}
             {panneau?.type === 'valider' && <ConfirmerValidation etape={panneau.objet} onFermer={fermer} onFait={termine} />}
             {panneau?.type === 'corriger' && <FormulaireCorrection etape={panneau.objet} onFermer={fermer} onFait={termine} />}
         </div>
     )
-}
+}

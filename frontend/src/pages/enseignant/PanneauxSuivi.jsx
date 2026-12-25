@@ -88,7 +88,7 @@ export function FormulaireReunion({ stageId, reunion, onFermer, onFait }) {
 
     return (
         <Tiroir titre={edition ? 'Modifier la réunion' : 'Planifier une réunion'}
-                sousTitre={edition ? 'Ajoutez le compte rendu après la réunion' : 'Date, lieu et ordre du jour'}
+                sousTitre={edition ? 'Ajoutez le compte rendu après la réunion' : 'Date et lieu (compte rendu à remplir après la réunion)'}
                 onFermer={onFermer}>
             <form className="formulaire-tiroir" onSubmit={soumettre} noValidate>
                 <Champ id="date" libelle="Date et heure" message={manque || erreur?.details?.date}>

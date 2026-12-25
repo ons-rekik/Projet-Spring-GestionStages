@@ -11,5 +11,9 @@ export const ONGLETS = {
         { to: '/espace/enseignant', label: 'Mes stagiaires', end: true },
         { to: '/espace/enseignant/demandes', label: 'Mes demandes' },
     ],
-    ETUDIANT: [],
-}
+    ETUDIANT: [
+        { to: '/espace/etudiant', label: 'Mon stage', end: true },
+        { to: '/espace/etudiant/livrables', label: 'Livrables' },
+        { to: '/espace/etudiant/suivi', label: 'Suivi' },
+    ],
+}

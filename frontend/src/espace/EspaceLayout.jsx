@@ -1,5 +1,4 @@
-
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import logo from '../assets/logo-iit.png'
 import { useAuth } from '../auth/useAuth.js'
 import Cloche from '../components/Cloche.jsx'
@@ -13,7 +12,16 @@ const LIBELLE_ROLE = {
 
 export default function EspaceLayout() {
     const { utilisateur, deconnecter } = useAuth()
+    const naviguer = useNavigate()
+
+    if (!utilisateur) return null
+
     const onglets = ONGLETS[utilisateur.role] ?? []
+
+    const quitter = () => {
+        naviguer('/', { replace: true })
+        deconnecter()
+    }
 
     return (
         <div className="espace">
@@ -29,7 +37,7 @@ export default function EspaceLayout() {
                 <div className="espace-utilisateur">
                     <Cloche />
                     <span className="puce-role">{LIBELLE_ROLE[utilisateur.role]}</span>
-                    <button className="btn btn-outline btn-sm" onClick={deconnecter}>Déconnexion</button>
+                    <button className="btn btn-outline btn-sm" onClick={quitter}>Déconnexion</button>
                 </div>
             </header>
 

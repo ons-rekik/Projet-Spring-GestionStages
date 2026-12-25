@@ -5,7 +5,7 @@ import { useState } from 'react'
  * Les boutons de chaque carte font la même chose (clavier, téléphone : le glisser-déposer
  * du navigateur ne fonctionne pas au doigt).
  */
-export default function ValidationEtapes({ etapes, onValider, onCorriger }) {
+export default function ValidationEtapes({ etapes, onOuvrir, onValider, onCorriger }) {
     const [glisseId, setGlisseId] = useState(null)
     const [survol, setSurvol] = useState(null)
 
@@ -57,6 +57,7 @@ export default function ValidationEtapes({ etapes, onValider, onCorriger }) {
                                 <b>{e.titre}</b>
                                 <small>{e.description || 'Déclarée terminée par l’étudiant'}</small>
                                 <div className="actions-carte">
+                                    <button type="button" className="mini" onClick={() => onOuvrir(e)}>Ouvrir</button>
                                     <button type="button" className="mini mini-ok" onClick={() => onValider(e)}>Valider</button>
                                     <button type="button" className="mini mini-corriger" onClick={() => onCorriger(e)}>Corriger</button>
                                 </div>

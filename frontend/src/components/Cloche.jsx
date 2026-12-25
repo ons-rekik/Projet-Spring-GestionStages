@@ -13,6 +13,9 @@ function destination(role, type) {
     if (role === 'ENSEIGNANT') {
         return type === 'DEMANDE_ENCADREMENT' ? '/espace/enseignant/demandes' : '/espace/enseignant'
     }
+    if (role === 'ETUDIANT') {
+        return type === 'CORRECTION_DEMANDEE' ? '/espace/etudiant/suivi' : '/espace/etudiant'
+    }
     return null
 }
 
