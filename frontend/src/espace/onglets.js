@@ -6,14 +6,17 @@ export const ONGLETS = {
         { to: '/espace/admin/etudiants', label: 'Étudiants' },
         { to: '/espace/admin/enseignants', label: 'Enseignants' },
         { to: '/espace/admin/entreprises', label: 'Entreprises' },
+        { to: '/espace/admin/calendrier', label: 'Calendrier' },
     ],
     ENSEIGNANT: [
         { to: '/espace/enseignant', label: 'Mes stagiaires', end: true },
         { to: '/espace/enseignant/demandes', label: 'Mes demandes' },
+        { to: '/espace/enseignant/calendrier', label: 'Calendrier' },
     ],
     ETUDIANT: [
         { to: '/espace/etudiant', label: 'Mon stage', end: true },
         { to: '/espace/etudiant/livrables', label: 'Livrables' },
         { to: '/espace/etudiant/suivi', label: 'Suivi' },
+        { to: '/espace/etudiant/calendrier', label: 'Calendrier' },
     ],
 }

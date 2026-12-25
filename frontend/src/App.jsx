@@ -17,6 +17,8 @@ import MesStagiaires from './pages/enseignant/MesStagiaires.jsx'
 import MesLivrables from './pages/etudiant/MesLivrables.jsx'
 import MonStage from './pages/etudiant/MonStage.jsx'
 import Suivi from './pages/etudiant/Suivi.jsx'
+import Calendrier from './pages/Calendrier.jsx'
+import Profil from './pages/Profil.jsx'
 
 export default function App() {
     return (
@@ -40,6 +42,8 @@ export default function App() {
                     <Route path="etudiants" element={<Etudiants />} />
                     <Route path="enseignants" element={<Enseignants />} />
                     <Route path="entreprises" element={<Entreprises />} />
+                    <Route path="calendrier" element={<Calendrier />} />
+                    <Route path="profil" element={<Profil />} />
                 </Route>
             </Route>
 
@@ -47,6 +51,8 @@ export default function App() {
                 <Route path="/espace/enseignant" element={<EspaceLayout />}>
                     <Route index element={<MesStagiaires />} />
                     <Route path="demandes" element={<MesDemandes />} />
+                    <Route path="calendrier" element={<Calendrier />} />
+                    <Route path="profil" element={<Profil />} />
                 </Route>
             </Route>
             <Route element={<RouteProtegee roles={['ETUDIANT']} />}>
@@ -54,6 +60,8 @@ export default function App() {
                     <Route index element={<MonStage />} />
                     <Route path="livrables" element={<MesLivrables />} />
                     <Route path="suivi" element={<Suivi />} />
+                    <Route path="calendrier" element={<Calendrier />} />
+                    <Route path="profil" element={<Profil />} />
                 </Route>
             </Route>
 
