@@ -8,7 +8,10 @@ const INTERVALLE_MS = 30000
 
 function destination(role, type) {
     if (role === 'ADMIN') {
-        return type === 'ENCADREMENT_REFUSE' ? '/espace/admin/stages' : '/espace/admin/soutenances'
+        // Refus d'encadrement et demandes restées sans réponse : l'administration agit depuis la page Stages
+        return type === 'ENCADREMENT_REFUSE' || type === 'DEMANDE_ENCADREMENT'
+            ? '/espace/admin/stages'
+            : '/espace/admin/soutenances'
     }
     if (role === 'ENSEIGNANT') {
         return type === 'DEMANDE_ENCADREMENT' ? '/espace/enseignant/demandes' : '/espace/enseignant'
