@@ -19,9 +19,14 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
 import java.util.Comparator;
 import java.util.List;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Espace étudiant : dépôt des informations ou liens vers les livrables de son stage.
@@ -129,5 +134,27 @@ public class EtudiantLivrableController {
 
     private String redirectLivrables(Long stageId) {
         return "redirect:/etudiant/stages/" + stageId + "/livrables";
+    }
+
+    @GetMapping("/{id}/fichier")
+    public ResponseEntity<Resource> telecharger(@PathVariable Long stageId,
+                                                @PathVariable Long id,
+                                                @AuthenticationPrincipal UtilisateurPrincipal utilisateur) {
+        try {
+            stageDeLEtudiant(stageId, utilisateur);
+            if (livrableService.listerParStage(stageId).stream().noneMatch(l -> l.id().equals(id))) {
+                return ResponseEntity.notFound().build();
+            }
+            LivrableService.FichierLivrable fichier = livrableService.telecharger(id);
+            String disposition = ContentDisposition.attachment()
+                    .filename(fichier.nom(), StandardCharsets.UTF_8).build().toString();
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, disposition)
+                    .header("X-Content-Type-Options", "nosniff")
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .body(fichier.ressource());
+        } catch (ResourceNotFoundException | BusinessException ex) {
+            return ResponseEntity.notFound().build();
+        }
     }
 }

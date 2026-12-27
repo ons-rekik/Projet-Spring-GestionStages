@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
+import com.iit.gestion_stages.controller.mvc.form.Referentiel;
+import org.springframework.web.bind.annotation.ModelAttribute;
 
 @Controller
 @RequestMapping("/admin/etudiants")
@@ -102,5 +104,10 @@ public class AdminEtudiantController {
 
     private boolean contient(String valeur, String recherche) {
         return valeur != null && valeur.toLowerCase().contains(recherche);
+    }
+
+    @ModelAttribute("niveauxParFiliere")
+    public java.util.Map<String, List<String>> niveauxParFiliere() {
+        return Referentiel.niveauxParFiliere();
     }
 }

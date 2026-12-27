@@ -17,7 +17,7 @@
             <thead class="table-light">
             <tr>
                 <th>Titre</th>
-                <th>Lien</th>
+                <th>Lien / fichier</th>
                 <th>Déposé le</th>
                 <th class="text-end">Actions</th>
             </tr>
@@ -28,16 +28,20 @@
                     <i class="bi bi-file-earmark-text text-muted me-2"></i><span th:text="${l.titre}"></span>
                 </td>
                 <td>
-                    <a th:if="${l.lien != null and (#strings.startsWith(l.lien, 'http://') or #strings.startsWith(l.lien, 'https://'))}"
-                       th:href="${l.lien}" target="_blank" rel="noopener noreferrer" class="lien-livrable">
-                        <i class="bi"
-                           th:classappend="${#strings.contains(l.lien, 'github.com')} ? 'bi-github' :
-                                           (${#strings.contains(l.lien, 'google.com')} ? 'bi-google' : 'bi-link-45deg')"></i>
-                        <span th:text="${l.lien}"></span>
+                    <a th:if="${l.nomFichier != null}"
+                       th:href="@{/etudiant/stages/{sid}/livrables/{id}/fichier(sid=${stage.id}, id=${l.id})}">
+                        <i class="bi bi-download me-1"></i><span th:text="${l.nomFichier}"></span>
                     </a>
-                    <span th:if="${l.lien != null and !(#strings.startsWith(l.lien, 'http://') or #strings.startsWith(l.lien, 'https://'))}"
-                          th:text="${l.lien}"></span>
-                    <span th:if="${l.lien == null or #strings.isEmpty(l.lien)}" class="text-muted">—</span>
+                    <span th:if="${l.nomFichier != null and l.tailleFichier != null}" class="text-muted small"
+                          th:text="'(' + ${#numbers.formatDecimal(l.tailleFichier / 1024.0, 1, 0)} + ' Ko)'"></span>
+
+                    <th:block th:if="${l.nomFichier == null}">
+                        <a th:if="${l.lien != null and (#strings.startsWith(l.lien, 'http://') or #strings.startsWith(l.lien, 'https://'))}"
+                           th:href="${l.lien}" th:text="${l.lien}" target="_blank" rel="noopener noreferrer" class="lien-livrable"></a>
+                        <span th:if="${l.lien != null and !(#strings.startsWith(l.lien, 'http://') or #strings.startsWith(l.lien, 'https://'))}"
+                              th:text="${l.lien}"></span>
+                        <span th:if="${#strings.isEmpty(l.lien)}" class="text-muted">—</span>
+                    </th:block>
                 </td>
                 <td>
                     <span th:if="${l.dateDepot != null}"

@@ -67,6 +67,13 @@
                 <label for="departement" class="form-label">Département</label>
                 <input type="text" id="departement" th:field="*{departement}" class="form-control">
             </div>
+
+            <div class="col-md-6">
+                <label for="capaciteMax" class="form-label">Capacité d'encadrement</label>
+                <input type="number" min="1" max="10" id="capaciteMax" th:field="*{capaciteMax}" class="form-control"
+                       placeholder="10 par défaut" th:classappend="${#fields.hasErrors('capaciteMax')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{capaciteMax}"></div>
+            </div>
         </div>
 
         <div class="mt-4 d-flex gap-2">

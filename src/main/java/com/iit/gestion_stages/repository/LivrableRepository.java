@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface LivrableRepository extends JpaRepository<Livrable, Long> {
     List<Livrable> findByStageId(Long stageId);
+    List<Livrable> findByEtapeId(Long etapeId);
 }

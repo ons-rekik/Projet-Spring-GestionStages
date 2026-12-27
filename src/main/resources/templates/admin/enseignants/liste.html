@@ -39,6 +39,7 @@
                 <th>Email</th>
                 <th>Spécialité</th>
                 <th>Département</th>
+                <th>Charge</th>
                 <th class="text-end">Actions</th>
             </tr>
             </thead>
@@ -54,6 +55,7 @@
                 <td th:text="${e.email}"></td>
                 <td th:text="${e.specialite}"></td>
                 <td th:text="${e.departement}"></td>
+                <td th:text="${charges.get(e.id)}"></td>
                 <td class="text-end actions">
                     <a th:href="@{/admin/enseignants/{id}/modifier(id=${e.id})}"
                        class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil-square me-1"></i>Modifier</a>
@@ -66,7 +68,7 @@
                 </td>
             </tr>
             <tr th:if="${#lists.isEmpty(enseignants)}">
-                <td colspan="5" class="text-center text-muted py-4">Aucun enseignant trouvé.</td>
+                <td colspan="6" class="text-center text-muted py-4">Aucun enseignant trouvé.</td>
             </tr>
             </tbody>
         </table>

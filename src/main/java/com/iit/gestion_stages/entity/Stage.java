@@ -53,4 +53,13 @@ public class Stage {
     /** Soutenance planifiée (au plus une par stage). */
     @OneToOne(mappedBy = "stage", cascade = CascadeType.ALL, orphanRemoval = true)
     private Soutenance soutenance;
+
+    /** Ex. « 2026/2027 » ; vide pour les anciens stages. */
+    private String anneeUniversitaire;
+
+    @OneToOne(mappedBy = "stage", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Evaluation evaluation;
+
+    @OneToMany(mappedBy = "stage", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Message> messages = new ArrayList<>();
 }
