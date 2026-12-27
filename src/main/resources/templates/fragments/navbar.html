@@ -45,8 +45,15 @@
                 <li class="nav-item"
                     th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ENSEIGNANT'}">
                     <a class="nav-link"
-                       th:classappend="${cheminCourant != null and #strings.startsWith(cheminCourant, '/enseignant')} ? 'active'"
+                       th:classappend="${cheminCourant != null and #strings.startsWith(cheminCourant, '/enseignant')
+                        and !#strings.startsWith(cheminCourant, '/enseignant/demandes')} ? 'active'"
                        th:href="@{/enseignant/etudiants}"><i class="bi bi-people"></i>Mes étudiants</a>
+                </li>
+                <li class="nav-item"
+                    th:if="${utilisateurConnecte != null and utilisateurConnecte.role.name() == 'ENSEIGNANT'}">
+                    <a class="nav-link"
+                       th:classappend="${cheminCourant != null and #strings.startsWith(cheminCourant, '/enseignant/demandes')} ? 'active'"
+                       th:href="@{/enseignant/demandes}"><i class="bi bi-envelope"></i>Mes demandes</a>
                 </li>
 
                 <li class="nav-item"
