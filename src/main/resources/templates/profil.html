@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Mon profil</title>
+</head>
+<body>
+<section>
+    <div class="page-head">
+        <div th:replace="~{fragments/composants :: titre('bi-person-circle', 'Mon profil', 'Mes informations et mon mot de passe')}"></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card card-body h-100">
+                <h2 class="h5 mb-3">Mes informations</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Nom</dt>
+                    <dd class="col-sm-8" th:text="${compte.prenom + ' ' + compte.nom}"></dd>
+                    <dt class="col-sm-4">E-mail</dt>
+                    <dd class="col-sm-8" th:text="${compte.email}"></dd>
+
+                    <th:block th:if="${compte.role.name() == 'ETUDIANT'}">
+                        <dt class="col-sm-4">Matricule</dt>
+                        <dd class="col-sm-8" th:text="${compte.matricule} ?: '—'"></dd>
+                        <dt class="col-sm-4">Filière</dt>
+                        <dd class="col-sm-8" th:text="${compte.filiere} ?: '—'"></dd>
+                        <dt class="col-sm-4">Niveau</dt>
+                        <dd class="col-sm-8" th:text="${compte.niveau} ?: '—'"></dd>
+                        <dt class="col-sm-4">Encadrant</dt>
+                        <dd class="col-sm-8" th:text="${compte.encadrant} ?: 'Non affecté'"></dd>
+                        <dt class="col-sm-4">Entreprise</dt>
+                        <dd class="col-sm-8" th:text="${compte.entreprise} ?: '—'"></dd>
+                    </th:block>
+
+                    <th:block th:if="${compte.role.name() == 'ENSEIGNANT'}">
+                        <dt class="col-sm-4">Spécialité</dt>
+                        <dd class="col-sm-8" th:text="${compte.specialite} ?: '—'"></dd>
+                        <dt class="col-sm-4">Département</dt>
+                        <dd class="col-sm-8" th:text="${compte.departement} ?: '—'"></dd>
+                    </th:block>
+                </dl>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="alert alert-info" th:if="${compte.role.name() == 'ADMIN'}">
+                Le mot de passe de l’administrateur se modifie dans la configuration du serveur.
+            </div>
+
+            <form th:if="${compte.role.name() != 'ADMIN'}" th:action="@{/profil}"
+                  th:object="${motDePasse}" method="post" class="card card-body">
+                <h2 class="h5 mb-3">Changer mon mot de passe</h2>
+
+                <div class="mb-3">
+                    <label for="ancien" class="form-label">Mot de passe actuel *</label>
+                    <input type="password" th:field="*{ancien}" class="form-control"
+                           autocomplete="current-password"
+                           th:classappend="${#fields.hasErrors('ancien')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{ancien}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="nouveau" class="form-label">Nouveau mot de passe *</label>
+                    <input type="password" th:field="*{nouveau}" class="form-control"
+                           autocomplete="new-password"
+                           th:classappend="${#fields.hasErrors('nouveau')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{nouveau}"></div>
+                    <div class="form-text">8 caractères au minimum.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="confirmation" class="form-label">Confirmer le nouveau *</label>
+                    <input type="password" th:field="*{confirmation}" class="form-control"
+                           autocomplete="new-password"
+                           th:classappend="${#fields.hasErrors('confirmation')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{confirmation}"></div>
+                </div>
+
+                <div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-key me-1"></i>Enregistrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>
