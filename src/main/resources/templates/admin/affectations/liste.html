@@ -47,6 +47,10 @@
                 <td>
                     <span th:if="${s.encadrantId != null}" th:text="${s.encadrantNomComplet}"></span>
                     <span th:if="${s.encadrantId == null}" class="badge rounded-pill bg-warning text-dark">Non affecté</span>
+                    <a th:href="@{/admin/affectations/{id}/demandes(id=${s.id})}"
+                       class="btn btn-sm btn-outline-primary ms-2">
+                        <i class="bi bi-send me-1"></i>Demandes
+                    </a>
                 </td>
                 <td>
                     <form th:action="@{/admin/affectations/{id}(id=${s.id})}" method="post"

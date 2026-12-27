@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Mes demandes</title>
+</head>
+<body>
+<section>
+    <div class="page-head">
+        <div th:replace="~{fragments/composants :: titre('bi-envelope', 'Mes demandes', 'Demandes d’encadrement en attente de votre réponse')}"></div>
+    </div>
+
+    <div th:replace="~{fragments/composants :: vide('bi-inbox', 'Aucune demande en attente.')}"
+         th:if="${#lists.isEmpty(demandes)}"></div>
+
+    <div class="card card-body mb-3" th:each="d : ${demandes}" th:with="s=${stages.get(d.stageId)}">
+        <h2 class="h5 mb-1" th:text="${d.stageSujet}">Sujet</h2>
+        <p class="mb-1">
+            <i class="bi bi-mortarboard me-1"></i><span th:text="${d.etudiantNomComplet}"></span>
+            <i class="bi bi-building ms-3 me-1"></i><span th:text="${s.entrepriseNom}"></span>
+        </p>
+        <p class="text-muted small mb-3"
+           th:text="'Du ' + ${s.dateDebut != null ? #temporals.format(s.dateDebut, 'dd/MM/yyyy') : '?'}
+                    + ' au ' + ${s.dateFin != null ? #temporals.format(s.dateFin, 'dd/MM/yyyy') : '?'}"></p>
+
+        <form th:action="@{/enseignant/demandes/{id}/accepter(id=${d.id})}" method="post"
+              class="mb-3" onsubmit="return confirm('Accepter d’encadrer ce stage ?');">
+            <button type="submit" class="btn btn-success btn-sm">
+                <i class="bi bi-check-lg me-1"></i>Accepter
+            </button>
+        </form>
+
+        <form th:action="@{/enseignant/demandes/{id}/refuser(id=${d.id})}" method="post"
+              onsubmit="return confirm('Refuser cette demande ?');">
+            <textarea name="motif" class="form-control mb-2" rows="2" maxlength="500"
+                      placeholder="Motif du refus (facultatif)"></textarea>
+            <button type="submit" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-x-lg me-1"></i>Refuser
+            </button>
+        </form>
+    </div>
+</section>
+</body>
+</html>
