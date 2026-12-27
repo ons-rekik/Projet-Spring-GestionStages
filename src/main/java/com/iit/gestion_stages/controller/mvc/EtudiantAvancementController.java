@@ -8,6 +8,7 @@ import com.iit.gestion_stages.entity.enums.StatutEtape;
 import com.iit.gestion_stages.exception.BusinessException;
 import com.iit.gestion_stages.exception.ResourceNotFoundException;
 import com.iit.gestion_stages.service.EtapeService;
+import com.iit.gestion_stages.service.LivrableEtapeService;
 import com.iit.gestion_stages.service.StageService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -17,16 +18,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
-/**
- * Espace étudiant : déclaration de l'avancement des étapes de son stage.
- * L'étudiant peut déclarer une étape « en cours » ou « terminée ». La validation
- * (statut VALIDEE) reste réservée à l'enseignant encadrant.
- * Chaque requête vérifie que le stage appartient à l'étudiant connecté.
- */
 @Controller
 @RequestMapping("/etudiant/stages/{stageId}/avancement")
 public class EtudiantAvancementController {
@@ -36,10 +32,13 @@ public class EtudiantAvancementController {
 
     private final StageService stageService;
     private final EtapeService etapeService;
+    private final LivrableEtapeService livrableEtapeService;
 
-    public EtudiantAvancementController(StageService stageService, EtapeService etapeService) {
+    public EtudiantAvancementController(StageService stageService, EtapeService etapeService,
+                                        LivrableEtapeService livrableEtapeService) {
         this.stageService = stageService;
         this.etapeService = etapeService;
+        this.livrableEtapeService = livrableEtapeService;
     }
 
     @GetMapping
@@ -72,9 +71,11 @@ public class EtudiantAvancementController {
     public String declarer(@PathVariable Long stageId,
                            @PathVariable Long etapeId,
                            @RequestParam(required = false) StatutEtape statut,
+                           @RequestParam(required = false) String titre,
+                           @RequestParam(required = false) String lien,
+                           @RequestParam(required = false) MultipartFile fichier,
                            @AuthenticationPrincipal UtilisateurPrincipal utilisateur,
                            RedirectAttributes ra) {
-        // 1. Le stage doit appartenir à l'étudiant connecté
         try {
             stageDeLEtudiant(stageId, utilisateur);
         } catch (ResourceNotFoundException ex) {
@@ -82,33 +83,31 @@ public class EtudiantAvancementController {
             return REDIRECT_STAGE;
         }
 
-        // 2. L'étape doit appartenir à ce stage, et le statut demandé doit être autorisé
         try {
             boolean appartientAuStage = etapeService.listerParStage(stageId).stream()
                     .anyMatch(e -> e.id().equals(etapeId));
             if (!appartientAuStage) {
                 throw new ResourceNotFoundException("Étape", etapeId);
             }
-            if (statut != StatutEtape.EN_COURS && statut != StatutEtape.TERMINEE) {
-                ra.addFlashAttribute("error",
-                        "Statut invalide : vous pouvez seulement déclarer une étape « en cours » ou « terminée »");
-                return redirectAvancement(stageId);
-            }
 
-            etapeService.declarerAvancement(etapeId, new AvancementDto(statut));
-            ra.addFlashAttribute("success", statut == StatutEtape.TERMINEE
-                    ? "Étape déclarée terminée : elle est en attente de validation par votre encadrant"
-                    : "Étape déclarée en cours");
+            if (statut == StatutEtape.TERMINEE) {
+                livrableEtapeService.terminer(stageId, etapeId, titre, lien, fichier);
+                ra.addFlashAttribute("success",
+                        "Tâche terminée : votre livrable est envoyé à l'encadrant");
+            } else if (statut == StatutEtape.EN_COURS) {
+                etapeService.declarerAvancement(etapeId, new AvancementDto(statut));
+                ra.addFlashAttribute("success", "Étape déclarée en cours");
+            } else {
+                ra.addFlashAttribute("error", "Statut invalide");
+            }
         } catch (BusinessException ex) {
-            // ex : étape déjà validée par l'encadrant
             ra.addFlashAttribute("error", ex.getMessage());
         } catch (ResourceNotFoundException ex) {
             ra.addFlashAttribute("error", "Étape introuvable");
         }
-        return redirectAvancement(stageId);
+        return "redirect:/etudiant/stages/" + stageId + "/avancement";
     }
 
-    /** Retourne le stage demandé uniquement s'il appartient à l'étudiant connecté. */
     private StageDto stageDeLEtudiant(Long stageId, UtilisateurPrincipal utilisateur) {
         return stageService.listerParEtudiant(utilisateur.id()).stream()
                 .filter(s -> s.id().equals(stageId))
@@ -118,9 +117,5 @@ public class EtudiantAvancementController {
 
     private int pourcentage(long partie, int total) {
         return total == 0 ? 0 : (int) (partie * 100 / total);
-    }
-
-    private String redirectAvancement(Long stageId) {
-        return "redirect:/etudiant/stages/" + stageId + "/avancement";
     }
 }

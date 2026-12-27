@@ -65,12 +65,21 @@
 
             <div class="col-md-4">
                 <label for="filiere" class="form-label">Filière</label>
-                <input type="text" id="filiere" th:field="*{filiere}" class="form-control">
+                <select id="filiere" th:field="*{filiere}" class="form-select">
+                    <option value="">-- Choisir --</option>
+                    <option th:each="f : ${niveauxParFiliere.keySet()}" th:value="${f}" th:text="${f}"></option>
+                    <option th:if="${etudiant.filiere != null and etudiant.filiere != '' and !niveauxParFiliere.containsKey(etudiant.filiere)}"
+                            th:value="*{filiere}" th:text="*{filiere}"></option>
+                </select>
             </div>
 
             <div class="col-md-4">
                 <label for="niveau" class="form-label">Niveau</label>
-                <input type="text" id="niveau" th:field="*{niveau}" class="form-control">
+                <select id="niveau" th:field="*{niveau}" class="form-select">
+                    <option value="">-- Choisir --</option>
+                    <option th:if="${etudiant.niveau != null and etudiant.niveau != ''}"
+                            th:value="*{niveau}" th:text="*{niveau}"></option>
+                </select>
             </div>
         </div>
 
@@ -79,6 +88,23 @@
             <a th:href="@{/admin/etudiants}" class="btn btn-outline-secondary"><i class="bi bi-x-lg me-1"></i>Annuler</a>
         </div>
     </form>
+
+    <script th:inline="javascript">
+        (function () {
+            const niveaux = /*[[${niveauxParFiliere}]]*/ {};
+            const filiere = document.getElementById('filiere');
+            const niveau = document.getElementById('niveau');
+            function remplir(actuel) {
+                const liste = [...(niveaux[filiere.value] || [])];
+                if (actuel && !liste.includes(actuel)) liste.push(actuel);
+                niveau.replaceChildren(new Option('-- Choisir --', ''),
+                    ...liste.map(n => new Option(n, n)));
+                niveau.value = actuel;
+            }
+            remplir(niveau.value);
+            filiere.addEventListener('change', () => remplir(''));
+        })();
+    </script>
 </section>
 </body>
 </html>

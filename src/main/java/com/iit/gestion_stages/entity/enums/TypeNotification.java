@@ -8,5 +8,7 @@ public enum TypeNotification {
     SOUTENANCE_PROCHE,      // -> encadrant + étudiant (J-7, J-1)
     STAGE_SOUTENU,          // -> ADMIN
     ETAPE_VALIDEE,          // -> étudiant
-    CORRECTION_DEMANDEE     // -> étudiant
+    CORRECTION_DEMANDEE,     // -> étudiant
+    STAGE_VALIDE,           // -> étudiant
+    NOUVEAU_MESSAGE         // -> l'autre participant
 }

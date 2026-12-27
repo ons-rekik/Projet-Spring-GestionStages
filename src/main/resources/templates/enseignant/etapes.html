@@ -20,46 +20,62 @@
             <span th:text="${pourcentage} + ' %'">0 %</span>
         </div>
         <div class="progress">
-            <div class="progress-bar bg-success" role="progressbar"
-                 th:style="'width: ' + ${pourcentage} + '%'"></div>
+            <div class="progress-bar bg-success" th:style="'width: ' + ${pourcentage} + '%'"></div>
         </div>
     </div>
 
     <div class="table-responsive mb-4">
-        <table class="table table-hover align-middle">
+        <table class="table align-middle">
             <thead class="table-light">
             <tr>
                 <th>Étape</th>
                 <th>Description</th>
                 <th>Statut</th>
-                <th class="text-end">Validation</th>
             </tr>
             </thead>
             <tbody>
-            <tr th:each="e : ${etapes}">
-                <td class="fw-semibold" th:text="${e.titre}"></td>
-                <td th:text="${e.description}"></td>
-                <td><span th:replace="~{fragments/composants :: statutEtape(${e.statut})}"></span></td>
-                <td class="text-end">
-                    <form th:if="${e.statut.name() == 'TERMINEE' and !e.validee}"
-                          th:action="@{/enseignant/stages/{sid}/etapes/{id}/valider(sid=${stage.id}, id=${e.id})}"
-                          method="post" class="d-inline"
-                          onsubmit="return confirm('Valider cette étape ?');">
-                        <button type="submit" class="btn btn-sm btn-success">
-                            <i class="bi bi-patch-check me-1"></i>Valider
-                        </button>
-                    </form>
-                    <span th:if="${e.validee}" class="text-success fw-semibold">
-                        <i class="bi bi-patch-check-fill me-1"></i>Validée
-                    </span>
-                    <span th:if="${!e.validee and e.statut.name() != 'TERMINEE'}"
-                          class="text-muted small">
-                        <i class="bi bi-hourglass-split me-1"></i>En attente de l'étudiant
-                    </span>
-                </td>
-            </tr>
+            <th:block th:each="e : ${etapes}" th:with="fichiers=${livrables.get(e.id)}">
+                <tr>
+                    <td class="fw-semibold" th:text="${e.titre}"></td>
+                    <td th:text="${e.description}"></td>
+                    <td><span th:replace="~{fragments/composants :: statutEtape(${e.statut})}"></span></td>
+                </tr>
+                <tr th:if="${e.statut.name() == 'TERMINEE' or !#lists.isEmpty(fichiers)}">
+                    <td colspan="3" class="bg-light">
+                        <p class="fw-semibold mb-2"><i class="bi bi-paperclip me-1"></i>Livrables de cette tâche</p>
+                        <p class="text-muted" th:if="${#lists.isEmpty(fichiers)}">Aucun livrable joint.</p>
+
+                        <div class="mb-2" th:each="l : ${fichiers}">
+                            <span class="fw-semibold" th:text="${l.titre} + ' : '"></span>
+                            <a th:if="${l.nomFichier != null}"
+                               th:href="@{/enseignant/stages/{sid}/etapes/livrables/{lid}/fichier(sid=${stage.id}, lid=${l.id})}">
+                                <i class="bi bi-download me-1"></i><span th:text="${l.nomFichier}"></span>
+                            </a>
+                            <a th:if="${l.lien != null and (#strings.startsWith(l.lien, 'http://') or #strings.startsWith(l.lien, 'https://'))}"
+                               th:href="${l.lien}" th:text="${l.lien}" target="_blank" rel="noopener noreferrer"></a>
+                        </div>
+
+                        <div th:if="${e.statut.name() == 'TERMINEE' and !e.validee}" class="border-top pt-3 mt-3">
+                            <form th:action="@{/enseignant/stages/{sid}/etapes/{id}/valider(sid=${stage.id}, id=${e.id})}"
+                                  method="post" class="mb-3" onsubmit="return confirm('Valider cette tâche ?');">
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    <i class="bi bi-patch-check me-1"></i>Valider
+                                </button>
+                            </form>
+                            <form th:action="@{/enseignant/stages/{sid}/etapes/{id}/correction(sid=${stage.id}, id=${e.id})}"
+                                  method="post">
+                                <textarea name="commentaire" class="form-control mb-2" rows="2" maxlength="1500"
+                                          required placeholder="Ce que l'étudiant doit corriger"></textarea>
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i>Mettre en correction
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            </th:block>
             <tr th:if="${#lists.isEmpty(etapes)}">
-                <td colspan="4" class="text-center text-muted py-4">Aucune étape définie pour ce stage.</td>
+                <td colspan="3" class="text-center text-muted py-4">Aucune étape définie pour ce stage.</td>
             </tr>
             </tbody>
         </table>
@@ -68,16 +84,13 @@
     <form th:action="@{/enseignant/stages/{sid}/etapes(sid=${stage.id})}" th:object="${etape}"
           method="post" class="card card-body">
         <h2 class="h5 mb-3"><i class="bi bi-plus-circle me-2"></i>Ajouter une étape</h2>
-
         <div class="row g-3">
             <div class="col-md-5">
                 <label for="titre" class="form-label">Titre *</label>
                 <input type="text" id="titre" th:field="*{titre}" class="form-control"
-                       placeholder="Ex : Étude de l'existant"
                        th:classappend="${#fields.hasErrors('titre')} ? 'is-invalid'">
                 <div class="invalid-feedback" th:errors="*{titre}"></div>
             </div>
-
             <div class="col-md-7">
                 <label for="description" class="form-label">Description</label>
                 <input type="text" id="description" th:field="*{description}" class="form-control"
@@ -85,7 +98,6 @@
                 <div class="invalid-feedback" th:errors="*{description}"></div>
             </div>
         </div>
-
         <div class="mt-4">
             <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Ajouter</button>
         </div>

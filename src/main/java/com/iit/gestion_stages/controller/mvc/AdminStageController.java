@@ -115,7 +115,8 @@ public class AdminStageController {
             }
         } catch (BusinessException ex) {
             // ex. date de fin antérieure à la date de début : on reste sur le formulaire
-            result.rejectValue("dateFin", "periode.invalide", ex.getMessage());
+            String champ = ex.getMessage().startsWith("Cet étudiant") ? "etudiantId" : "dateFin";
+            result.rejectValue(champ, "stage.invalide", ex.getMessage());
             return formulaire(model);
         } catch (ResourceNotFoundException ex) {
             // stage, étudiant ou entreprise supprimé entre-temps

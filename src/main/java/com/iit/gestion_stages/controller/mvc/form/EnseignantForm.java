@@ -7,6 +7,8 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 
 /**
  * Objet de formulaire SSR pour les enseignants.
@@ -35,6 +37,10 @@ public class EnseignantForm {
 
     private String specialite;
     private String departement;
+
+    @Min(value = 1, message = "Minimum 1")
+    @Max(value = 10, message = "Maximum 10")
+    private Integer capaciteMax;
 
     /** EnseignantDto (retourné par le service) -> formulaire d'édition. */
     public static EnseignantForm from(EnseignantDto dto) {
