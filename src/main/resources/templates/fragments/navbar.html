@@ -60,13 +60,16 @@
                     <a class="nav-link" th:href="@{/login}"><i class="bi bi-box-arrow-in-right"></i>Connexion</a>
                 </li>
 
-                <li class="nav-item d-flex align-items-center gap-2 text-white" th:if="${utilisateurConnecte != null}">
-                    <span class="avatar-sm" th:text="${initiales}">OY</span>
-                    <span class="d-none d-xl-inline"
-                          th:text="${utilisateurConnecte.prenom + ' ' + utilisateurConnecte.nom}"></span>
-                    <span class="badge role-badge"
-                          th:text="${utilisateurConnecte.role.name() == 'ADMIN'} ? 'Administrateur' :
-                                   (${utilisateurConnecte.role.name() == 'ENSEIGNANT'} ? 'Enseignant' : 'Étudiant')"></span>
+                <li class="nav-item" th:if="${utilisateurConnecte != null}">
+                    <a th:href="@{/profil}" title="Mon profil"
+                       class="d-flex align-items-center gap-2 text-white text-decoration-none">
+                        <span class="avatar-sm" th:text="${initiales}">OY</span>
+                        <span class="d-none d-xl-inline"
+                              th:text="${utilisateurConnecte.prenom + ' ' + utilisateurConnecte.nom}"></span>
+                        <span class="badge role-badge"
+                              th:text="${utilisateurConnecte.role.name() == 'ADMIN'} ? 'Administrateur' :
+                       (${utilisateurConnecte.role.name() == 'ENSEIGNANT'} ? 'Enseignant' : 'Étudiant')"></span>
+                    </a>
                 </li>
 
                 <li class="nav-item" th:if="${utilisateurConnecte != null}">
