@@ -5,7 +5,7 @@ import { useAuth } from '../../auth/useAuth.js'
 import EtatRequete from '../../components/EtatRequete.jsx'
 import { useRequete } from '../../hooks/useRequete.js'
 import { correctionsEnAttente } from '../../utils/corrections.js'
-import { blocDate, formaterDate } from '../../utils/format.js'
+import { blocDate, formaterDate, formaterNote } from '../../utils/format.js'
 import { STATUTS, STATUTS_ETAPE } from '../../utils/statuts.js'
 import { TerminerEtape } from './PanneauxEtudiant.jsx'
 import StageEtudiant from './StageEtudiant.jsx'
@@ -19,7 +19,7 @@ export default function MonStage() {
 function Contenu({ stage }) {
     const { utilisateur } = useAuth()
     const charger = useCallback(async () => {
-        const [etapes, observations, livrables, soutenance] = await Promise.all([
+        const [etapes, observations, livrables, soutenance, evaluation] = await Promise.all([
             api.get(`/stages/${stage.id}/etapes`),
             api.get(`/stages/${stage.id}/observations`),
             api.get(`/stages/${stage.id}/livrables`),
@@ -27,9 +27,15 @@ function Contenu({ stage }) {
                 if (e.statut === 404) return null
                 throw e
             }),
+            stage.statut === 'VALIDE'
+                ? api.get(`/stages/${stage.id}/evaluation`).catch((e) => {
+                    if (e.statut === 404) return null
+                    throw e
+                })
+                : Promise.resolve(null),
         ])
-        return { etapes, observations, livrables, soutenance }
-    }, [stage.id])
+        return { etapes, observations, livrables, soutenance, evaluation }
+    }, [stage.id, stage.statut])
     const { donnees, chargement, erreur, recharger } = useRequete(charger)
     const [etapeOuverte, setEtapeOuverte] = useState(null)
     const [message, setMessage] = useState('')
@@ -96,6 +102,31 @@ function Contenu({ stage }) {
                                 </button>
                             </section>
                         ))}
+
+                        {donnees.evaluation && (
+                            <section className="panneau">
+                                <h2>Résultat du stage</h2>
+                                <p className="sous">Votre stage a été évalué par l’administration.</p>
+                                <div className="resultat">
+                                    <div className="resultat-note">
+                                        <b>{formaterNote(donnees.evaluation.note)}</b>
+                                        <span>sur 20</span>
+                                    </div>
+                                    <div className="resultat-texte">
+                                        <p>
+                                            <span className="badge badge-bleu">Stage validé</span>
+                                            <span className="muet"> Évalué le {formaterDate(donnees.evaluation.dateEvaluation)}</span>
+                                        </p>
+                                        {donnees.evaluation.appreciation && (
+                                            <>
+                                                <h3>Appréciation de l’administration</h3>
+                                                <p>{donnees.evaluation.appreciation}</p>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                            </section>
+                        )}
 
                         <section className="rangee">
                             <div className="panneau">

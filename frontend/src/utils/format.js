@@ -29,3 +29,8 @@ export function blocDate(iso) {
     const [annee, mois, jour] = (iso ?? '').split('T')[0].split('-')
     return { jour: jour ?? '—', mois: `${MOIS_COURTS[Number(mois) - 1] ?? ''} ${annee ?? ''}`.trim() }
 }
+
+/** Note sur 20 à la française : 16,5 ; 14 ; 11,25. */
+export function formaterNote(note) {
+    return Number(note).toLocaleString('fr-FR', { maximumFractionDigits: 2 })
+}
