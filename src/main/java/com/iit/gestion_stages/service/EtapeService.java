@@ -34,6 +34,14 @@ public class EtapeService {
     private final NotificationService notificationService;
     private final LivrableRepository livrableRepository;
 
+    /** Journal d'activité (facultatif : absent dans les tests qui construisent le service à la main). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private JournalActivite journal;
+
+    private void journaliser(String action, Long stageId, String description) {
+        JournalActivite.noter(journal, action, stageId, description);
+    }
+
     public List<EtapeDto> listerParStage(Long stageId) {
         if (!stageRepository.existsById(stageId)) {
             throw new ResourceNotFoundException("Stage", stageId);
@@ -87,6 +95,8 @@ public class EtapeService {
                 "Votre encadrant a validé l'étape « " + etape.getTitre() + " » du stage « "
                         + stage.getSujet() + " ».",
                 stage.getEtudiant().getId(), stage.getId());
+        journaliser(JournalActivite.ETAPE_VALIDEE, stage.getId(), "Étape « " + etape.getTitre() + " » validée (stage « "
+                + stage.getSujet() + " »)");
         return DtoMapper.toDto(enregistree);
     }
 
@@ -123,6 +133,8 @@ public class EtapeService {
         notificationService.notifierUtilisateur(TypeNotification.CORRECTION_DEMANDEE,
                 "Correction demandée sur l'étape « " + etape.getTitre() + " » : " + commentaire,
                 stage.getEtudiant().getId(), stage.getId());
+        journaliser(JournalActivite.CORRECTION_DEMANDEE, stage.getId(), "Correction demandée sur l'étape « "
+                + etape.getTitre() + " » (stage « " + stage.getSujet() + " »)");
         return DtoMapper.toDto(enregistree);
     }
 

@@ -17,6 +17,7 @@ export default function PageGestion({ config }) {
     const serveur = Boolean(config.serveur)
     const [criteres, setCriteres] = useState({ q: '', page: 1, taille: 10 })
     const charger = useCallback(() => {
+        if (config.charger) return config.charger()
         if (!config.serveur) return api.get(config.url)
         const requete = new URLSearchParams()
         Object.entries(criteres).forEach(([cle, valeur]) => {
@@ -236,6 +237,8 @@ function Formulaire({ config, element, onFermer, onFait }) {
                 m[c.nom] = 'Ce champ est obligatoire'
             } else if (c.type === 'email' && v && !REGEX_EMAIL.test(v)) {
                 m[c.nom] = 'Adresse email invalide'
+            } else if (c.type === 'number' && v && (!Number.isInteger(Number(v)) || Number(v) < c.min || Number(v) > c.max)) {
+                m[c.nom] = `Entrez un nombre entier entre ${c.min} et ${c.max}`
             }
         })
         setManques(m)
@@ -247,7 +250,7 @@ function Formulaire({ config, element, onFermer, onFait }) {
             if (c.type === 'password') {
                 if (v) corps[c.nom] = v
             } else {
-                corps[c.nom] = v === '' ? null : v
+                corps[c.nom] = v === '' ? null : (c.type === 'number' ? Number(v) : v)
             }
         })
         envoyer(
@@ -275,9 +278,10 @@ function Formulaire({ config, element, onFermer, onFait }) {
                                 </select>
                             ) : (
                                 <input id={c.nom} name={c.nom} type={c.type ?? 'text'} value={valeurs[c.nom]}
-                                       onChange={changer} placeholder={c.placeholder}
+                                       onChange={changer} placeholder={c.placeholder} min={c.min} max={c.max}
                                        autoComplete={c.type === 'password' ? 'new-password' : 'off'} />
                             )}
+                            {c.aide && <span className="aide">{c.aide}</span>}
                             {c.type === 'password' && (
                                 <span className="aide">
                                     {edition ? 'Laissez vide pour conserver le mot de passe actuel.' : '6 caractères minimum.'}

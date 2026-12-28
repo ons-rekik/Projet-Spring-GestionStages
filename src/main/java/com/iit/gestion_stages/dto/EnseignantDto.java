@@ -9,5 +9,6 @@ public record EnseignantDto(
         String email,
         Role role,
         String specialite,
-        String departement
+        String departement,
+        Integer capaciteMax
 ) {}

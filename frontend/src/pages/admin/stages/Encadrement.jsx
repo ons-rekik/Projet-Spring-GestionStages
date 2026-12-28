@@ -3,10 +3,11 @@ import { api } from '../../../api/client.js'
 import Tiroir from '../../../components/Tiroir.jsx'
 import { useEnvoi } from '../../../hooks/useEnvoi.js'
 import { formaterDateHeure } from '../../../utils/format.js'
+import { CAPACITE_PAR_DEFAUT, classeCharge } from '../../../utils/charge.js'
 import { resumerDemandes } from '../../../utils/demandes.js'
 import { STATUTS_DEMANDE } from '../../../utils/statuts.js'
 
-export function ProposerEncadrants({ stage, stages, enseignants, refuses, onFermer, onFait }) {
+export function ProposerEncadrants({ stage, charges, enseignants, refuses, onFermer, onFait }) {
     const [ids, setIds] = useState([])
     const [source, setSource] = useState(null)
     const [cible, setCible] = useState(null)
@@ -15,7 +16,10 @@ export function ProposerEncadrants({ stage, stages, enseignants, refuses, onFerm
 
     const minimum = inclureRefuses ? 1 : 2
     const parId = (id) => enseignants.find((e) => e.id === id)
-    const charge = (id) => stages.filter((s) => s.encadrantId === id).length
+    const chargeDe = (id) => {
+        const c = charges.find((x) => x.enseignantId === id)
+        return { charge: c?.charge ?? 0, capacite: c?.capaciteMax ?? CAPACITE_PAR_DEFAUT }
+    }
     const disponibles = enseignants.filter((e) => !ids.includes(e.id) && (inclureRefuses || !refuses.includes(e.id)))
     const nomsRefuses = refuses.map((id) => parId(id)).filter(Boolean).map((e) => `${e.prenom} ${e.nom}`)
 
@@ -73,7 +77,7 @@ export function ProposerEncadrants({ stage, stages, enseignants, refuses, onFerm
             <ol className="liste-ordre">
                 {ids.map((id, i) => {
                     const e = parId(id)
-                    const n = charge(id)
+                    const { charge, capacite } = chargeDe(id)
                     return (
                         <li key={id}
                             className={`ligne-ordre${source === i ? ' glisse' : ''}${cible === i && source !== i ? ' cible' : ''}`}
@@ -97,10 +101,10 @@ export function ProposerEncadrants({ stage, stages, enseignants, refuses, onFerm
                             <span>
                                 <b>{e ? `${e.prenom} ${e.nom}` : `Enseignant ${id}`}</b>
                                 <small>
-                                    {n} stagiaire{n > 1 ? 's' : ''} encadré{n > 1 ? 's' : ''}{e?.specialite ? ` · ${e.specialite}` : ''}
-                                    {refuses.includes(id) ? ' · a refusé au tour précédent' : ''}
+                                    {[e?.specialite, refuses.includes(id) ? 'a refusé au tour précédent' : null].filter(Boolean).join(' · ')}
                                 </small>
                             </span>
+                            <span className={`badge ${classeCharge(charge, capacite)}`}>{charge}/{capacite} stagiaires</span>
                             <span className="fleches">
                                 <button type="button" className="carre" aria-label="Monter" disabled={i === 0}
                                         onClick={() => deplacer(i, i - 1)}>↑</button>
@@ -118,10 +122,18 @@ export function ProposerEncadrants({ stage, stages, enseignants, refuses, onFerm
                 <label htmlFor="ajout-enseignant">Ajouter un enseignant</label>
                 <select id="ajout-enseignant" value="" onChange={ajouter} disabled={disponibles.length === 0}>
                     <option value="">{disponibles.length === 0 ? 'Aucun autre enseignant disponible' : 'Choisir un enseignant…'}</option>
-                    {disponibles.map((e) => (
-                        <option key={e.id} value={e.id}>{e.prenom} {e.nom}{refuses.includes(e.id) ? ' (a refusé)' : ''}</option>
-                    ))}
+                    {disponibles.map((e) => {
+                        const { charge, capacite } = chargeDe(e.id)
+                        const complet = charge >= capacite
+                        return (
+                            <option key={e.id} value={e.id} disabled={complet}>
+                                {e.prenom} {e.nom}{refuses.includes(e.id) ? ' (a refusé)' : ''}
+                                {complet ? ` · complet (${charge}/${capacite})` : ` · ${charge}/${capacite}`}
+                            </option>
+                        )
+                    })}
                 </select>
+                <span className="aide">Un enseignant qui a atteint sa capacité d’encadrement ne peut pas être choisi.</span>
             </div>
 
             <p className="astuce">

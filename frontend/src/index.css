@@ -672,3 +672,8 @@ a.btn-mini, .element-suivi a.btn-mini { display: inline-block; text-decoration: 
 .ligne-livrable .btn-mini { white-space: nowrap; }
 .ligne-livrable { flex-wrap: wrap; }
 .ligne-livrable .cote-droit { flex: none; }
+
+/* Journal d'activité */
+.cellule-date { white-space: nowrap; }
+.cellule-stage b { display: block; }
+.cellule-stage small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }

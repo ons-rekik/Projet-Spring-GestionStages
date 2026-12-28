@@ -61,13 +61,14 @@ public class StageRestController {
                                         @RequestParam(required = false) StatutStage statut,
                                         @RequestParam(required = false) Long encadrantId,
                                         @RequestParam(required = false, defaultValue = "false") boolean sansEncadrant,
+                                        @RequestParam(required = false) String annee,
                                         @RequestParam(defaultValue = "1") int page,
                                         @RequestParam(defaultValue = "10") int taille,
                                         Authentication auth) {
         AccesService.Acteur acteur = acces.acteur(auth);
         Long etudiant = acteur.role() == Role.ETUDIANT ? acteur.id() : null;
         Long encadrant = acteur.role() == Role.ENSEIGNANT ? acteur.id() : null;
-        return stageService.rechercher(etudiant, encadrant, q, statut, encadrantId, sansEncadrant, page, taille);
+        return stageService.rechercher(etudiant, encadrant, q, statut, encadrantId, sansEncadrant, annee, page, taille);
     }
 
     @GetMapping("/{id}")

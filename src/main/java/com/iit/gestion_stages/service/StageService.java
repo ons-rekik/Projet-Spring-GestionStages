@@ -45,6 +45,14 @@ public class StageService {
     private final SoutenanceRepository soutenanceRepository;
     private final NotificationService notificationService;
 
+    /** Journal d'activité (facultatif : absent dans les tests qui construisent le service à la main). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private JournalActivite journal;
+
+    private void journaliser(String action, Long stageId, String description) {
+        JournalActivite.noter(journal, action, stageId, description);
+    }
+
     public List<StageDto> lister() {
         return stageRepository.findAll().stream().map(DtoMapper::toDto).toList();
     }
@@ -70,11 +78,11 @@ public class StageService {
      * de la personne connectée (aucun des deux : tous les stages, réservé à l'administration).
      */
     public PageDto<StageDto> rechercher(Long etudiantId, Long encadrantPortee, String recherche, StatutStage statut,
-                                        Long encadrantId, boolean sansEncadrant, int page, int taille) {
+                                        Long encadrantId, boolean sansEncadrant, String annee, int page, int taille) {
         List<StageDto> base = etudiantId != null ? listerParEtudiant(etudiantId)
                 : encadrantPortee != null ? listerParEncadrant(encadrantPortee)
                 : lister();
-        return PageDto.de(Recherche.stages(base, recherche, statut, encadrantId, sansEncadrant), page, taille);
+        return PageDto.de(Recherche.stages(base, recherche, statut, encadrantId, sansEncadrant, annee), page, taille);
     }
 
     public StageDto obtenir(Long id) {
@@ -87,7 +95,10 @@ public class StageService {
         verifierEtudiantSansStage(dto.etudiantId(), null);
         Stage stage = new Stage();
         appliquer(dto, stage);
-        return DtoMapper.toDto(stageRepository.save(stage));
+        Stage enregistre = stageRepository.save(stage);
+        journaliser(JournalActivite.STAGE_CREE, enregistre.getId(), "Stage « " + enregistre.getSujet() + " » créé pour "
+                + nomComplet(enregistre.getEtudiant()));
+        return DtoMapper.toDto(enregistre);
     }
 
     @Transactional
@@ -96,7 +107,9 @@ public class StageService {
         Stage stage = trouver(id);
         verifierEtudiantSansStage(dto.etudiantId(), id);
         appliquer(dto, stage);
-        return DtoMapper.toDto(stageRepository.save(stage));
+        Stage enregistre = stageRepository.save(stage);
+        journaliser(JournalActivite.STAGE_MODIFIE, id, "Stage « " + enregistre.getSujet() + " » modifié");
+        return DtoMapper.toDto(enregistre);
     }
 
     @Transactional
@@ -104,12 +117,15 @@ public class StageService {
         Stage stage = trouver(stageId);
         Enseignant enseignant = enseignantRepository.findById(dto.enseignantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Enseignant", dto.enseignantId()));
+        CapaciteEncadrement.verifier(stageRepository, enseignant, stage);
         stage.setEncadrant(enseignant);
         annulerDemandesOuvertes(stageId);
         // Règle métier : un stage en attente démarre dès qu'un encadrant lui est affecté.
         if (stage.getStatut() == StatutStage.EN_ATTENTE) {
             stage.setStatut(StatutStage.EN_COURS);
         }
+        journaliser(JournalActivite.ENCADRANT_AFFECTE, stageId, "Encadrant « " + enseignant.getPrenom() + " "
+                + enseignant.getNom() + " » affecté au stage « " + stage.getSujet() + " »");
         return DtoMapper.toDto(stageRepository.save(stage));
     }
 
@@ -119,13 +135,18 @@ public class StageService {
         if (dto.statut() != StatutStage.EN_ATTENTE && stage.getEncadrant() == null) {
             throw new BusinessException("Impossible de changer le statut : aucun encadrant n'est affecté à ce stage");
         }
+        StatutStage ancien = stage.getStatut();
         stage.setStatut(dto.statut());
+        journaliser(JournalActivite.STATUT_CHANGE, stageId, "Statut du stage « " + stage.getSujet() + " » : "
+                + ancien + " → " + dto.statut());
         return DtoMapper.toDto(stageRepository.save(stage));
     }
 
     @Transactional
     public void supprimer(Long id) {
         Stage stage = trouver(id);
+        journaliser(JournalActivite.STAGE_SUPPRIME, id, "Stage « " + stage.getSujet() + " » de "
+                + nomComplet(stage.getEtudiant()) + " supprimé");
         // Les demandes d'encadrement et la soutenance référencent le stage : on les retire d'abord.
         demandeRepository.deleteAll(demandeRepository.findByStageIdOrderByTourAscOrdreAsc(id));
         soutenanceRepository.findByStageId(id).ifPresent(soutenanceRepository::delete);
@@ -145,6 +166,7 @@ public class StageService {
         }
         stage.setStatut(StatutStage.TERMINE);
         Stage enregistre = stageRepository.save(stage);
+        journaliser(JournalActivite.PRET_SOUTENANCE, stageId, "Stage « " + stage.getSujet() + " » déclaré prêt pour la soutenance");
         notificationService.notifierRole(TypeNotification.STAGE_PRET_SOUTENANCE,
                 "Le stage « " + stage.getSujet() + " » de " + nomComplet(stage.getEtudiant())
                         + " est prêt pour la soutenance. Merci de planifier la date.",
@@ -171,6 +193,7 @@ public class StageService {
         }
         stage.setStatut(StatutStage.SOUTENU);
         Stage enregistre = stageRepository.save(stage);
+        journaliser(JournalActivite.STAGE_SOUTENU, stageId, "Soutenance du stage « " + stage.getSujet() + " » effectuée");
         String message = "La soutenance du stage « " + stage.getSujet() + " » de "
                 + nomComplet(stage.getEtudiant()) + " a eu lieu.";
         notificationService.notifierRole(TypeNotification.STAGE_SOUTENU, message, Role.ADMIN, stageId);
@@ -219,6 +242,7 @@ public class StageService {
         stage.setSujet(dto.sujet());
         stage.setDateDebut(dto.dateDebut());
         stage.setDateFin(dto.dateFin());
+        stage.setAnneeUniversitaire(AnneeUniversitaire.depuis(dto.dateDebut()));
         stage.setEtudiant(etudiant);
         stage.setEntreprise(entreprise);
     }

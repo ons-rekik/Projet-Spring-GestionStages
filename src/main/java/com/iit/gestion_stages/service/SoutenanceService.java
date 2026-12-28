@@ -44,6 +44,14 @@ public class SoutenanceService {
     private final EnseignantRepository enseignantRepository;
     private final NotificationService notificationService;
 
+    /** Journal d'activité (facultatif : absent dans les tests qui construisent le service à la main). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private JournalActivite journal;
+
+    private void journaliser(String action, Long stageId, String description) {
+        JournalActivite.noter(journal, action, stageId, description);
+    }
+
     public List<SoutenanceDto> lister() {
         return soutenanceRepository.findAll().stream()
                 .sorted(Comparator.comparing(Soutenance::getDateHeure,
@@ -100,6 +108,8 @@ public class SoutenanceService {
             notificationService.notifierUtilisateur(TypeNotification.SOUTENANCE_PLANIFIEE, message,
                     enseignantId, stageId);
         }
+        journaliser(JournalActivite.SOUTENANCE_PLANIFIEE, stageId, "Soutenance du stage « " + stage.getSujet() + " » "
+                + (modification ? "modifiée" : "planifiée") + " le " + dto.dateHeure().format(FORMAT) + ", salle " + salle);
         return DtoMapper.toDto(soutenance);
     }
 
@@ -125,6 +135,7 @@ public class SoutenanceService {
 
         stage.setSoutenance(null);
         soutenanceRepository.delete(soutenance);
+        journaliser(JournalActivite.SOUTENANCE_ANNULEE, stageId, "Soutenance du stage « " + stage.getSujet() + " » annulée");
 
         for (Long destinataireId : destinataires) {
             notificationService.notifierUtilisateur(TypeNotification.SOUTENANCE_PLANIFIEE, message,

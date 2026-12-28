@@ -18,6 +18,7 @@ import MesLivrables from './pages/etudiant/MesLivrables.jsx'
 import MonStage from './pages/etudiant/MonStage.jsx'
 import Suivi from './pages/etudiant/Suivi.jsx'
 import Calendrier from './pages/Calendrier.jsx'
+import Journal from './pages/admin/Journal.jsx'
 import Profil from './pages/Profil.jsx'
 
 export default function App() {
@@ -42,6 +43,7 @@ export default function App() {
                     <Route path="etudiants" element={<Etudiants />} />
                     <Route path="enseignants" element={<Enseignants />} />
                     <Route path="entreprises" element={<Entreprises />} />
+                    <Route path="journal" element={<Journal />} />
                     <Route path="calendrier" element={<Calendrier />} />
                     <Route path="profil" element={<Profil />} />
                 </Route>
