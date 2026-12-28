@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../../api/client.js'
 import EtatRequete from '../../components/EtatRequete.jsx'
 import { useRequete } from '../../hooks/useRequete.js'
 import { formaterDate, formaterTaille } from '../../utils/format.js'
 import { iconeLivrable } from '../../utils/livrables.js'
-import { FormulaireLivrable, SupprimerLivrable } from './PanneauxEtudiant.jsx'
+import { SupprimerLivrable } from './PanneauxEtudiant.jsx'
 import StageEtudiant from './StageEtudiant.jsx'
 
 export default function MesLivrables() {
@@ -18,7 +19,13 @@ function Lien({ href }) {
 }
 
 function Contenu({ stage }) {
-    const charger = useCallback(() => api.get(`/stages/${stage.id}/livrables`), [stage.id])
+    const charger = useCallback(async () => {
+        const [livrables, etapes] = await Promise.all([
+            api.get(`/stages/${stage.id}/livrables`),
+            api.get(`/stages/${stage.id}/etapes`),
+        ])
+        return { livrables, etapes }
+    }, [stage.id])
     const { donnees, chargement, erreur, recharger } = useRequete(charger)
     const [panneau, setPanneau] = useState(null)
     const [message, setMessage] = useState('')
@@ -40,7 +47,13 @@ function Contenu({ stage }) {
         }
     }
 
-    const livrables = [...(donnees ?? [])].sort((a, b) => b.id - a.id)
+    const livrables = [...(donnees?.livrables ?? [])].sort((a, b) => b.id - a.id)
+    // Un livrable d'une étape terminée ou validée ne se supprime plus (voir LivrableService).
+    const supprimable = (l) => {
+        if (!l.etapeId) return true
+        const etape = donnees.etapes.find((e) => e.id === l.etapeId)
+        return !etape || (!etape.validee && etape.statut !== 'TERMINEE')
+    }
 
     return (
         <>
@@ -49,9 +62,6 @@ function Contenu({ stage }) {
                     <h1>Mes livrables</h1>
                     <p>Rapports, code source, présentations : tout ce que votre encadrant doit pouvoir consulter.</p>
                 </div>
-                <button className="btn btn-blanc" onClick={() => { setMessage(''); setPanneau({ type: 'ajouter' }) }}>
-                    + Ajouter un livrable
-                </button>
             </section>
 
             {message && <div className="alerte-ok" role="status">{message}</div>}
@@ -61,7 +71,7 @@ function Contenu({ stage }) {
                 {donnees && (
                     <section className="panneau">
                         <h2>{livrables.length} livrable{livrables.length > 1 ? 's' : ''} déposé{livrables.length > 1 ? 's' : ''}</h2>
-                        <p className="sous">Fichiers jusqu’à 10 Mo (PDF, Word, PowerPoint, ZIP, images) ou liens.</p>
+                        <p className="sous">Chaque livrable est rattaché à l’étape qu’il a permis de terminer.</p>
                         {livrables.length === 0 && <p className="vide">Aucun livrable déposé pour le moment.</p>}
                         {livrables.map((l) => {
                             const icone = iconeLivrable(l.nomFichier)
@@ -80,22 +90,30 @@ function Contenu({ stage }) {
                                         </div>
                                     </div>
                                     <div className="cote-droit">
+                                        {l.etapeId
+                                            ? <span className="badge badge-bleu">Étape : {l.etapeTitre}</span>
+                                            : <span className="badge badge-gris">Sans étape</span>}
                                         {l.nomFichier && <button className="btn-mini" onClick={() => telecharger(l)}>Télécharger</button>}
                                         {!l.nomFichier && l.lien && /^https?:\/\//i.test(l.lien) && (
                                             <a className="btn-mini" href={l.lien} target="_blank" rel="noopener noreferrer">Ouvrir</a>
                                         )}
-                                        <button className="btn-mini danger" onClick={() => { setMessage(''); setPanneau({ type: 'supprimer', livrable: l }) }}>
-                                            Supprimer
-                                        </button>
+                                        {supprimable(l) && (
+                                            <button className="btn-mini danger" onClick={() => { setMessage(''); setPanneau({ type: 'supprimer', livrable: l }) }}>
+                                                Supprimer
+                                            </button>
+                                        )}
                                     </div>
                                 </div>
                             )
                         })}
+                        <p className="astuce">
+                            Les livrables se déposent en terminant une tâche, depuis <Link to="/espace/etudiant">Mon stage</Link>.
+                            Un livrable d’une étape terminée ou validée ne peut plus être supprimé : votre encadrant peut demander une correction.
+                        </p>
                     </section>
                 )}
             </EtatRequete>
 
-            {panneau?.type === 'ajouter' && <FormulaireLivrable stageId={stage.id} onFermer={fermer} onFait={termine} />}
             {panneau?.type === 'supprimer' && <SupprimerLivrable livrable={panneau.livrable} onFermer={fermer} onFait={termine} />}
         </>
     )

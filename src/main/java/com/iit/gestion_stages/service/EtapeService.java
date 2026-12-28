@@ -61,9 +61,9 @@ public class EtapeService {
         if (dto.statut() == StatutEtape.VALIDEE) {
             throw new BusinessException("Seul l'enseignant encadrant peut valider une étape");
         }
-        if (dto.statut() == StatutEtape.TERMINEE
-                && livrableRepository.findByStageId(etape.getStage().getId()).isEmpty()) {
-            throw new BusinessException("Déposez au moins un livrable (fichier ou lien) avant de déclarer une étape terminée");
+        if (dto.statut() == StatutEtape.TERMINEE && livrableRepository.findByEtapeId(etapeId).isEmpty()) {
+            throw new BusinessException("Déposez au moins un livrable (fichier ou lien) pour cette étape "
+                    + "avant de la déclarer terminée");
         }
         etape.setStatut(dto.statut());
         return DtoMapper.toDto(etapeRepository.save(etape));

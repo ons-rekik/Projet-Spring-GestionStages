@@ -9,13 +9,9 @@ import { STATUTS_ETAPE } from '../../utils/statuts.js'
 
 const estLienWeb = (lien) => /^https?:\/\//i.test(lien ?? '')
 
-/**
- * Étape ouverte par l'encadrant : il consulte les livrables du stage avant de décider
- * (valider ou demander une correction). Les livrables sont rattachés au stage ; quand ils
- * le seront à l'étape, il suffira de filtrer cette liste.
- */
-export default function PanneauEtape({ etape, stageId, onFermer, onValider, onCorriger }) {
-    const charger = useCallback(() => api.get(`/stages/${stageId}/livrables`), [stageId])
+/** Étape ouverte par l'encadrant : il consulte les livrables de cette étape avant de la valider ou de demander une correction. */
+export default function PanneauEtape({ etape, onFermer, onValider, onCorriger }) {
+    const charger = useCallback(() => api.get(`/etapes/${etape.id}/livrables`), [etape.id])
     const { donnees, chargement, erreur, recharger } = useRequete(charger)
     const [probleme, setProbleme] = useState('')
 
@@ -35,11 +31,11 @@ export default function PanneauEtape({ etape, stageId, onFermer, onValider, onCo
     return (
         <Tiroir titre={etape.titre} sousTitre={`${etape.description || 'Étape du stage'} · ${statut}`} onFermer={onFermer}>
             <div className="formulaire-tiroir">
-                <h3 className="titre-livrables-etape">Livrables du stage ({livrables.length})</h3>
+                <h3 className="titre-livrables-etape">Livrables de cette étape ({livrables.length})</h3>
                 {probleme && <div className="alerte-erreur" role="alert">{probleme}</div>}
                 <EtatRequete chargement={chargement} erreur={erreur} onRecharger={recharger}>
                     {donnees && livrables.length === 0 && (
-                        <p className="vide">L’étudiant n’a déposé aucun livrable pour le moment.</p>
+                        <p className="vide">L’étudiant n’a déposé aucun livrable pour cette étape.</p>
                     )}
                     {livrables.map((l) => {
                         const icone = iconeLivrable(l.nomFichier)

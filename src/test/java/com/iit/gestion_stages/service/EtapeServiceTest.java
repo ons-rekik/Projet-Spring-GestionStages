@@ -86,11 +86,43 @@ class EtapeServiceTest {
         livrable.setStage(stage);
         livrable.setTitre("Rapport v1");
         livrable.setLien("https://github.com/lina/projet");
+        livrable.setEtape(etape);
         em.persist(livrable);
 
         EtapeDto dto = service.declarerAvancement(etape.getId(), new AvancementDto(StatutEtape.TERMINEE));
 
         assertThat(dto.statut()).isEqualTo(StatutEtape.TERMINEE);
+    }
+
+    @Test
+    void leLivrableDUneAutreEtapeNeSuffitPas() {
+        EtapeProgression analyse = etape(StatutEtape.EN_COURS);
+        EtapeProgression conception = etape(StatutEtape.EN_COURS);
+        Livrable livrable = new Livrable();
+        livrable.setStage(stage);
+        livrable.setTitre("Rapport d'analyse");
+        livrable.setLien("https://github.com/lina/analyse");
+        livrable.setEtape(analyse);
+        em.persist(livrable);
+
+        assertThatThrownBy(() -> service.declarerAvancement(conception.getId(), new AvancementDto(StatutEtape.TERMINEE)))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("pour cette étape");
+        assertThat(service.declarerAvancement(analyse.getId(), new AvancementDto(StatutEtape.TERMINEE)).statut())
+                .isEqualTo(StatutEtape.TERMINEE);
+    }
+
+    @Test
+    void unAncienLivrableSansEtapeNeComptePas() {
+        EtapeProgression etape = etape(StatutEtape.EN_COURS);
+        Livrable ancien = new Livrable();
+        ancien.setStage(stage);
+        ancien.setTitre("Ancien rapport");
+        ancien.setLien("https://github.com/lina/ancien");
+        em.persist(ancien);
+
+        assertThatThrownBy(() -> service.declarerAvancement(etape.getId(), new AvancementDto(StatutEtape.TERMINEE)))
+                .isInstanceOf(BusinessException.class);
     }
 
     @Test

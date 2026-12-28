@@ -169,7 +169,7 @@ export default function DetailStage({ stage, onStageChange }) {
                                          }} />
             )}
             {panneau?.type === 'etape-ouverte' && (
-                <PanneauEtape etape={panneau.objet} stageId={stage.id} onFermer={fermer}
+                <PanneauEtape etape={panneau.objet} onFermer={fermer}
                               onValider={(etape) => ouvrir('valider', etape)}
                               onCorriger={(etape) => ouvrir('corriger', etape)} />
             )}

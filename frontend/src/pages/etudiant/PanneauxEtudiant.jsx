@@ -5,46 +5,11 @@ import Tiroir from '../../components/Tiroir.jsx'
 import { useEnvoi } from '../../hooks/useEnvoi.js'
 import { formaterTaille } from '../../utils/format.js'
 import { ACCEPT_FICHIERS, iconeLivrable, titreDepuisNom, verifierFichier } from '../../utils/livrables.js'
-import { STATUTS_ETAPE } from '../../utils/statuts.js'
 
-const CHOIX_AVANCEMENT = ['A_FAIRE', 'EN_COURS', 'TERMINEE']
 const REGEX_LIEN = /^https?:\/\/\S+$/i
 
-export function MajEtape({ etape, onFermer, onFait }) {
-    const [choix, setChoix] = useState(etape.statut)
-    const { occupe, erreur, envoyer } = useEnvoi()
-
-    const confirmer = () => envoyer(
-        () => api.put(`/etapes/${etape.id}/avancement`, { statut: choix }),
-        () => onFait('Avancement mis à jour.'),
-    )
-
-    return (
-        <Tiroir titre="Mettre à jour l’étape" sousTitre={etape.titre} onFermer={onFermer}>
-            <p className="astuce">
-                Choisissez « Terminée » quand le travail de l’étape est fini : votre encadrant pourra alors la valider.
-                Une étape validée ne peut plus être modifiée.
-            </p>
-            <div>
-                {CHOIX_AVANCEMENT.map((cle) => (
-                    <label key={cle} className={`option-choix${choix === cle ? ' choisie' : ''}`}>
-                        <input type="radio" name="avancement" checked={choix === cle} onChange={() => setChoix(cle)} />
-                        <span className={`badge ${STATUTS_ETAPE[cle].classe}`}>{STATUTS_ETAPE[cle].libelle}</span>
-                    </label>
-                ))}
-            </div>
-            {erreur && <div className="alerte-erreur" role="alert">{erreur.message}</div>}
-            <div className="tiroir-pied">
-                <button type="button" className="btn btn-outline btn-sm" onClick={onFermer}>Annuler</button>
-                <button type="button" className="btn btn-primary btn-sm" disabled={choix === etape.statut || occupe} onClick={confirmer}>
-                    {occupe ? 'Enregistrement…' : 'Confirmer'}
-                </button>
-            </div>
-        </Tiroir>
-    )
-}
-
-export function FormulaireLivrable({ stageId, onFermer, onFait }) {
+/** Terminer une tâche : l'étudiant joint le livrable (fichier ou lien) qui prouve le travail de l'étape. */
+export function TerminerEtape({ stageId, etape, onFermer, onFait }) {
     const [mode, setMode] = useState('fichier')
     const [fichier, setFichier] = useState(null)
     const [refus, setRefus] = useState('')
@@ -90,22 +55,25 @@ export function FormulaireLivrable({ stageId, onFermer, onFait }) {
         setManques(m)
         if (Object.keys(m).length > 0) return
 
-        if (mode === 'fichier') {
-            const donnees = new FormData()
-            donnees.append('titre', titre)
-            donnees.append('fichier', fichier)
-            envoyer(() => api.envoyer(`/stages/${stageId}/livrables`, donnees), () => onFait('Livrable ajouté.'))
-        } else {
-            envoyer(() => api.post(`/stages/${stageId}/livrables`, { titre, lien }), () => onFait('Livrable ajouté.'))
-        }
+        const donnees = new FormData()
+        donnees.append('titre', titre)
+        if (mode === 'fichier') donnees.append('fichier', fichier)
+        else donnees.append('lien', lien)
+        envoyer(
+            () => api.envoyer(`/stages/${stageId}/etapes/${etape.id}/terminer`, donnees),
+            () => onFait('Tâche terminée : votre livrable est envoyé à votre encadrant.'),
+        )
     }
 
     const icone = fichier ? iconeLivrable(fichier.name) : null
     const erreurFichier = refus || manques.fichier
 
     return (
-        <Tiroir titre="Ajouter un livrable" sousTitre="Un fichier de votre ordinateur ou un lien" onFermer={onFermer}>
+        <Tiroir titre="Terminer la tâche" sousTitre={etape.titre} onFermer={onFermer}>
             <form className="formulaire-tiroir" onSubmit={soumettre} noValidate>
+                <p className="astuce">
+                    Votre livrable est rattaché à l’étape « {etape.titre} » et envoyé à votre encadrant. L’étape passe à « Terminée ».
+                </p>
                 <div className="segment" role="group" aria-label="Type de livrable">
                     <button type="button" className={mode === 'fichier' ? 'actif' : ''} aria-pressed={mode === 'fichier'}
                             onClick={() => setMode('fichier')}>Fichier</button>
@@ -151,7 +119,7 @@ export function FormulaireLivrable({ stageId, onFermer, onFait }) {
                 <div className="tiroir-pied">
                     <button type="button" className="btn btn-outline btn-sm" onClick={onFermer}>Annuler</button>
                     <button type="submit" className="btn btn-primary btn-sm" disabled={occupe || (mode === 'fichier' && Boolean(refus))}>
-                        {occupe ? 'Envoi…' : 'Ajouter'}
+                        {occupe ? 'Envoi…' : 'Terminer la tâche'}
                     </button>
                 </div>
             </form>

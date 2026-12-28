@@ -10,5 +10,7 @@ public record LivrableDto(
         String nomFichier,
         String typeFichier,
         Long tailleFichier,
-        LocalDate dateDepot
+        LocalDate dateDepot,
+        Long etapeId,
+        String etapeTitre
 ) {}

@@ -4,7 +4,9 @@ import com.iit.gestion_stages.dto.LivrableCreateDto;
 import com.iit.gestion_stages.dto.LivrableDto;
 import com.iit.gestion_stages.entity.Entreprise;
 import com.iit.gestion_stages.entity.Etudiant;
+import com.iit.gestion_stages.entity.EtapeProgression;
 import com.iit.gestion_stages.entity.Stage;
+import com.iit.gestion_stages.entity.enums.StatutEtape;
 import com.iit.gestion_stages.exception.BusinessException;
 import com.iit.gestion_stages.exception.ResourceNotFoundException;
 import com.iit.gestion_stages.repository.LivrableRepository;
@@ -135,7 +137,52 @@ class LivrableServiceTest {
         assertThatThrownBy(() -> service.supprimer(999_999L)).isInstanceOf(ResourceNotFoundException.class);
     }
 
+    @Test
+    void unLivrableDUneEtapeTermineeOuValideeNePeutPasEtreSupprime() {
+        EtapeProgression terminee = etape("Analyse", StatutEtape.TERMINEE, false);
+        EtapeProgression validee = etape("Conception", StatutEtape.VALIDEE, true);
+        LivrableDto d1 = deposerPour(terminee);
+        LivrableDto d2 = deposerPour(validee);
+
+        assertThatThrownBy(() -> service.supprimer(d1.id()))
+                .isInstanceOf(BusinessException.class).hasMessageContaining("terminée ou validée");
+        assertThatThrownBy(() -> service.supprimer(d2.id()))
+                .isInstanceOf(BusinessException.class).hasMessageContaining("terminée ou validée");
+        assertThat(service.listerParStage(stage.getId())).hasSize(2);
+    }
+
+    @Test
+    void unLivrableSansEtapeOuDUneEtapeEnCoursPeutEtreSupprime() {
+        EtapeProgression enCours = etape("Développement", StatutEtape.EN_COURS, false);
+        LivrableDto avecEtape = deposerPour(enCours);
+        LivrableDto sansEtape = service.deposer(stage.getId(), new LivrableCreateDto("Ancien", "https://exemple.tn/a"));
+
+        service.supprimer(avecEtape.id());
+        service.supprimer(sansEtape.id());
+
+        assertThat(service.listerParStage(stage.getId())).isEmpty();
+    }
+
     // ---------- Outils de test ----------
+
+    private EtapeProgression etape(String titre, StatutEtape statut, boolean validee) {
+        EtapeProgression e = new EtapeProgression();
+        e.setStage(stage);
+        e.setTitre(titre);
+        e.setStatut(statut);
+        e.setValidee(validee);
+        em.persist(e);
+        return e;
+    }
+
+    private LivrableDto deposerPour(EtapeProgression etape) {
+        LivrableDto cree = service.deposer(stage.getId(), new LivrableCreateDto("Livrable " + etape.getTitre(), "https://exemple.tn/x"));
+        livrableRepository.findById(cree.id()).orElseThrow().setEtape(etape);
+        em.flush();
+        em.clear();
+        return cree;
+    }
+
 
     private long fichiersStockes() {
         try (Stream<Path> parcours = Files.walk(dossier)) {
