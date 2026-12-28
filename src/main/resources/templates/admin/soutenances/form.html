@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Planifier une soutenance</title>
+</head>
+<body>
+<section>
+    <div class="page-head">
+        <div th:replace="~{fragments/composants :: titre('bi-easel', 'Planifier une soutenance', 'Date, salle et jury')}"></div>
+        <a th:href="@{/admin/soutenances}" class="btn btn-outline-secondary btn-sm">Retour</a>
+    </div>
+    <div th:replace="~{fragments/composants :: contexteStage(${stage})}"></div>
+    <p th:text="'Encadrant (membre du jury) : ' + ${stage.encadrantNomComplet}"></p>
+
+    <form th:action="@{/admin/soutenances/{id}(id=${stage.id})}" method="post" class="card card-body">
+        <div class="row g-3">
+            <div class="col-md-5">
+                <label class="form-label">Date et heure *</label>
+                <input type="datetime-local" name="dateHeure" class="form-control" th:value="${dateHeure}" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Durée (minutes) *</label>
+                <input type="number" name="duree" class="form-control" min="15" max="240" th:value="${duree}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Salle *</label>
+                <input type="text" name="salle" class="form-control" th:value="${salle}" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Président *</label>
+                <select name="presidentId" class="form-select" required>
+                    <option value="">-- Choisir --</option>
+                    <option th:each="e : ${enseignants}" th:if="${e.id != stage.encadrantId}" th:value="${e.id}"
+                            th:selected="${e.id == presidentId}" th:text="${e.prenom + ' ' + e.nom}"></option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Rapporteur *</label>
+                <select name="rapporteurId" class="form-select" required>
+                    <option value="">-- Choisir --</option>
+                    <option th:each="e : ${enseignants}" th:if="${e.id != stage.encadrantId}" th:value="${e.id}"
+                            th:selected="${e.id == rapporteurId}" th:text="${e.prenom + ' ' + e.nom}"></option>
+                </select>
+            </div>
+        </div>
+        <div class="mt-3"><button type="submit" class="btn btn-primary">Enregistrer</button></div>
+    </form>
+</section>
+</body>
+</html>
