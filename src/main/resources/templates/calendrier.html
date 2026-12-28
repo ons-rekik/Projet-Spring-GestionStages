@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Calendrier</title>
+</head>
+<body>
+<section>
+    <div class="page-head">
+        <div th:replace="~{fragments/composants :: titre('bi-calendar3', 'Calendrier', 'Réunions de suivi et soutenances')}"></div>
+        <a th:href="@{/calendrier/export.ics(mois=${mois})}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-download me-1"></i>Exporter (.ics)
+        </a>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a th:href="@{/calendrier(mois=${precedent})}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-chevron-left"></i>
+        </a>
+        <h2 class="h5 mb-0 text-capitalize" th:text="${titreMois}"></h2>
+        <a th:href="@{/calendrier(mois=${suivant})}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-chevron-right"></i>
+        </a>
+    </div>
+
+    <div class="table-responsive mb-4">
+        <table class="table table-bordered" style="table-layout: fixed; min-width: 700px">
+            <thead class="table-light text-center">
+            <tr><th>Lun</th><th>Mar</th><th>Mer</th><th>Jeu</th><th>Ven</th><th>Sam</th><th>Dim</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="semaine : ${semaines}">
+                <td th:each="jour : ${semaine}" style="height: 90px"
+                    th:classappend="${jour.monthValue != numeroMois} ? 'bg-light text-muted'">
+                    <div class="small fw-semibold" th:text="${jour.dayOfMonth}"></div>
+                    <div th:each="e : ${parJour.get(jour)}" class="badge d-block text-start mt-1 text-truncate"
+                         th:classappend="${e.type == 'SOUTENANCE'} ? 'bg-danger' : 'bg-primary'"
+                         th:title="${e.titre}"
+                         th:text="${#temporals.format(e.dateHeure, 'HH:mm')} + (${e.type == 'SOUTENANCE'} ? ' Soutenance' : ' Réunion')"></div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p class="text-muted" th:if="${#lists.isEmpty(evenements)}">Aucun rendez-vous ce mois-ci.</p>
+    <div class="list-group">
+        <div class="list-group-item" th:each="e : ${evenements}">
+            <div class="fw-semibold" th:text="${e.titre}"></div>
+            <div class="small">
+                <i class="bi bi-clock me-1"></i><span th:text="${#temporals.format(e.dateHeure, 'dd/MM/yyyy HH:mm')}"></span>
+                <span th:if="${e.lieu != null}"><i class="bi bi-geo-alt ms-3 me-1"></i><span th:text="${e.lieu}"></span></span>
+            </div>
+            <div class="small text-muted" th:text="${e.detail}"></div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
