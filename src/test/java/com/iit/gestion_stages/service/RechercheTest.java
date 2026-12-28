@@ -17,7 +17,7 @@ class RechercheTest {
 
     private static StageDto stage(long id, String sujet, String etudiant, Long encId, String enc, String entreprise,
                                   StatutStage statut) {
-        return new StageDto(id, sujet, null, null, statut, id + 100, etudiant, encId, enc, 1L, entreprise);
+        return new StageDto(id, sujet, null, null, statut, id + 100, etudiant, encId, enc, 1L, entreprise, null);
     }
 
     private static EtudiantDto etudiant(long id, String nom, String prenom, String filiere, String niveau) {
@@ -38,8 +38,8 @@ class RechercheTest {
 
     @Test
     void laRechercheIgnoreCasseEtAccents() {
-        assertThat(Recherche.stages(stages, "ELISE", null, null, false)).extracting(StageDto::id).containsExactly(4L);
-        assertThat(Recherche.stages(stages, "detection", null, null, false)).extracting(StageDto::id).containsExactly(4L);
+        assertThat(Recherche.stages(stages, "ELISE", null, null, false, null)).extracting(StageDto::id).containsExactly(4L);
+        assertThat(Recherche.stages(stages, "detection", null, null, false, null)).extracting(StageDto::id).containsExactly(4L);
     }
 
     @Test
@@ -51,31 +51,31 @@ class RechercheTest {
 
     @Test
     void uneRechercheVideNeFiltreRien() {
-        assertThat(Recherche.stages(stages, "  ", null, null, false)).hasSize(4);
+        assertThat(Recherche.stages(stages, "  ", null, null, false, null)).hasSize(4);
         assertThat(Recherche.etudiants(etudiants, null, null, null)).hasSize(4);
     }
 
     @Test
     void laRechercheDeStagesPorteSurSujetEtudiantEncadrantEtEntreprise() {
-        assertThat(Recherche.stages(stages, "paiement", null, null, false)).extracting(StageDto::id).containsExactly(2L);
-        assertThat(Recherche.stages(stages, "gharbi", null, null, false)).extracting(StageDto::id).containsExactly(3L);
-        assertThat(Recherche.stages(stages, "trabelsi", null, null, false)).extracting(StageDto::id).containsExactly(2L);
-        assertThat(Recherche.stages(stages, "datasud", null, null, false)).extracting(StageDto::id).containsExactly(3L);
+        assertThat(Recherche.stages(stages, "paiement", null, null, false, null)).extracting(StageDto::id).containsExactly(2L);
+        assertThat(Recherche.stages(stages, "gharbi", null, null, false, null)).extracting(StageDto::id).containsExactly(3L);
+        assertThat(Recherche.stages(stages, "trabelsi", null, null, false, null)).extracting(StageDto::id).containsExactly(2L);
+        assertThat(Recherche.stages(stages, "datasud", null, null, false, null)).extracting(StageDto::id).containsExactly(3L);
     }
 
     @Test
     void lesFiltresDeStagesSeCombinent() {
-        assertThat(Recherche.stages(stages, null, StatutStage.EN_COURS, null, false))
+        assertThat(Recherche.stages(stages, null, StatutStage.EN_COURS, null, false, null))
                 .extracting(StageDto::id).containsExactly(2L, 1L);
-        assertThat(Recherche.stages(stages, null, StatutStage.EN_COURS, 7L, false))
+        assertThat(Recherche.stages(stages, null, StatutStage.EN_COURS, 7L, false, null))
                 .extracting(StageDto::id).containsExactly(1L);
-        assertThat(Recherche.stages(stages, "plateforme", StatutStage.TERMINE, null, false)).isEmpty();
-        assertThat(Recherche.stages(stages, null, null, null, true)).extracting(StageDto::id).containsExactly(4L);
+        assertThat(Recherche.stages(stages, "plateforme", StatutStage.TERMINE, null, false, null)).isEmpty();
+        assertThat(Recherche.stages(stages, null, null, null, true, null)).extracting(StageDto::id).containsExactly(4L);
     }
 
     @Test
     void lesStagesLesPlusRecentsViennentEnPremier() {
-        assertThat(Recherche.stages(stages, null, null, null, false))
+        assertThat(Recherche.stages(stages, null, null, null, false, null))
                 .extracting(StageDto::id).containsExactly(4L, 3L, 2L, 1L);
     }
 
@@ -129,5 +129,17 @@ class RechercheTest {
         assertThat(page.totalElements()).isZero();
         assertThat(page.totalPages()).isZero();
         assertThat(page.page()).isEqualTo(1);
+    }
+
+    @Test
+    void lAnneeUniversitaireFiltreLesStages() {
+        List<StageDto> avecAnnee = List.of(
+                new StageDto(1L, "A", null, null, StatutStage.EN_COURS, 1L, "E1", null, null, 1L, "X", "2025/2026"),
+                new StageDto(2L, "B", null, null, StatutStage.EN_COURS, 2L, "E2", null, null, 1L, "X", "2026/2027"),
+                new StageDto(3L, "C", null, null, StatutStage.EN_COURS, 3L, "E3", null, null, 1L, "X", null));
+
+        assertThat(Recherche.stages(avecAnnee, null, null, null, false, "2026/2027")).extracting(StageDto::id).containsExactly(2L);
+        assertThat(Recherche.stages(avecAnnee, null, null, null, false, " ")).hasSize(3);
+        assertThat(Recherche.stages(avecAnnee, null, null, null, false, null)).hasSize(3);
     }
 }

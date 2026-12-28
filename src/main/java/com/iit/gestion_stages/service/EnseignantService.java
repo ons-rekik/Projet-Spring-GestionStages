@@ -1,5 +1,6 @@
 package com.iit.gestion_stages.service;
 
+import com.iit.gestion_stages.dto.ChargeEncadrantDto;
 import com.iit.gestion_stages.dto.DtoMapper;
 import com.iit.gestion_stages.dto.EnseignantCreateDto;
 import com.iit.gestion_stages.dto.EnseignantDto;
@@ -32,6 +33,13 @@ public class EnseignantService {
 
     public List<EnseignantDto> lister() {
         return enseignantRepository.findAll().stream().map(DtoMapper::toDto).toList();
+    }
+
+    public List<ChargeEncadrantDto> charges() {
+        return enseignantRepository.findAll().stream()
+                .map(e -> new ChargeEncadrantDto(e.getId(), e.getNom(), e.getPrenom(),
+                        CapaciteEncadrement.charge(stageRepository, e.getId()), CapaciteEncadrement.capaciteDe(e)))
+                .toList();
     }
 
     public EnseignantDto obtenir(Long id) {
@@ -93,5 +101,6 @@ public class EnseignantService {
         }
         enseignant.setSpecialite(dto.specialite());
         enseignant.setDepartement(dto.departement());
+        enseignant.setCapaciteMax(dto.capaciteMax());
     }
 }

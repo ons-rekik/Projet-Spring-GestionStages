@@ -14,5 +14,6 @@ public record StageDto(
         Long encadrantId,
         String encadrantNomComplet,
         Long entrepriseId,
-        String entrepriseNom
+        String entrepriseNom,
+        String anneeUniversitaire
 ) {}

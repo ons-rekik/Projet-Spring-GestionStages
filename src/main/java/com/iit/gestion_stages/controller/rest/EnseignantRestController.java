@@ -1,5 +1,6 @@
 package com.iit.gestion_stages.controller.rest;
 
+import com.iit.gestion_stages.dto.ChargeEncadrantDto;
 import com.iit.gestion_stages.dto.EnseignantCreateDto;
 import com.iit.gestion_stages.dto.EnseignantDto;
 import com.iit.gestion_stages.service.EnseignantService;
@@ -21,6 +22,12 @@ public class EnseignantRestController {
     @GetMapping
     public List<EnseignantDto> lister() {
         return enseignantService.lister();
+    }
+
+    /** Charge d'encadrement de chaque enseignant (stages en cours / capacité), pour l'écran de proposition. */
+    @GetMapping("/charges")
+    public List<ChargeEncadrantDto> charges() {
+        return enseignantService.charges();
     }
 
     @GetMapping("/{id}")

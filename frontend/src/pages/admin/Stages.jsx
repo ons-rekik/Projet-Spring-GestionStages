@@ -12,11 +12,12 @@ import { ProposerEncadrants, SuiviDemandes } from './stages/Encadrement.jsx'
 import { ChangerStatut, FormulaireStage, SupprimerStage } from './stages/Panneaux.jsx'
 
 const charger = async () => {
-    const [stages, enseignants, etudiants, entreprises] = await Promise.all([
+    const [stages, enseignants, etudiants, entreprises, charges] = await Promise.all([
         api.get('/stages'),
         api.get('/enseignants'),
         api.get('/etudiants'),
         api.get('/entreprises'),
+        api.get('/enseignants/charges'),
     ])
     const listes = await Promise.all(
         stages.map((s) => api.get(`/stages/${s.id}/demandes-encadrement`).catch(() => [])),
@@ -25,7 +26,7 @@ const charger = async () => {
     stages.forEach((s, i) => {
         demandes[s.id] = listes[i]
     })
-    return [stages, enseignants, etudiants, entreprises, demandes]
+    return [stages, enseignants, etudiants, entreprises, demandes, charges]
 }
 
 const FILTRES = [
@@ -91,7 +92,7 @@ export default function Stages() {
                                  entreprises={donnees[3]} onFermer={fermer} onFait={termine} />
             )}
             {donnees && panneau?.type === 'proposer' && (
-                <ProposerEncadrants stage={panneau.stage} stages={donnees[0]} enseignants={donnees[1]}
+                <ProposerEncadrants stage={panneau.stage} charges={donnees[5]} enseignants={donnees[1]}
                                     refuses={resumerDemandes(donnees[4][panneau.stage.id]).refus.map((d) => d.enseignantId)}
                                     onFermer={fermer} onFait={termine} />
             )}
@@ -111,12 +112,14 @@ export default function Stages() {
 
 function Liste({ stages, enseignants, demandes, filtre, onFiltre, recherche, onRecherche, onAction }) {
     const [encadrant, setEncadrant] = useState('')
+    const [annee, setAnnee] = useState('')
     const [numPage, setNumPage] = useState(1)
     const [taille, setTaille] = useState(10)
     const q = recherche.trim().toLowerCase()
     const visibles = stages
         .filter((s) => correspond(s, filtre))
         .filter((s) => !encadrant || String(s.encadrantId) === encadrant)
+        .filter((s) => !annee || s.anneeUniversitaire === annee)
         .filter((s) => !q || [s.etudiantNomComplet, s.sujet, s.entrepriseNom, s.encadrantNomComplet]
             .some((v) => (v ?? '').toLowerCase().includes(q)))
         .sort((a, b) => b.id - a.id)
@@ -125,9 +128,11 @@ function Liste({ stages, enseignants, demandes, filtre, onFiltre, recherche, onR
     const pages = Math.max(1, Math.ceil(visibles.length / taille))
     const courante = Math.min(numPage, pages)
     const affiches = visibles.slice((courante - 1) * taille, courante * taille)
-    const actifs = Boolean(q) || Boolean(encadrant) || filtre !== 'TOUS'
+    const annees = [...new Set(stages.map((s) => s.anneeUniversitaire).filter(Boolean))].sort().reverse()
+    const actifs = Boolean(q) || Boolean(encadrant) || Boolean(annee) || filtre !== 'TOUS'
     const effacer = () => {
         setEncadrant('')
+        setAnnee('')
         onRecherche('')
         onFiltre('TOUS')
         setNumPage(1)
@@ -184,6 +189,13 @@ function Liste({ stages, enseignants, demandes, filtre, onFiltre, recherche, onR
                                 .map((e) => <option key={e.id} value={String(e.id)}>{e.prenom} {e.nom}</option>)}
                         </select>
                     </div>
+                    <div className="champ">
+                        <label htmlFor="filtre-annee">Année universitaire</label>
+                        <select id="filtre-annee" value={annee} onChange={(e) => { setAnnee(e.target.value); setNumPage(1) }}>
+                            <option value="">Toutes</option>
+                            {annees.map((a) => <option key={a} value={a}>{a}</option>)}
+                        </select>
+                    </div>
                     {actifs && <button type="button" className="lien-effacer" onClick={effacer}>Effacer les filtres</button>}
                 </div>
 
@@ -199,7 +211,7 @@ function Liste({ stages, enseignants, demandes, filtre, onFiltre, recherche, onR
                             <thead>
                             <tr>
                                 <th>Étudiant et sujet</th><th>Entreprise</th><th>Encadrant</th>
-                                <th>Période</th><th>Statut</th><th>Actions</th>
+                                <th>Période</th><th>Année</th><th>Statut</th><th>Actions</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -224,6 +236,7 @@ function Liste({ stages, enseignants, demandes, filtre, onFiltre, recherche, onR
                                                         : <span className="muet">Non affecté</span>)}
                                         </td>
                                         <td className="periode">{formaterDate(s.dateDebut)} → {formaterDate(s.dateFin)}</td>
+                                        <td>{s.anneeUniversitaire ?? '—'}</td>
                                         <td><span className={`badge ${STATUTS[s.statut]?.classe ?? ''}`}>{STATUTS[s.statut]?.libelle ?? s.statut}</span></td>
                                         <td>
                                             <div className="actions-ligne">

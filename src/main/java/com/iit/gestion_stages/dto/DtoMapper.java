@@ -17,7 +17,7 @@ public final class DtoMapper {
 
     public static EnseignantDto toDto(Enseignant e) {
         return new EnseignantDto(e.getId(), e.getNom(), e.getPrenom(), e.getEmail(),
-                e.getRole(), e.getSpecialite(), e.getDepartement());
+                e.getRole(), e.getSpecialite(), e.getDepartement(), e.getCapaciteMax());
     }
 
     public static EntrepriseDto toDto(Entreprise e) {
@@ -33,7 +33,7 @@ public final class DtoMapper {
                 s.getId(), s.getSujet(), s.getDateDebut(), s.getDateFin(), s.getStatut(),
                 etudiant.getId(), nomComplet(etudiant),
                 encadrant == null ? null : encadrant.getId(), nomComplet(encadrant),
-                entreprise.getId(), entreprise.getNom());
+                entreprise.getId(), entreprise.getNom(), s.getAnneeUniversitaire());
     }
 
     public static ReunionDto toDto(Reunion r) {

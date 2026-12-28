@@ -421,6 +421,54 @@ class ApiSecuriteTest {
 
     // ---------- Outils ----------
 
+    // ---------- Journal d'activité, année universitaire, capacité ----------
+
+    @Test
+    void leJournalEstReserveALAdministration() throws Exception {
+        for (String url : new String[]{"/api/journal", "/api/journal/actions"}) {
+            get(url, null).andExpect(status().isUnauthorized());
+            get(url, jeton("yasmine.khelifi@iit.tn", MDP)).andExpect(status().isForbidden());
+            get(url, jeton("karim@iit.tn", MDP)).andExpect(status().isForbidden());
+            get(url, jetonAdmin()).andExpect(status().isOk());
+        }
+    }
+
+    @Test
+    void creerUnStageCalculeLAnneeUniversitaireEtEcritDansLeJournal() throws Exception {
+        Etudiant lina = etudiant("Lina", "Gharbi", "lina@iit.tn");
+        Long entrepriseId = entrepriseRepository.findAll().get(0).getId();
+        String json = "{\"sujet\":\"Sujet Lina\",\"dateDebut\":\"2027-02-15\",\"dateFin\":\"2027-06-30\","
+                + "\"etudiantId\":" + lina.getId() + ",\"entrepriseId\":" + entrepriseId + "}";
+
+        String cree = corps(envoyer(MockMvcRequestBuilders.post("/api/stages"), jetonAdmin(), json)
+                .andExpect(status().isCreated()).andReturn());
+
+        assertThat(cree).contains("\"anneeUniversitaire\":\"2026/2027\"");
+        String journal = corps(get("/api/journal?action=STAGE_CREE", jetonAdmin()).andExpect(status().isOk()).andReturn());
+        assertThat(journal).contains("STAGE_CREE").contains("\"stageSujet\":\"Sujet Lina\"")
+                .contains("\"etudiantNom\":\"Lina Gharbi\"").contains("Administration");
+        String sansFiltre = corps(get("/api/journal?action=ETAPE_VALIDEE", jetonAdmin()).andExpect(status().isOk()).andReturn());
+        assertThat(sansFiltre).contains("\"totalElements\":0");
+
+        String bonneAnnee = corps(get("/api/stages/recherche?annee=2026/2027", jetonAdmin()).andReturn());
+        assertThat(bonneAnnee).contains("Sujet Lina");
+        String autreAnnee = corps(get("/api/stages/recherche?annee=2025/2026", jetonAdmin()).andReturn());
+        assertThat(autreAnnee).contains("\"totalElements\":0");
+    }
+
+    @Test
+    void laChargeDEncadrementEstExposeeAuxAdminsEtEnseignants() throws Exception {
+        stageOmar.setStatut(com.iit.gestion_stages.entity.enums.StatutStage.EN_COURS);
+        stageRepository.save(stageOmar);
+        sami.setCapaciteMax(4);
+        enseignantRepository.save(sami);
+
+        String reponse = corps(get("/api/enseignants/charges", jetonAdmin()).andExpect(status().isOk()).andReturn());
+
+        assertThat(reponse).contains("\"charge\":1").contains("\"capaciteMax\":4").contains("\"capaciteMax\":10");
+        get("/api/enseignants/charges", jeton("yasmine.khelifi@iit.tn", MDP)).andExpect(status().isForbidden());
+    }
+
     private ResultActions get(String url, String jeton) throws Exception {
         MockHttpServletRequestBuilder requete = MockMvcRequestBuilders.get(url);
         if (jeton != null) {

@@ -53,11 +53,12 @@ public final class Recherche {
 
     /** Stages les plus récents d'abord. */
     public static List<StageDto> stages(List<StageDto> stages, String recherche, StatutStage statut,
-                                        Long encadrantId, boolean sansEncadrant) {
+                                        Long encadrantId, boolean sansEncadrant, String annee) {
         return stages.stream()
                 .filter(s -> statut == null || s.statut() == statut)
                 .filter(s -> encadrantId == null || encadrantId.equals(s.encadrantId()))
                 .filter(s -> !sansEncadrant || s.encadrantId() == null)
+                .filter(s -> annee == null || annee.isBlank() || annee.equals(s.anneeUniversitaire()))
                 .filter(s -> contient(recherche, s.sujet(), s.etudiantNomComplet(),
                         s.encadrantNomComplet(), s.entrepriseNom()))
                 .sorted(Comparator.comparing(StageDto::id).reversed())

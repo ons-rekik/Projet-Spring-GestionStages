@@ -45,6 +45,14 @@ public class DemandeEncadrementService {
     private final EnseignantRepository enseignantRepository;
     private final NotificationService notificationService;
 
+    /** Journal d'activité (facultatif : absent dans les tests qui construisent le service à la main). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private JournalActivite journal;
+
+    private void journaliser(String action, Long stageId, String description) {
+        JournalActivite.noter(journal, action, stageId, description);
+    }
+
     public List<DemandeEncadrementDto> listerParStage(Long stageId) {
         trouverStage(stageId);
         return demandeRepository.findByStageIdOrderByTourAscOrdreAsc(stageId).stream()
@@ -109,6 +117,8 @@ public class DemandeEncadrementService {
             demandes.add(d);
         }
         List<DemandeEncadrement> enregistrees = demandeRepository.saveAll(demandes);
+        journaliser(JournalActivite.ENCADRANTS_PROPOSES, stage.getId(), enregistrees.size()
+                + " enseignant(s) sollicité(s) pour le stage « " + stage.getSujet() + " »");
         notifierDemande(enregistrees.get(0));
         return enregistrees.stream().map(DtoMapper::toDto).toList();
     }
@@ -122,11 +132,14 @@ public class DemandeEncadrementService {
         demande.setDateReponse(LocalDateTime.now());
 
         Stage stage = demande.getStage();
+        CapaciteEncadrement.verifier(stageRepository, demande.getEnseignant(), stage);
         stage.setEncadrant(demande.getEnseignant());
         if (stage.getStatut() == StatutStage.EN_ATTENTE) {
             stage.setStatut(StatutStage.EN_COURS);
         }
         stageRepository.save(stage);
+        journaliser(JournalActivite.ENCADREMENT_ACCEPTE, stage.getId(), nomComplet(demande.getEnseignant())
+                + " accepte d'encadrer le stage « " + stage.getSujet() + " »");
 
         // Les autres enseignants du tour n'ont plus à répondre.
         for (DemandeEncadrement autre : demandeRepository.findByStageIdAndStatutIn(stage.getId(), ACTIVES)) {
@@ -150,6 +163,8 @@ public class DemandeEncadrementService {
         demandeRepository.save(demande);
 
         Stage stage = demande.getStage();
+        journaliser(JournalActivite.ENCADREMENT_REFUSE, stage.getId(), nomComplet(demande.getEnseignant())
+                + " refuse d'encadrer le stage « " + stage.getSujet() + " »");
         Optional<DemandeEncadrement> suivante = demandeRepository
                 .findByStageIdOrderByTourAscOrdreAsc(stage.getId()).stream()
                 .filter(d -> d.getTour() == demande.getTour() && d.getStatut() == StatutDemande.EN_FILE)
