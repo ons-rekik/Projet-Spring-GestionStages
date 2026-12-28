@@ -35,7 +35,10 @@
             </ul>
         </th:block>
 
-        <a th:href="@{/notifications}" class="etu-logout text-decoration-none mt-auto">
+        <a th:href="@{/calendrier}" class="etu-logout text-decoration-none mt-auto">
+            <i class="bi bi-calendar3"></i>Calendrier
+        </a>
+        <a th:href="@{/notifications}" class="etu-logout text-decoration-none">
             <i class="bi bi-bell"></i>Notifications
             <span class="badge bg-danger ms-1" th:if="${nbNonLues > 0}" th:text="${nbNonLues}"></span>
         </a>

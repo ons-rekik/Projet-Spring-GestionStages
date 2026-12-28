@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Importer des étudiants</title>
+</head>
+<body>
+<section>
+    <div class="page-head">
+        <div th:replace="~{fragments/composants :: titre('bi-upload', 'Importer des étudiants', 'Créer plusieurs comptes à partir d’un fichier CSV')}"></div>
+        <a th:href="@{/admin/etudiants}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Étudiants
+        </a>
+    </div>
+
+    <form th:action="@{/admin/etudiants/import}" method="post" enctype="multipart/form-data"
+          class="card card-body mb-4">
+        <p class="mb-2">Colonnes : nom, prenom, email, matricule, filiere, niveau.
+            <a th:href="@{/admin/etudiants/import/modele.csv}">Télécharger le modèle</a></p>
+        <input type="file" name="fichier" class="form-control mb-3" accept=".csv" required>
+        <div>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-upload me-1"></i>Importer</button>
+        </div>
+    </form>
+
+    <th:block th:if="${resultat != null}">
+        <div class="alert alert-info"
+             th:text="${resultat.crees} + ' étudiant(s) créé(s) sur ' + ${resultat.lignesLues} + ' ligne(s).'"></div>
+
+        <th:block th:if="${!#lists.isEmpty(resultat.comptes)}">
+            <div class="alert alert-warning">Notez ces mots de passe maintenant : ils ne seront plus affichés.</div>
+            <table class="table">
+                <thead><tr><th>Étudiant</th><th>E-mail</th><th>Mot de passe temporaire</th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${resultat.comptes}">
+                    <td th:text="${c.prenom + ' ' + c.nom}"></td>
+                    <td th:text="${c.email}"></td>
+                    <td><code th:text="${c.motDePasseTemporaire}"></code></td>
+                </tr>
+                </tbody>
+            </table>
+        </th:block>
+
+        <th:block th:if="${!#lists.isEmpty(resultat.erreurs)}">
+            <h2 class="h5">Lignes refusées</h2>
+            <ul>
+                <li th:each="err : ${resultat.erreurs}"
+                    th:text="'Ligne ' + ${err.ligne} + ' : ' + ${err.message}"></li>
+            </ul>
+        </th:block>
+    </th:block>
+</section>
+</body>
+</html>
