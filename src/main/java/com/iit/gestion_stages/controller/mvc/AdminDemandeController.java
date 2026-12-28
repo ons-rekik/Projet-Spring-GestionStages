@@ -19,8 +19,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -49,15 +49,11 @@ public class AdminDemandeController {
 
             boolean enCours = demandes.stream().anyMatch(d ->
                     d.statut() == StatutDemande.EN_ATTENTE || d.statut() == StatutDemande.EN_FILE);
-            Set<Long> dejaRefuses = demandes.stream()
-                    .filter(d -> d.statut() == StatutDemande.REFUSEE)
-                    .map(DemandeEncadrementDto::enseignantId)
-                    .collect(Collectors.toSet());
 
             model.addAttribute("stage", stage);
             model.addAttribute("demandes", demandes);
             model.addAttribute("enseignants", enseignantService.lister());
-            model.addAttribute("dejaRefuses", dejaRefuses);
+            model.addAttribute("dejaRefuses", refuses(demandes));
             model.addAttribute("enCours", enCours);
             model.addAttribute("peutProposer", !enCours
                     && stage.encadrantId() == null
@@ -71,31 +67,34 @@ public class AdminDemandeController {
 
     @PostMapping
     public String proposer(@PathVariable Long stageId,
-                           @RequestParam(required = false) Long enseignant1,
-                           @RequestParam(required = false) Long enseignant2,
+                           @RequestParam(required = false) List<Long> enseignantIds,
                            @RequestParam(defaultValue = "false") boolean inclureRefuses,
                            RedirectAttributes ra) {
-        // L'ordre de la liste est l'ordre de sollicitation.
-        List<Long> ids = new ArrayList<>();
-        if (enseignant1 != null) {
-            ids.add(enseignant1);
-        }
-        if (enseignant2 != null) {
-            ids.add(enseignant2);
-        }
+        // Les listes laissées vides sont ignorées ; l'ordre est celui de la page.
+        List<Long> ids = enseignantIds == null
+                ? List.of()
+                : enseignantIds.stream().filter(Objects::nonNull).toList();
 
-        if (ids.isEmpty()) {
-            ra.addFlashAttribute("error", "Choisissez au moins un enseignant");
-        } else {
-            try {
+        try {
+            boolean aucunRefus = refuses(demandeService.listerParStage(stageId)).isEmpty();
+            if (ids.isEmpty() || (ids.size() == 1 && aucunRefus)) {
+                ra.addFlashAttribute("error", "Choisissez au moins 2 enseignants");
+            } else {
                 demandeService.proposer(stageId, new ProposerEncadrantsDto(ids, inclureRefuses));
                 ra.addFlashAttribute("success", "Demande envoyée au premier enseignant");
-            } catch (BusinessException ex) {
-                ra.addFlashAttribute("error", ex.getMessage());
-            } catch (ResourceNotFoundException ex) {
-                ra.addFlashAttribute("error", "Stage ou enseignant introuvable");
             }
+        } catch (BusinessException ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+        } catch (ResourceNotFoundException ex) {
+            ra.addFlashAttribute("error", "Stage ou enseignant introuvable");
         }
         return "redirect:/admin/affectations/" + stageId + "/demandes";
+    }
+
+    private Set<Long> refuses(List<DemandeEncadrementDto> demandes) {
+        return demandes.stream()
+                .filter(d -> d.statut() == StatutDemande.REFUSEE)
+                .map(DemandeEncadrementDto::enseignantId)
+                .collect(Collectors.toSet());
     }
 }

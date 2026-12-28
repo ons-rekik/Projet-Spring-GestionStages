@@ -35,9 +35,14 @@
             </ul>
         </th:block>
 
-        <a th:href="@{/profil}" class="etu-logout text-decoration-none mt-auto">
+        <a th:href="@{/notifications}" class="etu-logout text-decoration-none mt-auto">
+            <i class="bi bi-bell"></i>Notifications
+            <span class="badge bg-danger ms-1" th:if="${nbNonLues > 0}" th:text="${nbNonLues}"></span>
+        </a>
+        <a th:href="@{/profil}" class="etu-logout text-decoration-none">
             <i class="bi bi-person-circle"></i>Mon profil
         </a>
+
         <form th:action="@{/deconnexion}" method="post">
             <button type="submit" class="etu-logout"><i class="bi bi-box-arrow-right"></i>Déconnexion</button>
         </form>

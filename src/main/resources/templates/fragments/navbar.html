@@ -68,6 +68,13 @@
                 </li>
 
                 <li class="nav-item" th:if="${utilisateurConnecte != null}">
+                    <a class="nav-link" th:href="@{/notifications}" title="Notifications">
+                        <i class="bi bi-bell"></i>
+                        <span class="badge bg-danger" th:if="${nbNonLues > 0}" th:text="${nbNonLues}"></span>
+                    </a>
+                </li>
+
+                <li class="nav-item" th:if="${utilisateurConnecte != null}">
                     <a th:href="@{/profil}" title="Mon profil"
                        class="d-flex align-items-center gap-2 text-white text-decoration-none">
                         <span class="avatar-sm" th:text="${initiales}">OY</span>

@@ -7,7 +7,7 @@
 <body>
 <section>
     <div class="page-head">
-        <div th:replace="~{fragments/composants :: titre('bi-send', 'Proposer des encadrants', 'Le 2e enseignant est sollicité si le 1er refuse')}"></div>
+        <div th:replace="~{fragments/composants :: titre('bi-send', 'Proposer des encadrants', 'Chaque enseignant est sollicité si le précédent refuse')}"></div>
         <a th:href="@{/admin/affectations}" class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-arrow-left me-1"></i>Affectations
         </a>
@@ -18,18 +18,13 @@
     <form th:if="${peutProposer}"
           th:action="@{/admin/affectations/{id}/demandes(id=${stage.id})}"
           method="post" class="card card-body mb-4">
-        <div class="row g-3">
-            <div class="col-md-6">
-                <label for="enseignant1" class="form-label">1er choix *</label>
-                <select id="enseignant1" name="enseignant1" class="form-select" required>
-                    <option value="">-- Choisir --</option>
-                    <option th:each="e : ${enseignants}" th:value="${e.id}"
-                            th:text="${e.prenom + ' ' + e.nom + (dejaRefuses.contains(e.id) ? ' (a refusé)' : '')}"></option>
-                </select>
-            </div>
-            <div class="col-md-6">
-                <label for="enseignant2" class="form-label">2e choix</label>
-                <select id="enseignant2" name="enseignant2" class="form-select">
+        <p class="text-muted">Choisissez au moins 2 enseignants, par ordre de préférence.</p>
+
+        <div class="row g-3" id="choix">
+            <div class="col-md-6" th:each="i : ${#numbers.sequence(1, 2)}">
+                <label class="form-label" th:text="'Choix ' + ${i}">Choix</label>
+                <select name="enseignantIds" class="form-select"
+                        th:required="${i == 1 or dejaRefuses.isEmpty()}">
                     <option value="">-- Choisir --</option>
                     <option th:each="e : ${enseignants}" th:value="${e.id}"
                             th:text="${e.prenom + ' ' + e.nom + (dejaRefuses.contains(e.id) ? ' (a refusé)' : '')}"></option>
@@ -37,11 +32,17 @@
             </div>
         </div>
 
-        <div class="form-check mt-3">
+        <div class="mt-3">
+            <button type="button" class="btn btn-outline-primary btn-sm" onclick="ajouterChoix()">
+                <i class="bi bi-plus-lg me-1"></i>Ajouter un enseignant
+            </button>
+        </div>
+
+        <div class="form-check mt-3" th:if="${!dejaRefuses.isEmpty()}">
             <input type="checkbox" class="form-check-input" id="inclureRefuses"
                    name="inclureRefuses" value="true">
             <label class="form-check-label" for="inclureRefuses">
-                Autoriser un enseignant qui a déjà refusé (un seul choix suffit alors)
+                Inclure les enseignants qui ont refusé (un seul choix suffit alors)
             </label>
         </div>
 
@@ -95,6 +96,18 @@
             </tbody>
         </table>
     </div>
+
+    <script>
+        function ajouterChoix() {
+            const liste = document.getElementById('choix');
+            const copie = liste.firstElementChild.cloneNode(true);
+            copie.querySelector('label').textContent = 'Choix ' + (liste.children.length + 1);
+            const select = copie.querySelector('select');
+            select.value = '';
+            select.required = false;
+            liste.appendChild(copie);
+        }
+    </script>
 </section>
 </body>
 </html>
