@@ -469,6 +469,69 @@ class ApiSecuriteTest {
         get("/api/enseignants/charges", jeton("yasmine.khelifi@iit.tn", MDP)).andExpect(status().isForbidden());
     }
 
+    // ---------- Évaluation et messagerie ----------
+
+    @Test
+    void lEvaluationEstSaisieParLAdminEtLueParLesActeursDuStage() throws Exception {
+        stageOmar.setStatut(com.iit.gestion_stages.entity.enums.StatutStage.SOUTENU);
+        stageRepository.save(stageOmar);
+        String json = "{\"note\":16.5,\"appreciation\":\"Excellent stage\"}";
+        String url = "/api/stages/" + stageOmar.getId() + "/evaluation";
+
+        envoyer(MockMvcRequestBuilders.put(url), jeton("omar@iit.tn", MDP), json).andExpect(status().isForbidden());
+        envoyer(MockMvcRequestBuilders.put(url), jeton("sami@iit.tn", MDP), json).andExpect(status().isForbidden());
+        envoyer(MockMvcRequestBuilders.put(url), jetonAdmin(), "{\"note\":25}").andExpect(status().isBadRequest());
+        envoyer(MockMvcRequestBuilders.put(url), jetonAdmin(), json).andExpect(status().isOk());
+
+        String lue = corps(get(url, jeton("omar@iit.tn", MDP)).andExpect(status().isOk()).andReturn());
+        assertThat(lue).contains("16.5").contains("Excellent stage");
+        get(url, jeton("sami@iit.tn", MDP)).andExpect(status().isOk());
+        get(url, jeton("yasmine.khelifi@iit.tn", MDP)).andExpect(status().isForbidden());
+        get(url, jeton("karim@iit.tn", MDP)).andExpect(status().isForbidden());
+        assertThat(corps(get("/api/stages/" + stageOmar.getId(), jetonAdmin()).andReturn())).contains("VALIDE");
+    }
+
+    @Test
+    void evaluerUnStageNonSoutenuRepond409() throws Exception {
+        envoyer(MockMvcRequestBuilders.put("/api/stages/" + stageOmar.getId() + "/evaluation"), jetonAdmin(),
+                "{\"note\":12}").andExpect(status().isConflict());
+        get("/api/stages/" + stageOmar.getId() + "/evaluation", jetonAdmin()).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void laMessagerieNeConcerneQueLEtudiantEtSonEncadrant() throws Exception {
+        String url = "/api/stages/" + stageOmar.getId() + "/messages";
+        String json = "{\"contenu\":\"Bonjour monsieur\"}";
+
+        envoyer(MockMvcRequestBuilders.post(url), jeton("omar@iit.tn", MDP), json).andExpect(status().isCreated());
+        envoyer(MockMvcRequestBuilders.post(url), jeton("yasmine.khelifi@iit.tn", MDP), json).andExpect(status().isForbidden());
+        envoyer(MockMvcRequestBuilders.post(url), jeton("karim@iit.tn", MDP), json).andExpect(status().isForbidden());
+        envoyer(MockMvcRequestBuilders.post(url), jetonAdmin(), json).andExpect(status().isForbidden());
+        envoyer(MockMvcRequestBuilders.post(url), jeton("omar@iit.tn", MDP), "{\"contenu\":\"   \"}").andExpect(status().isBadRequest());
+
+        assertThat(corps(get(url, jeton("sami@iit.tn", MDP)).andExpect(status().isOk()).andReturn())).contains("Bonjour monsieur");
+        assertThat(corps(get(url, jetonAdmin()).andExpect(status().isOk()).andReturn())).contains("Bonjour monsieur");
+        get(url, jeton("yasmine.khelifi@iit.tn", MDP)).andExpect(status().isForbidden());
+        get(url, null).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void lesMessagesNonLusSontComptesPuisMarquesCommeLus() throws Exception {
+        String url = "/api/stages/" + stageOmar.getId() + "/messages";
+        envoyer(MockMvcRequestBuilders.post(url), jeton("omar@iit.tn", MDP), "{\"contenu\":\"Question\"}").andExpect(status().isCreated());
+
+        String avant = corps(get("/api/messages/non-lus", jeton("sami@iit.tn", MDP)).andExpect(status().isOk()).andReturn());
+        assertThat(avant).contains("\"total\":1");
+        assertThat(corps(get("/api/messages/non-lus", jeton("omar@iit.tn", MDP)).andReturn())).contains("\"total\":0");
+
+        mockMvc.perform(MockMvcRequestBuilders.put(url + "/lus")
+                .header(HttpHeaders.AUTHORIZATION, jeton("sami@iit.tn", MDP))).andExpect(status().isNoContent());
+        mockMvc.perform(MockMvcRequestBuilders.put(url + "/lus")
+                .header(HttpHeaders.AUTHORIZATION, jeton("yasmine.khelifi@iit.tn", MDP))).andExpect(status().isForbidden());
+
+        assertThat(corps(get("/api/messages/non-lus", jeton("sami@iit.tn", MDP)).andReturn())).contains("\"total\":0");
+    }
+
     private ResultActions get(String url, String jeton) throws Exception {
         MockHttpServletRequestBuilder requete = MockMvcRequestBuilders.get(url);
         if (jeton != null) {

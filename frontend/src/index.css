@@ -248,6 +248,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .espace-utilisateur { display: flex; align-items: center; gap: 12px; }
 .puce-role { padding: 8px 14px; border-radius: 999px; background: #e8eeff; color: var(--accent); font-size: 13px; font-weight: 600; }
 .espace-contenu { flex: 1; width: 100%; max-width: 1160px; margin: 0 auto; padding: 30px 32px 10px; display: grid; gap: 26px; align-content: start; }
+/* Une carte ne dépasse jamais la page : c'est son tableau qui défile quand il est trop large. */
+.espace-contenu > * { min-width: 0; }
 .espace-pied { margin-top: 50px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 20px 40px; background: var(--navy); color: #c7d3f5; font-size: 13px; }
 .espace-pied b { color: #fff; font-family: 'Sora', sans-serif; }
 
@@ -677,3 +679,37 @@ a.btn-mini, .element-suivi a.btn-mini { display: inline-block; text-decoration: 
 .cellule-date { white-space: nowrap; }
 .cellule-stage b { display: block; }
 .cellule-stage small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+
+/* Évaluation du stage */
+.note-stage { margin-left: 8px; }
+.resultat { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; margin-top: 18px; }
+.resultat-note { flex: none; width: 150px; height: 150px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--accent), var(--cyan)); color: #fff; }
+.resultat-note b { font: 800 42px/1 'Sora', sans-serif; }
+.resultat-note span { margin-top: 4px; font-size: 14px; opacity: .9; }
+.resultat-texte { flex: 1; min-width: 260px; }
+.resultat-texte h3 { margin: 14px 0 6px; font-size: 15px; color: var(--navy); }
+.resultat-texte p { margin: 0; line-height: 1.6; overflow-wrap: anywhere; }
+
+/* Messagerie */
+.conversation { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.conv-entete { padding: 18px 22px; border-bottom: 1px solid var(--line); }
+.conv-entete .sous { margin: 4px 0 0; }
+.conv-fil { display: grid; align-content: start; gap: 14px; min-height: 340px; max-height: 520px; padding: 22px; overflow-y: auto; }
+.jour-sep { text-align: center; }
+.jour-sep span { padding: 4px 14px; border-radius: 999px; background: #f3f6fd; color: var(--muted); font-size: 12px; font-weight: 600; }
+.bulle-ligne { display: flex; }
+.bulle-ligne.moi { justify-content: flex-end; }
+.bulle-bloc { max-width: 70%; }
+.bulle-auteur { font-size: 12px; font-weight: 600; color: var(--muted); }
+.bulle { margin-top: 4px; padding: 12px 16px; border-radius: 16px 16px 16px 4px; background: #eef1f6; color: var(--navy); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bulle-ligne.moi .bulle { margin-top: 0; border-radius: 16px 16px 4px 16px; background: var(--accent); color: #fff; }
+.bulle-meta { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+.bulle-ligne.moi .bulle-meta { text-align: right; }
+.conv-saisie { display: flex; align-items: flex-end; gap: 12px; padding: 16px 20px; border-top: 1px solid var(--line); }
+.conv-saisie .champ { flex: 1; }
+.conv-saisie textarea { resize: none; }
+.compteur { text-align: right; }
+.conv-erreur { margin: 0 20px 12px; }
+.carte-stagiaire b .pastille-onglet { margin-left: 10px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 700px) { .bulle-bloc { max-width: 90%; } }

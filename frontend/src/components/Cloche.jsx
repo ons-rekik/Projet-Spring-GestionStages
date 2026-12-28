@@ -4,9 +4,9 @@ import { api } from '../api/client.js'
 import { useAuth } from '../auth/useAuth.js'
 import { formaterDateHeure } from '../utils/format.js'
 
-const INTERVALLE_MS = 30000
+const INTERVALLE_MS = 10000
 
-function destination(role, type) {
+function destination(role, type, stageId) {
     if (role === 'ADMIN') {
         // Refus d'encadrement et demandes restées sans réponse : l'administration agit depuis la page Stages
         return type === 'ENCADREMENT_REFUSE' || type === 'DEMANDE_ENCADREMENT'
@@ -14,9 +14,11 @@ function destination(role, type) {
             : '/espace/admin/soutenances'
     }
     if (role === 'ENSEIGNANT') {
+        if (type === 'NOUVEAU_MESSAGE') return `/espace/enseignant/messagerie${stageId ? `?stage=${stageId}` : ''}`
         return type === 'DEMANDE_ENCADREMENT' ? '/espace/enseignant/demandes' : '/espace/enseignant'
     }
     if (role === 'ETUDIANT') {
+        if (type === 'NOUVEAU_MESSAGE') return '/espace/etudiant/messagerie'
         return type === 'CORRECTION_DEMANDEE' ? '/espace/etudiant/suivi' : '/espace/etudiant'
     }
     return null
@@ -41,7 +43,11 @@ export default function Cloche() {
     useEffect(() => {
         charger()
         const minuterie = setInterval(charger, INTERVALLE_MS)
-        return () => clearInterval(minuterie)
+        window.addEventListener('focus', charger)
+        return () => {
+            clearInterval(minuterie)
+            window.removeEventListener('focus', charger)
+        }
     }, [charger])
 
     useEffect(() => {
@@ -71,7 +77,7 @@ export default function Cloche() {
             }
             charger()
         }
-        const vers = destination(utilisateur.role, n.type)
+        const vers = destination(utilisateur.role, n.type, n.stageId)
         setOuverte(false)
         if (vers) navigate(vers)
     }

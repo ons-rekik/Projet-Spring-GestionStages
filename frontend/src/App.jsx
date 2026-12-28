@@ -13,6 +13,8 @@ import Etudiants from './pages/admin/Etudiants.jsx'
 import Enseignants from './pages/admin/Enseignants.jsx'
 import Entreprises from './pages/admin/Entreprises.jsx'
 import MesDemandes from './pages/enseignant/MesDemandes.jsx'
+import MessagerieEnseignant from './pages/enseignant/Messagerie.jsx'
+import MessagerieEtudiant from './pages/etudiant/Messagerie.jsx'
 import MesStagiaires from './pages/enseignant/MesStagiaires.jsx'
 import MesLivrables from './pages/etudiant/MesLivrables.jsx'
 import MonStage from './pages/etudiant/MonStage.jsx'
@@ -53,6 +55,7 @@ export default function App() {
                 <Route path="/espace/enseignant" element={<EspaceLayout />}>
                     <Route index element={<MesStagiaires />} />
                     <Route path="demandes" element={<MesDemandes />} />
+                    <Route path="messagerie" element={<MessagerieEnseignant />} />
                     <Route path="calendrier" element={<Calendrier />} />
                     <Route path="profil" element={<Profil />} />
                 </Route>
@@ -62,6 +65,7 @@ export default function App() {
                     <Route index element={<MonStage />} />
                     <Route path="livrables" element={<MesLivrables />} />
                     <Route path="suivi" element={<Suivi />} />
+                    <Route path="messagerie" element={<MessagerieEtudiant />} />
                     <Route path="calendrier" element={<Calendrier />} />
                     <Route path="profil" element={<Profil />} />
                 </Route>

@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import logo from '../assets/logo-iit.png'
 import { useAuth } from '../auth/useAuth.js'
 import Cloche from '../components/Cloche.jsx'
+import { useMessagesNonLus } from '../hooks/useMessagesNonLus.js'
 import { useMessagesNonVus } from '../hooks/useMessagesNonVus.js'
 import { initiales } from '../utils/format.js'
 import { ONGLETS } from './onglets.js'
@@ -19,6 +20,7 @@ export default function EspaceLayout() {
     const naviguer = useNavigate()
     const { pathname } = useLocation()
     const messagesNonVus = useMessagesNonVus(utilisateur, pathname === ONGLET_SUIVI)
+    const messagerie = useMessagesNonLus(utilisateur)
 
     if (!utilisateur) return null
 
@@ -41,6 +43,15 @@ export default function EspaceLayout() {
                     {onglets.map((o) => (
                         <NavLink key={o.to} to={o.to} end={o.end}>
                             {o.label}
+                            {o.to.endsWith('/messagerie') && messagerie.total > 0 && (
+                                <span
+                                    className="pastille-onglet"
+                                    title={`${messagerie.total} message(s) non lu(s)`}
+                                    aria-label={`${messagerie.total} message(s) non lu(s)`}
+                                >
+                                    {messagerie.total}
+                                </span>
+                            )}
                             {o.to === ONGLET_SUIVI && messagesNonVus > 0 && (
                                 <span
                                     className="pastille-onglet"

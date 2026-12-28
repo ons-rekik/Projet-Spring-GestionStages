@@ -5,10 +5,11 @@ import BoutonExport from '../../components/BoutonExport.jsx'
 import EtatRequete from '../../components/EtatRequete.jsx'
 import Pagination from '../../components/Pagination.jsx'
 import { useRequete } from '../../hooks/useRequete.js'
-import { formaterDate, initiales } from '../../utils/format.js'
+import { formaterDate, formaterNote, initiales } from '../../utils/format.js'
 import { STATUTS } from '../../utils/statuts.js'
 import { resumerDemandes } from '../../utils/demandes.js'
 import { ProposerEncadrants, SuiviDemandes } from './stages/Encadrement.jsx'
+import { EvaluerStage } from './stages/Evaluation.jsx'
 import { ChangerStatut, FormulaireStage, SupprimerStage } from './stages/Panneaux.jsx'
 
 const charger = async () => {
@@ -26,7 +27,14 @@ const charger = async () => {
     stages.forEach((s, i) => {
         demandes[s.id] = listes[i]
     })
-    return [stages, enseignants, etudiants, entreprises, demandes, charges]
+    // Note des stages validés (un stage sans évaluation répond 404 : on l'ignore)
+    const validesIds = stages.filter((s) => s.statut === 'VALIDE').map((s) => s.id)
+    const notes = await Promise.all(validesIds.map((id) => api.get(`/stages/${id}/evaluation`).catch(() => null)))
+    const evaluations = {}
+    validesIds.forEach((id, i) => {
+        if (notes[i]) evaluations[id] = notes[i]
+    })
+    return [stages, enseignants, etudiants, entreprises, demandes, charges, evaluations]
 }
 
 const FILTRES = [
@@ -82,7 +90,7 @@ export default function Stages() {
 
             <EtatRequete chargement={chargement} erreur={erreur} onRecharger={recharger}>
                 {donnees && (
-                    <Liste stages={donnees[0]} enseignants={donnees[1]} demandes={donnees[4]} filtre={filtre} onFiltre={setFiltre}
+                    <Liste stages={donnees[0]} enseignants={donnees[1]} demandes={donnees[4]} evaluations={donnees[6]} filtre={filtre} onFiltre={setFiltre}
                            recherche={recherche} onRecherche={setRecherche} onAction={ouvrir} />
                 )}
             </EtatRequete>
@@ -100,6 +108,9 @@ export default function Stages() {
                 <SuiviDemandes stage={panneau.stage} demandes={donnees[4][panneau.stage.id] ?? []}
                                onFermer={fermer} onProposer={() => ouvrir('proposer', panneau.stage)} />
             )}
+            {donnees && panneau?.type === 'evaluer' && (
+                <EvaluerStage stage={panneau.stage} evaluation={donnees[6][panneau.stage.id]} onFermer={fermer} onFait={termine} />
+            )}
             {donnees && panneau?.type === 'statut' && (
                 <ChangerStatut stage={panneau.stage} onFermer={fermer} onFait={termine} />
             )}
@@ -110,7 +121,7 @@ export default function Stages() {
     )
 }
 
-function Liste({ stages, enseignants, demandes, filtre, onFiltre, recherche, onRecherche, onAction }) {
+function Liste({ stages, enseignants, demandes, evaluations, filtre, onFiltre, recherche, onRecherche, onAction }) {
     const [encadrant, setEncadrant] = useState('')
     const [annee, setAnnee] = useState('')
     const [numPage, setNumPage] = useState(1)
@@ -237,7 +248,12 @@ function Liste({ stages, enseignants, demandes, filtre, onFiltre, recherche, onR
                                         </td>
                                         <td className="periode">{formaterDate(s.dateDebut)} → {formaterDate(s.dateFin)}</td>
                                         <td>{s.anneeUniversitaire ?? '—'}</td>
-                                        <td><span className={`badge ${STATUTS[s.statut]?.classe ?? ''}`}>{STATUTS[s.statut]?.libelle ?? s.statut}</span></td>
+                                        <td>
+                                            <span className={`badge ${STATUTS[s.statut]?.classe ?? ''}`}>{STATUTS[s.statut]?.libelle ?? s.statut}</span>
+                                            {evaluations[s.id] && (
+                                                <span className="badge badge-vert note-stage">{formaterNote(evaluations[s.id].note)}/20</span>
+                                            )}
+                                        </td>
                                         <td>
                                             <div className="actions-ligne">
                                                 {!s.encadrantId && s.statut === 'EN_ATTENTE' && resume.etat !== 'EN_COURS' && (
@@ -245,6 +261,12 @@ function Liste({ stages, enseignants, demandes, filtre, onFiltre, recherche, onR
                                                 )}
                                                 {aDesDemandes && (
                                                     <button className="btn-mini" onClick={() => onAction('suivi', s)}>Suivi</button>
+                                                )}
+                                                {s.statut === 'SOUTENU' && (
+                                                    <button className="btn-mini" onClick={() => onAction('evaluer', s)}>Évaluer</button>
+                                                )}
+                                                {s.statut === 'VALIDE' && evaluations[s.id] && (
+                                                    <button className="btn-mini" onClick={() => onAction('evaluer', s)}>Modifier la note</button>
                                                 )}
                                                 <button className="btn-mini" onClick={() => onAction('statut', s)}>Statut</button>
                                                 <button className="btn-mini danger" onClick={() => onAction('supprimer', s)}>Supprimer</button>

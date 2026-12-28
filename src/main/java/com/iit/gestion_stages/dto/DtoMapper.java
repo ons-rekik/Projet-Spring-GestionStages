@@ -15,6 +15,10 @@ public final class DtoMapper {
                 e.getRole(), e.getMatricule(), e.getFiliere(), e.getNiveau());
     }
 
+    public static EvaluationDto toDto(Evaluation e) {
+        return new EvaluationDto(e.getId(), e.getStage().getId(), e.getNote(), e.getAppreciation(), e.getDateEvaluation());
+    }
+
     public static EnseignantDto toDto(Enseignant e) {
         return new EnseignantDto(e.getId(), e.getNom(), e.getPrenom(), e.getEmail(),
                 e.getRole(), e.getSpecialite(), e.getDepartement(), e.getCapaciteMax());

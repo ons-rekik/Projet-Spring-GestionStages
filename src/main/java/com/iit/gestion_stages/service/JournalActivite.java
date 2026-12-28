@@ -33,6 +33,8 @@ public class JournalActivite {
     public static final String ENCADRANTS_PROPOSES = "ENCADRANTS_PROPOSES";
     public static final String ENCADREMENT_ACCEPTE = "ENCADREMENT_ACCEPTE";
     public static final String ENCADREMENT_REFUSE = "ENCADREMENT_REFUSE";
+    public static final String STAGE_VALIDE = "STAGE_VALIDE";
+    public static final String EVALUATION_MODIFIEE = "EVALUATION_MODIFIEE";
     public static final String ETAPE_VALIDEE = "ETAPE_VALIDEE";
     public static final String CORRECTION_DEMANDEE = "CORRECTION_DEMANDEE";
     public static final String SOUTENANCE_PLANIFIEE = "SOUTENANCE_PLANIFIEE";
@@ -52,6 +54,8 @@ public class JournalActivite {
         LIBELLES.put(ENCADRANTS_PROPOSES, "Encadrants proposés");
         LIBELLES.put(ENCADREMENT_ACCEPTE, "Encadrement accepté");
         LIBELLES.put(ENCADREMENT_REFUSE, "Encadrement refusé");
+        LIBELLES.put(STAGE_VALIDE, "Stage validé");
+        LIBELLES.put(EVALUATION_MODIFIEE, "Évaluation modifiée");
         LIBELLES.put(ETAPE_VALIDEE, "Étape validée");
         LIBELLES.put(CORRECTION_DEMANDEE, "Correction demandée");
         LIBELLES.put(SOUTENANCE_PLANIFIEE, "Soutenance planifiée");
