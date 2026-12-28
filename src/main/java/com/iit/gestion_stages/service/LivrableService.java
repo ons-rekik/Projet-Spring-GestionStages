@@ -3,7 +3,9 @@ package com.iit.gestion_stages.service;
 import com.iit.gestion_stages.dto.DtoMapper;
 import com.iit.gestion_stages.dto.LivrableCreateDto;
 import com.iit.gestion_stages.dto.LivrableDto;
+import com.iit.gestion_stages.entity.EtapeProgression;
 import com.iit.gestion_stages.entity.Livrable;
+import com.iit.gestion_stages.entity.enums.StatutEtape;
 import com.iit.gestion_stages.entity.Stage;
 import com.iit.gestion_stages.exception.BusinessException;
 import com.iit.gestion_stages.exception.ResourceNotFoundException;
@@ -90,6 +92,11 @@ public class LivrableService {
     public void supprimer(Long id) {
         Livrable livrable = livrableRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Livrable", id));
+        EtapeProgression etape = livrable.getEtape();
+        if (etape != null && (etape.isValidee() || etape.getStatut() == StatutEtape.TERMINEE)) {
+            throw new BusinessException("Ce livrable appartient à une étape terminée ou validée : il ne peut plus être "
+                    + "supprimé (l'encadrant peut demander une correction)");
+        }
         String chemin = livrable.getCheminFichier();
         livrableRepository.delete(livrable);
         if (chemin != null) {

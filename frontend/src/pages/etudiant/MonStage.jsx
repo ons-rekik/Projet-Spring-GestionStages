@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../../api/client.js'
 import { useAuth } from '../../auth/useAuth.js'
 import EtatRequete from '../../components/EtatRequete.jsx'
@@ -6,7 +7,7 @@ import { useRequete } from '../../hooks/useRequete.js'
 import { correctionsEnAttente } from '../../utils/corrections.js'
 import { blocDate, formaterDate } from '../../utils/format.js'
 import { STATUTS, STATUTS_ETAPE } from '../../utils/statuts.js'
-import { MajEtape } from './PanneauxEtudiant.jsx'
+import { TerminerEtape } from './PanneauxEtudiant.jsx'
 import StageEtudiant from './StageEtudiant.jsx'
 
 const CLASSE_ROND = { A_FAIRE: '', EN_COURS: ' en-cours', TERMINEE: ' terminee', VALIDEE: ' validee' }
@@ -18,24 +19,37 @@ export default function MonStage() {
 function Contenu({ stage }) {
     const { utilisateur } = useAuth()
     const charger = useCallback(async () => {
-        const [etapes, observations, soutenance] = await Promise.all([
+        const [etapes, observations, livrables, soutenance] = await Promise.all([
             api.get(`/stages/${stage.id}/etapes`),
             api.get(`/stages/${stage.id}/observations`),
+            api.get(`/stages/${stage.id}/livrables`),
             api.get(`/stages/${stage.id}/soutenance`).catch((e) => {
                 if (e.statut === 404) return null
                 throw e
             }),
         ])
-        return { etapes, observations, soutenance }
+        return { etapes, observations, livrables, soutenance }
     }, [stage.id])
     const { donnees, chargement, erreur, recharger } = useRequete(charger)
     const [etapeOuverte, setEtapeOuverte] = useState(null)
     const [message, setMessage] = useState('')
+    const [probleme, setProbleme] = useState('')
 
     const termine = (texte) => {
         setMessage(texte)
         setEtapeOuverte(null)
         recharger()
+    }
+    const commencer = async (etape) => {
+        setMessage('')
+        setProbleme('')
+        try {
+            await api.put(`/etapes/${etape.id}/avancement`, { statut: 'EN_COURS' })
+            setMessage('Étape commencée.')
+            recharger()
+        } catch (e) {
+            setProbleme(e.message)
+        }
     }
 
     const etapes = donnees?.etapes ?? []
@@ -43,6 +57,7 @@ function Contenu({ stage }) {
     const pct = etapes.length ? Math.round((validees / etapes.length) * 100) : 0
     const corrections = donnees ? correctionsEnAttente(donnees.observations, etapes) : []
     const correctionDe = (etape) => corrections.find((c) => c.etape.id === etape.id)
+    const nbLivrables = (etape) => (donnees?.livrables ?? []).filter((l) => l.etapeId === etape.id).length
 
     return (
         <>
@@ -65,6 +80,7 @@ function Contenu({ stage }) {
             </section>
 
             {message && <div className="alerte-ok" role="status">{message}</div>}
+            {probleme && <div className="alerte-erreur" role="alert">{probleme}</div>}
 
             <EtatRequete chargement={chargement} erreur={erreur} onRecharger={recharger}>
                 {donnees && (
@@ -76,7 +92,7 @@ function Contenu({ stage }) {
                                     <p>Étape « {c.etape.titre} » : {c.message}</p>
                                 </div>
                                 <button className="btn btn-sm alerte-bouton" onClick={() => setEtapeOuverte(c.etape)}>
-                                    Mettre à jour l’étape
+                                    Terminer à nouveau
                                 </button>
                             </section>
                         ))}
@@ -84,10 +100,12 @@ function Contenu({ stage }) {
                         <section className="rangee">
                             <div className="panneau">
                                 <h2>Mes étapes</h2>
-                                <p className="sous">Mettez une étape à jour quand son état change : votre encadrant la valide.</p>
+                                <p className="sous">Terminez une tâche en joignant son livrable : votre encadrant la valide ou demande une correction.</p>
                                 {etapes.length === 0 && <p className="vide">Votre encadrant n’a pas encore défini d’étapes.</p>}
                                 {etapes.map((e, i) => {
                                     const cle = e.validee ? 'VALIDEE' : e.statut
+                                    const nb = nbLivrables(e)
+                                    const livrables = nb > 0 ? `${nb} livrable${nb > 1 ? 's' : ''}` : ''
                                     return (
                                         <div className="element-suivi ligne" key={e.id}>
                                             <div className="etape-gauche">
@@ -95,16 +113,24 @@ function Contenu({ stage }) {
                                                 <div>
                                                     <b>{e.titre}</b>
                                                     {correctionDe(e)
-                                                        ? <small className="meta texte-correction">Correction demandée</small>
+                                                        ? <small className="meta texte-correction">Correction demandée{livrables && ` · ${livrables}`}</small>
                                                         : e.statut === 'TERMINEE' && !e.validee
-                                                            ? <small className="meta">En attente de validation par votre encadrant</small>
-                                                            : e.description && <small className="meta">{e.description}</small>}
+                                                            ? <small className="meta">En attente de validation par votre encadrant · {livrables}</small>
+                                                            : (e.description || livrables) && (
+                                                                <small className="meta">{[e.description, livrables].filter(Boolean).join(' · ')}</small>
+                                                            )}
                                                 </div>
                                             </div>
                                             <div className="cote-droit">
                                                 <span className={`badge ${STATUTS_ETAPE[cle]?.classe ?? ''}`}>{STATUTS_ETAPE[cle]?.libelle ?? cle}</span>
-                                                {!e.validee && (
-                                                    <button className="btn-mini" onClick={() => setEtapeOuverte(e)}>Mettre à jour</button>
+                                                {e.statut === 'A_FAIRE' && (
+                                                    <button className="btn-mini" onClick={() => commencer(e)}>Commencer</button>
+                                                )}
+                                                {e.statut === 'EN_COURS' && !e.validee && (
+                                                    <button className="btn btn-primary btn-sm" onClick={() => setEtapeOuverte(e)}>Terminer la tâche</button>
+                                                )}
+                                                {e.statut === 'TERMINEE' && !e.validee && nb > 0 && (
+                                                    <Link className="btn-mini" to="/espace/etudiant/livrables">Voir le livrable</Link>
                                                 )}
                                             </div>
                                         </div>
@@ -118,7 +144,9 @@ function Contenu({ stage }) {
                 )}
             </EtatRequete>
 
-            {etapeOuverte && <MajEtape etape={etapeOuverte} onFermer={() => setEtapeOuverte(null)} onFait={termine} />}
+            {etapeOuverte && (
+                <TerminerEtape stageId={stage.id} etape={etapeOuverte} onFermer={() => setEtapeOuverte(null)} onFait={termine} />
+            )}
         </>
     )
 }

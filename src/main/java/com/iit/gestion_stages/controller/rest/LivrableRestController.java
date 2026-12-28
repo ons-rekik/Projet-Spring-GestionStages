@@ -1,7 +1,10 @@
 package com.iit.gestion_stages.controller.rest;
 
+import com.iit.gestion_stages.dto.EtapeDto;
 import com.iit.gestion_stages.dto.LivrableCreateDto;
 import com.iit.gestion_stages.dto.LivrableDto;
+import com.iit.gestion_stages.service.EtapeService;
+import com.iit.gestion_stages.service.LivrableEtapeService;
 import com.iit.gestion_stages.service.LivrableService;
 import com.iit.gestion_stages.service.LivrableService.FichierLivrable;
 import jakarta.validation.Valid;
@@ -27,6 +30,8 @@ public class LivrableRestController {
 
     private final AccesService acces;
     private final LivrableService livrableService;
+    private final LivrableEtapeService livrableEtapeService;
+    private final EtapeService etapeService;
 
     @GetMapping("/stages/{stageId}/livrables")
     public List<LivrableDto> listerParStage(@PathVariable Long stageId, Authentication auth) {
@@ -48,6 +53,29 @@ public class LivrableRestController {
                                                       @RequestParam("fichier") MultipartFile fichier, Authentication auth) {
         acces.verifierStage(stageId, auth);
         return ResponseEntity.status(HttpStatus.CREATED).body(livrableService.deposerFichier(stageId, titre, fichier));
+    }
+
+    /**
+     * L'étudiant termine une tâche en joignant son livrable (champ « lien » ou « fichier », pas les deux ;
+     * « titre » facultatif). Le livrable est rattaché à l'étape, qui passe à « Terminée ».
+     */
+    @PostMapping(value = "/stages/{stageId}/etapes/{etapeId}/terminer", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public EtapeDto terminerEtape(@PathVariable Long stageId, @PathVariable Long etapeId,
+                                  @RequestParam(value = "titre", required = false) String titre,
+                                  @RequestParam(value = "lien", required = false) String lien,
+                                  @RequestParam(value = "fichier", required = false) MultipartFile fichier,
+                                  Authentication auth) {
+        acces.verifierStage(stageId, auth);
+        livrableEtapeService.terminer(stageId, etapeId, titre, lien, fichier);
+        return etapeService.listerParStage(stageId).stream()
+                .filter(e -> e.id().equals(etapeId)).findFirst().orElseThrow();
+    }
+
+    /** Livrables d'une étape, les plus récents d'abord. */
+    @GetMapping("/etapes/{etapeId}/livrables")
+    public List<LivrableDto> listerParEtape(@PathVariable Long etapeId, Authentication auth) {
+        acces.verifierEtape(etapeId, auth);
+        return livrableEtapeService.listerParEtape(etapeId);
     }
 
     @GetMapping("/livrables/{id}/fichier")

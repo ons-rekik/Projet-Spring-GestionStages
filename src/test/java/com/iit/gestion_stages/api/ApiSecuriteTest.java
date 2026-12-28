@@ -2,11 +2,13 @@ package com.iit.gestion_stages.api;
 
 import com.iit.gestion_stages.entity.Enseignant;
 import com.iit.gestion_stages.entity.Entreprise;
+import com.iit.gestion_stages.entity.EtapeProgression;
 import com.iit.gestion_stages.entity.Etudiant;
 import com.iit.gestion_stages.entity.Reunion;
 import com.iit.gestion_stages.entity.Stage;
 import com.iit.gestion_stages.repository.EnseignantRepository;
 import com.iit.gestion_stages.repository.EntrepriseRepository;
+import com.iit.gestion_stages.repository.EtapeProgressionRepository;
 import com.iit.gestion_stages.repository.EtudiantRepository;
 import com.iit.gestion_stages.repository.ReunionRepository;
 import com.iit.gestion_stages.repository.StageRepository;
@@ -63,6 +65,7 @@ class ApiSecuriteTest {
     @Autowired private EntrepriseRepository entrepriseRepository;
     @Autowired private StageRepository stageRepository;
     @Autowired private ReunionRepository reunionRepository;
+    @Autowired private EtapeProgressionRepository etapeRepository;
 
     private Etudiant yasmine;
     private Etudiant omar;
@@ -270,6 +273,93 @@ class ApiSecuriteTest {
         assertThat(reponse).contains("\"filieres\":[\"Génie logiciel\"]").contains("\"niveaux\":[\"3e année\"]");
     }
 
+    // ---------- Livrable par étape ----------
+
+    @Test
+    void unEtudiantTermineUneEtapeEnJoignantUnLien() throws Exception {
+        EtapeProgression analyse = etape(stageYasmine, "Analyse");
+        String jeton = jeton("yasmine.khelifi@iit.tn", MDP);
+
+        String etape = corps(terminer(stageYasmine, analyse, jeton, "Rapport d'analyse", "https://github.com/yasmine/analyse")
+                .andExpect(status().isOk()).andReturn());
+        assertThat(etape).contains("\"statut\":\"TERMINEE\"");
+
+        String livrables = corps(get("/api/etapes/" + analyse.getId() + "/livrables", jeton)
+                .andExpect(status().isOk()).andReturn());
+        assertThat(livrables).contains("Rapport d'analyse").contains("https://github.com/yasmine/analyse")
+                .contains("\"etapeTitre\":\"Analyse\"");
+        get("/api/etapes/" + analyse.getId() + "/livrables", jeton("karim@iit.tn", MDP)).andExpect(status().isOk());
+    }
+
+    @Test
+    void personneNeLitLesLivrablesDUneEtapeQuiNeLeConcernePas() throws Exception {
+        EtapeProgression etapeOmar = etape(stageOmar, "Analyse");
+
+        get("/api/etapes/" + etapeOmar.getId() + "/livrables", jeton("yasmine.khelifi@iit.tn", MDP))
+                .andExpect(status().isForbidden());
+        get("/api/etapes/" + etapeOmar.getId() + "/livrables", jeton("karim@iit.tn", MDP))
+                .andExpect(status().isForbidden());
+        get("/api/etapes/" + etapeOmar.getId() + "/livrables", jeton("sami@iit.tn", MDP)).andExpect(status().isOk());
+    }
+
+    @Test
+    void unEtudiantNeTerminePasUneEtapeDUnAutreStage() throws Exception {
+        EtapeProgression etapeOmar = etape(stageOmar, "Analyse");
+        String jeton = jeton("yasmine.khelifi@iit.tn", MDP);
+
+        terminer(stageOmar, etapeOmar, jeton, "Intrus", "https://exemple.tn/x").andExpect(status().isForbidden());
+        // son propre stage, mais une étape qui n'est pas la sienne
+        terminer(stageYasmine, etapeOmar, jeton, "Intrus", "https://exemple.tn/x").andExpect(status().isNotFound());
+        assertThat(etapeRepository.findById(etapeOmar.getId()).orElseThrow().getStatut().name()).isEqualTo("A_FAIRE");
+    }
+
+    @Test
+    void unEnseignantNeTerminePasUneEtapeALaPlaceDeLEtudiant() throws Exception {
+        EtapeProgression analyse = etape(stageYasmine, "Analyse");
+
+        terminer(stageYasmine, analyse, jeton("karim@iit.tn", MDP), "Rapport", "https://exemple.tn/x")
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void terminerExigeUnLienOuUnFichierMaisPasLesDeux() throws Exception {
+        EtapeProgression analyse = etape(stageYasmine, "Analyse");
+        String jeton = jeton("yasmine.khelifi@iit.tn", MDP);
+
+        terminer(stageYasmine, analyse, jeton, "Rapport", null).andExpect(status().isConflict());
+        terminer(stageYasmine, analyse, jeton, "Rapport", "pas-un-lien").andExpect(status().isConflict());
+        mockMvc.perform(MockMvcRequestBuilders.multipart("/api/stages/" + stageYasmine.getId() + "/etapes/"
+                                + analyse.getId() + "/terminer")
+                        .file(new MockMultipartFile("fichier", "rapport.pdf", "application/pdf", new byte[]{1, 2, 3}))
+                        .param("lien", "https://exemple.tn/x")
+                        .header(HttpHeaders.AUTHORIZATION, jeton))
+                .andExpect(status().isConflict());
+        assertThat(etapeRepository.findById(analyse.getId()).orElseThrow().getStatut().name()).isEqualTo("A_FAIRE");
+    }
+
+    @Test
+    void leLivrableDUneEtapeNePermetPasDeTerminerUneAutreParLApi() throws Exception {
+        EtapeProgression analyse = etape(stageYasmine, "Analyse");
+        EtapeProgression conception = etape(stageYasmine, "Conception");
+        String jeton = jeton("yasmine.khelifi@iit.tn", MDP);
+        terminer(stageYasmine, analyse, jeton, "Rapport d'analyse", "https://github.com/yasmine/analyse")
+                .andExpect(status().isOk());
+
+        envoyer(MockMvcRequestBuilders.put("/api/etapes/" + conception.getId() + "/avancement"), jeton,
+                "{\"statut\":\"TERMINEE\"}").andExpect(status().isConflict());
+    }
+
+    @Test
+    void uneEtapeValideeNeRecoitPlusDeLivrable() throws Exception {
+        EtapeProgression analyse = etape(stageYasmine, "Analyse");
+        String etudiant = jeton("yasmine.khelifi@iit.tn", MDP);
+        terminer(stageYasmine, analyse, etudiant, "Rapport", "https://exemple.tn/x").andExpect(status().isOk());
+        envoyer(MockMvcRequestBuilders.put("/api/etapes/" + analyse.getId() + "/validation"),
+                jeton("karim@iit.tn", MDP), "{}").andExpect(status().isOk());
+
+        terminer(stageYasmine, analyse, etudiant, "Autre", "https://exemple.tn/y").andExpect(status().isConflict());
+    }
+
     // ---------- Profil et mot de passe ----------
 
     @Test
@@ -342,6 +432,25 @@ class ApiSecuriteTest {
     private ResultActions envoyer(MockHttpServletRequestBuilder requete, String jeton, String json) throws Exception {
         return mockMvc.perform(requete.header(HttpHeaders.AUTHORIZATION, jeton)
                 .contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    private ResultActions terminer(Stage stage, EtapeProgression etape, String jeton, String titre, String lien)
+            throws Exception {
+        var requete = MockMvcRequestBuilders
+                .multipart("/api/stages/" + stage.getId() + "/etapes/" + etape.getId() + "/terminer")
+                .param("titre", titre)
+                .header(HttpHeaders.AUTHORIZATION, jeton);
+        if (lien != null) {
+            requete.param("lien", lien);
+        }
+        return mockMvc.perform(requete);
+    }
+
+    private EtapeProgression etape(Stage stage, String titre) {
+        EtapeProgression e = new EtapeProgression();
+        e.setStage(stage);
+        e.setTitre(titre);
+        return etapeRepository.save(e);
     }
 
     private ResultActions connexion(String email, String motDePasse) throws Exception {

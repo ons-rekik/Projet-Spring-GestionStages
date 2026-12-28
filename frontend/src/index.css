@@ -666,3 +666,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .page-btn[aria-current='page'] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .page-btn:disabled { color: #9aa5bd; border-color: var(--line); cursor: default; }
 .page-points { align-self: center; color: var(--muted); }
+
+/* Boutons des lignes de livrables : jamais coupés, liens « Ouvrir » comme les autres boutons */
+a.btn-mini, .element-suivi a.btn-mini { display: inline-block; text-decoration: none; color: var(--navy); word-break: normal; white-space: nowrap; }
+.ligne-livrable .btn-mini { white-space: nowrap; }
+.ligne-livrable { flex-wrap: wrap; }
+.ligne-livrable .cote-droit { flex: none; }
