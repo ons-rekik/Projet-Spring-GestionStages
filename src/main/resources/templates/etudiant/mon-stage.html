@@ -28,6 +28,18 @@
             </span>
         </div>
 
+        <th:block th:with="s=${soutenances.get(v.stage.id)}">
+            <div class="card mb-3" th:if="${s != null}">
+                <div class="card-header"><i class="bi bi-easel me-2"></i>Ma soutenance</div>
+                <div class="card-body">
+                    <div class="fw-semibold"
+                         th:text="${#temporals.format(s.dateHeure, 'dd/MM/yyyy HH:mm')} + ' · salle ' + ${s.salle} + ' · ' + ${s.dureeMinutes} + ' min'"></div>
+                    <div class="small text-muted"
+                         th:text="'Jury : ' + ${s.encadrantNomComplet} + ', ' + ${s.presidentNomComplet} + ', ' + ${s.rapporteurNomComplet}"></div>
+                </div>
+            </div>
+        </th:block>
+
         <div class="row g-3 mb-3">
             <div class="col-md-4">
                 <div class="tile">

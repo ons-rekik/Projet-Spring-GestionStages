@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Mes soutenances</title>
+</head>
+<body>
+<section>
+    <div class="page-head">
+        <div th:replace="~{fragments/composants :: titre('bi-easel', 'Soutenances', 'Stages prêts et jurys')}"></div>
+    </div>
+
+    <h2 class="h5">Mes stages en cours</h2>
+    <p class="text-muted" th:if="${#lists.isEmpty(enCours)}">Aucun stage en cours.</p>
+    <ul class="list-group mb-4">
+        <li class="list-group-item d-flex justify-content-between align-items-center" th:each="s : ${enCours}">
+            <span><strong th:text="${s.etudiantNomComplet}"></strong> · <span th:text="${s.sujet}"></span></span>
+            <form th:action="@{/enseignant/soutenances/{id}/pret(id=${s.id})}" method="post"
+                  onsubmit="return confirm('Déclarer ce stage prêt pour la soutenance ?');">
+                <button type="submit" class="btn btn-sm btn-primary">Prêt pour la soutenance</button>
+            </form>
+        </li>
+    </ul>
+
+    <h2 class="h5">Mes soutenances</h2>
+    <p class="text-muted" th:if="${#lists.isEmpty(soutenances)}">Aucune soutenance planifiée.</p>
+    <div class="list-group">
+        <div class="list-group-item" th:each="s : ${soutenances}">
+            <div class="fw-semibold" th:text="${s.etudiantNomComplet} + ' · ' + ${s.stageSujet}"></div>
+            <div th:text="${#temporals.format(s.dateHeure, 'dd/MM/yyyy HH:mm')} + ' · salle ' + ${s.salle}"></div>
+            <span class="badge bg-primary"
+                  th:text="${s.encadrantId == moi} ? 'Encadrant' : (${s.presidentId == moi} ? 'Président' : 'Rapporteur')"></span>
+        </div>
+    </div>
+</section>
+</body>
+</html>
