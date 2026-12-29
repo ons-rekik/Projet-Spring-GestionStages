@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Enseignant</title>
+</head>
+<body>
+<section>
+    <div class="page-head">
+        <div class="page-title">
+            <span class="page-ic"><i class="bi bi-person-badge"></i></span>
+            <div>
+                <h1 class="h4 mb-0" th:text="${enseignant.id == null} ? 'Nouvel enseignant' : 'Modifier l\'enseignant'"></h1>
+                <div class="page-sub">Les champs marqués * sont obligatoires</div>
+            </div>
+        </div>
+    </div>
+
+    <form th:action="@{/admin/enseignants}" th:object="${enseignant}" method="post"
+          class="card card-body form-card">
+        <input type="hidden" th:field="*{id}">
+
+        <h2 class="form-section"><i class="bi bi-person"></i>Identité</h2>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="nom" class="form-label">Nom *</label>
+                <input type="text" id="nom" th:field="*{nom}" class="form-control"
+                       th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{nom}"></div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="prenom" class="form-label">Prénom *</label>
+                <input type="text" id="prenom" th:field="*{prenom}" class="form-control"
+                       th:classappend="${#fields.hasErrors('prenom')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{prenom}"></div>
+            </div>
+        </div>
+
+        <h2 class="form-section"><i class="bi bi-shield-lock"></i>Compte de connexion</h2>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="email" class="form-label">Email *</label>
+                <input type="email" id="email" th:field="*{email}" class="form-control"
+                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{email}"></div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="motDePasse" class="form-label">Mot de passe</label>
+                <input type="password" id="motDePasse" th:field="*{motDePasse}" class="form-control"
+                       autocomplete="new-password">
+                <div class="form-text" th:if="${enseignant.id != null}">
+                    Laisser vide pour conserver le mot de passe actuel.
+                </div>
+            </div>
+        </div>
+
+        <h2 class="form-section"><i class="bi bi-diagram-3"></i>Rattachement</h2>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="specialite" class="form-label">Spécialité</label>
+                <input type="text" id="specialite" th:field="*{specialite}" class="form-control">
+            </div>
+
+            <div class="col-md-6">
+                <label for="departement" class="form-label">Département</label>
+                <input type="text" id="departement" th:field="*{departement}" class="form-control">
+            </div>
+
+            <div class="col-md-6">
+                <label for="capaciteMax" class="form-label">Capacité d'encadrement</label>
+                <input type="number" min="1" max="10" id="capaciteMax" th:field="*{capaciteMax}" class="form-control"
+                       placeholder="10 par défaut" th:classappend="${#fields.hasErrors('capaciteMax')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{capaciteMax}"></div>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+            <a th:href="@{/admin/enseignants}" class="btn btn-outline-secondary"><i class="bi bi-x-lg me-1"></i>Annuler</a>
+        </div>
+    </form>
+</section>
+</body>
+</html>

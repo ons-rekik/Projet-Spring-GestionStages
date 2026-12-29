@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Mes étudiants</title>
+</head>
+<body>
+<section>
+    <div class="page-head">
+        <div th:replace="~{fragments/composants :: titre('bi-people', 'Mes étudiants affectés', 'Suivi des stages que vous encadrez')}"></div>
+    </div>
+
+    <form th:action="@{/enseignant/etudiants}" method="get" class="toolbar row g-2">
+        <div class="col-md-5">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+                <select name="enseignantId" class="form-select" onchange="this.form.submit()">
+                    <option value="">-- Choisir un enseignant --</option>
+                    <option th:each="e : ${enseignants}" th:value="${e.id}"
+                            th:text="${e.prenom + ' ' + e.nom}"
+                            th:selected="${enseignantId != null and enseignantId == e.id}"></option>
+                </select>
+            </div>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-eye me-1"></i>Afficher</button>
+        </div>
+    </form>
+
+    <div th:if="${enseignantId == null}" class="alert alert-info">
+        <i class="bi bi-info-circle me-1"></i>
+        Sélectionnez un enseignant pour consulter les étudiants qui lui sont affectés.
+    </div>
+
+    <div th:if="${enseignant != null}">
+        <div class="stage-context">
+            <span><i class="bi bi-person-badge"></i><strong th:text="${enseignant.prenom + ' ' + enseignant.nom}"></strong></span>
+            <span th:if="${enseignant.departement != null}">
+                <i class="bi bi-diagram-3"></i><span th:text="${enseignant.departement}"></span>
+            </span>
+            <span class="badge rounded-pill bg-primary"
+                  th:text="${#lists.size(stages)} + (${#lists.size(stages)} > 1 ? ' étudiants' : ' étudiant')"></span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>Étudiant</th>
+                    <th>Matricule</th>
+                    <th>Filière / Niveau</th>
+                    <th>Email</th>
+                    <th>Sujet du stage</th>
+                    <th>Entreprise</th>
+                    <th>Période</th>
+                    <th>Statut</th>
+                    <th class="text-end">Suivi</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${stages}" th:with="etu=${etudiants[s.etudiantId]}">
+                    <td>
+                        <div class="cell-nom">
+                            <span class="avatar-cell"
+                                  th:text="${#strings.isEmpty(s.etudiantNomComplet) ? '?' : #strings.toUpperCase(#strings.substring(s.etudiantNomComplet, 0, 1))}">A</span>
+                            <span th:text="${s.etudiantNomComplet}"></span>
+                        </div>
+                    </td>
+                    <td th:text="${etu?.matricule}"></td>
+                    <td th:text="${etu?.filiere} + ' / ' + ${etu?.niveau}"></td>
+                    <td th:text="${etu?.email}"></td>
+                    <td class="fw-semibold" th:text="${s.sujet}"></td>
+                    <td th:text="${s.entrepriseNom}"></td>
+                    <td class="text-nowrap">
+                        <span th:text="${s.dateDebut != null ? #temporals.format(s.dateDebut, 'dd/MM/yyyy') : '?'}"></span>
+                        <i class="bi bi-arrow-right text-muted"></i>
+                        <span th:text="${s.dateFin != null ? #temporals.format(s.dateFin, 'dd/MM/yyyy') : '?'}"></span>
+                    </td>
+                    <td><span th:replace="~{fragments/composants :: statutStage(${s.statut})}"></span></td>
+                    <td class="text-end actions">
+                        <a th:href="@{/enseignant/stages/{id}/reunions(id=${s.id})}"
+                           class="btn btn-sm btn-outline-primary"><i class="bi bi-calendar-event me-1"></i>Réunions</a>
+                        <a th:href="@{/enseignant/stages/{id}/observations(id=${s.id})}"
+                           class="btn btn-sm btn-outline-secondary"><i class="bi bi-chat-left-text me-1"></i>Observations</a>
+                        <a th:href="@{/enseignant/stages/{id}/etapes(id=${s.id})}"
+                           class="btn btn-sm btn-outline-success"><i class="bi bi-list-check me-1"></i>Étapes</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(stages)}">
+                    <td colspan="9" class="text-center text-muted py-4">
+                        Aucun étudiant ne vous est affecté pour le moment.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

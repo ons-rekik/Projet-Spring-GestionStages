@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Notifications</title>
+</head>
+<body>
+<section>
+    <div class="page-head">
+        <div th:replace="~{fragments/composants :: titre('bi-bell', 'Notifications', 'Les dernières nouvelles de vos stages')}"></div>
+        <form th:if="${nbNonLues > 0}" th:action="@{/notifications/lues}" method="post">
+            <button type="submit" class="btn btn-outline-primary btn-sm">Tout marquer comme lu</button>
+        </form>
+    </div>
+
+    <p class="text-muted" th:if="${#lists.isEmpty(notifications)}">Aucune notification.</p>
+
+    <div class="list-group">
+        <div class="list-group-item d-flex justify-content-between align-items-center gap-3"
+             th:each="n : ${notifications}" th:classappend="${!n.lue} ? 'list-group-item-warning'">
+            <div>
+                <div th:classappend="${!n.lue} ? 'fw-semibold'" th:text="${n.message}"></div>
+                <div class="small text-muted" th:if="${n.dateCreation != null}"
+                     th:text="${#temporals.format(n.dateCreation, 'dd/MM/yyyy HH:mm')}"></div>
+
+                <a th:if="${n.type.name() == 'DEMANDE_ENCADREMENT'}"
+                   th:href="@{/enseignant/demandes}">Voir mes demandes</a>
+                <a th:if="${n.type.name() == 'ENCADREMENT_REFUSE' and n.stageId != null}"
+                   th:href="@{/admin/affectations/{id}/demandes(id=${n.stageId})}">Proposer d’autres encadrants</a>
+                <a th:if="${(n.type.name() == 'ETAPE_VALIDEE' or n.type.name() == 'CORRECTION_DEMANDEE') and n.stageId != null}"
+                   th:href="@{/etudiant/stages/{id}/avancement(id=${n.stageId})}">Voir mon avancement</a>
+            </div>
+            <form th:if="${!n.lue}" th:action="@{/notifications/{id}/lue(id=${n.id})}" method="post">
+                <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap">Marquer lue</button>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>

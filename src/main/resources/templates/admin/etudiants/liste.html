@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Étudiants</title>
+</head>
+<body>
+<section>
+    <div class="page-head">
+        <div th:replace="~{fragments/composants :: titre('bi-mortarboard', 'Étudiants', 'Comptes et informations des étudiants')}"></div>
+        <a th:href="@{/admin/etudiants/import}" class="btn btn-outline-primary ms-auto">
+            <i class="bi bi-upload me-1"></i>Importer CSV
+        </a>
+        <a th:href="@{/admin/etudiants/nouveau}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Nouvel étudiant
+        </a>
+    </div>
+
+    <form th:action="@{/admin/etudiants}" method="get" class="toolbar row g-2">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" th:value="${q}" class="form-control"
+                       placeholder="Rechercher par nom, prénom, matricule ou filière...">
+            </div>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Rechercher</button>
+            <a th:href="@{/admin/etudiants}" class="btn btn-outline-secondary">Réinitialiser</a>
+        </div>
+    </form>
+
+    <div class="text-muted small mb-2">
+        <span th:text="${#lists.size(etudiants)}">0</span> étudiant(s)
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>Étudiant</th>
+                <th>Matricule</th>
+                <th>Email</th>
+                <th>Filière</th>
+                <th>Niveau</th>
+                <th class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${etudiants}">
+                <td>
+                    <div class="cell-nom">
+                        <span class="avatar-cell"
+                              th:text="${#strings.isEmpty(e.prenom) ? '?' : #strings.toUpperCase(#strings.substring(e.prenom, 0, 1))}">A</span>
+                        <span th:text="${e.prenom + ' ' + e.nom}"></span>
+                    </div>
+                </td>
+                <td th:text="${e.matricule}"></td>
+                <td th:text="${e.email}"></td>
+                <td th:text="${e.filiere}"></td>
+                <td th:text="${e.niveau}"></td>
+                <td class="text-end actions">
+                    <a th:href="@{/admin/etudiants/{id}/modifier(id=${e.id})}"
+                       class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil-square me-1"></i>Modifier</a>
+                    <form th:action="@{/admin/etudiants/{id}/supprimer(id=${e.id})}" method="post"
+                          onsubmit="return confirm('Supprimer cet étudiant ?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(etudiants)}">
+                <td colspan="6" class="text-center text-muted py-4">Aucun étudiant trouvé.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>

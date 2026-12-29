@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Réunions de suivi</title>
+</head>
+<body>
+<section>
+    <div class="page-head">
+        <div th:replace="~{fragments/composants :: titre('bi-calendar-event', 'Réunions de suivi', 'Planification et comptes rendus')}"></div>
+        <a th:replace="~{fragments/composants :: retourEtudiants(${stage})}"></a>
+    </div>
+
+    <div th:replace="~{fragments/composants :: contexteStage(${stage})}"></div>
+
+    <div class="table-responsive mb-4">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>Date</th>
+                <th>Lieu</th>
+                <th>Compte rendu</th>
+                <th class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${reunions}">
+                <td class="text-nowrap">
+                    <i class="bi bi-calendar3 text-muted me-1"></i>
+                    <span th:text="${#temporals.format(r.date, 'dd/MM/yyyy HH:mm')}"></span>
+                </td>
+                <td>
+                    <span th:if="${!#strings.isEmpty(r.lieu)}">
+                        <i class="bi bi-geo-alt text-muted me-1"></i><span th:text="${r.lieu}"></span>
+                    </span>
+                </td>
+                <td th:text="${r.compteRendu}" style="white-space: pre-line;"></td>
+                <td class="text-end actions">
+                    <a th:href="@{/enseignant/stages/{sid}/reunions/{id}/modifier(sid=${stage.id}, id=${r.id})}"
+                       class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil-square me-1"></i>Modifier</a>
+                    <form th:action="@{/enseignant/stages/{sid}/reunions/{id}/supprimer(sid=${stage.id}, id=${r.id})}"
+                          method="post"
+                          onsubmit="return confirm('Supprimer cette réunion ?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(reunions)}">
+                <td colspan="4" class="text-center text-muted py-4">Aucune réunion enregistrée pour ce stage.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <form th:action="@{/enseignant/stages/{sid}/reunions(sid=${stage.id})}" th:object="${reunion}"
+          method="post" class="card card-body">
+        <h2 class="h5 mb-3">
+            <i class="bi bi-calendar-plus me-2"></i><span
+                th:text="${reunion.id == null} ? 'Ajouter une réunion' : 'Modifier la réunion'"></span>
+        </h2>
+        <input type="hidden" th:field="*{id}">
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label for="date" class="form-label">Date et heure *</label>
+                <input type="datetime-local" id="date" th:field="*{date}" class="form-control"
+                       th:classappend="${#fields.hasErrors('date')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{date}"></div>
+            </div>
+
+            <div class="col-md-8">
+                <label for="lieu" class="form-label">Lieu</label>
+                <input type="text" id="lieu" th:field="*{lieu}" class="form-control"
+                       placeholder="Salle, entreprise, visioconférence...">
+            </div>
+
+            <div class="col-md-12">
+                <label for="compteRendu" class="form-label">Compte rendu</label>
+                <textarea id="compteRendu" th:field="*{compteRendu}" rows="4" class="form-control"
+                          th:classappend="${#fields.hasErrors('compteRendu')} ? 'is-invalid'"></textarea>
+                <div class="invalid-feedback" th:errors="*{compteRendu}"></div>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg me-1"></i><span
+                    th:text="${reunion.id == null} ? 'Ajouter' : 'Enregistrer'">Enregistrer</span>
+            </button>
+            <a th:if="${reunion.id != null}" th:href="@{/enseignant/stages/{sid}/reunions(sid=${stage.id})}"
+               class="btn btn-outline-secondary"><i class="bi bi-x-lg me-1"></i>Annuler</a>
+        </div>
+    </form>
+</section>
+</body>
+</html>

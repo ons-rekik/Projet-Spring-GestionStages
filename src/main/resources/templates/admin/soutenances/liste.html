@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Soutenances</title>
+</head>
+<body>
+<section>
+    <div class="page-head">
+        <div th:replace="~{fragments/composants :: titre('bi-easel', 'Soutenances', 'Planification et suivi')}"></div>
+    </div>
+
+    <h2 class="h5">Stages à planifier</h2>
+    <p class="text-muted" th:if="${#lists.isEmpty(aPlanifier)}">Aucun stage à planifier.</p>
+    <ul class="list-group mb-4">
+        <li class="list-group-item d-flex justify-content-between align-items-center" th:each="s : ${aPlanifier}">
+            <span>
+                <strong th:text="${s.etudiantNomComplet}"></strong> · <span th:text="${s.sujet}"></span>
+                <span class="badge bg-warning text-dark ms-2" th:if="${s.statut.name() == 'TERMINE'}">Prêt</span>
+            </span>
+            <a th:href="@{/admin/soutenances/{id}(id=${s.id})}" class="btn btn-sm btn-primary">Planifier</a>
+        </li>
+    </ul>
+
+    <h2 class="h5">Soutenances planifiées</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+            <tr><th>Date</th><th>Salle</th><th>Étudiant</th><th>Jury</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${soutenances}" th:with="statut=${stages.get(s.stageId).statut.name()}">
+                <td th:text="${#temporals.format(s.dateHeure, 'dd/MM/yyyy HH:mm')} + ' (' + ${s.dureeMinutes} + ' min)'"></td>
+                <td th:text="${s.salle}"></td>
+                <td th:text="${s.etudiantNomComplet}"></td>
+                <td class="small">
+                    <div th:text="'Encadrant : ' + ${s.encadrantNomComplet}"></div>
+                    <div th:text="'Président : ' + ${s.presidentNomComplet}"></div>
+                    <div th:text="'Rapporteur : ' + ${s.rapporteurNomComplet}"></div>
+                </td>
+                <td class="text-end">
+                    <th:block th:if="${statut == 'EN_COURS' or statut == 'TERMINE'}">
+                        <a th:href="@{/admin/soutenances/{id}(id=${s.stageId})}"
+                           class="btn btn-sm btn-outline-primary">Modifier</a>
+                        <form th:action="@{/admin/soutenances/{id}/annuler(id=${s.stageId})}" method="post"
+                              class="d-inline" onsubmit="return confirm('Annuler cette soutenance ?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Annuler</button>
+                        </form>
+                    </th:block>
+                    <form th:if="${statut == 'TERMINE'}" method="post" class="d-inline"
+                          th:action="@{/admin/soutenances/{id}/soutenu(id=${s.stageId})}">
+                        <button type="submit" class="btn btn-sm btn-success">Marquer soutenu</button>
+                    </form>
+                    <span th:if="${statut == 'SOUTENU' or statut == 'VALIDE'}" class="badge bg-success">Soutenu</span>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(soutenances)}">
+                <td colspan="5" class="text-center text-muted py-4">Aucune soutenance planifiée.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>

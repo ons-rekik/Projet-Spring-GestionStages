@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Enseignants</title>
+</head>
+<body>
+<section>
+    <div class="page-head">
+        <div th:replace="~{fragments/composants :: titre('bi-person-badge', 'Enseignants', 'Enseignants encadrants et leurs rattachements')}"></div>
+        <a th:href="@{/admin/enseignants/nouveau}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Nouvel enseignant
+        </a>
+    </div>
+
+    <form th:action="@{/admin/enseignants}" method="get" class="toolbar row g-2">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" th:value="${q}" class="form-control"
+                       placeholder="Rechercher par nom, prénom, spécialité ou département...">
+            </div>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Rechercher</button>
+            <a th:href="@{/admin/enseignants}" class="btn btn-outline-secondary">Réinitialiser</a>
+        </div>
+    </form>
+
+    <div class="text-muted small mb-2">
+        <span th:text="${#lists.size(enseignants)}">0</span> enseignant(s)
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>Enseignant</th>
+                <th>Email</th>
+                <th>Spécialité</th>
+                <th>Département</th>
+                <th>Charge</th>
+                <th class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${enseignants}">
+                <td>
+                    <div class="cell-nom">
+                        <span class="avatar-cell"
+                              th:text="${#strings.isEmpty(e.prenom) ? '?' : #strings.toUpperCase(#strings.substring(e.prenom, 0, 1))}">A</span>
+                        <span th:text="${e.prenom + ' ' + e.nom}"></span>
+                    </div>
+                </td>
+                <td th:text="${e.email}"></td>
+                <td th:text="${e.specialite}"></td>
+                <td th:text="${e.departement}"></td>
+                <td th:text="${charges.get(e.id)}"></td>
+                <td class="text-end actions">
+                    <a th:href="@{/admin/enseignants/{id}/modifier(id=${e.id})}"
+                       class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil-square me-1"></i>Modifier</a>
+                    <form th:action="@{/admin/enseignants/{id}/supprimer(id=${e.id})}" method="post"
+                          onsubmit="return confirm('Supprimer cet enseignant ?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(enseignants)}">
+                <td colspan="6" class="text-center text-muted py-4">Aucun enseignant trouvé.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>

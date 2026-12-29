@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Entreprises</title>
+</head>
+<body>
+<section>
+    <div class="page-head">
+        <div th:replace="~{fragments/composants :: titre('bi-building', 'Entreprises d\'accueil', 'Entreprises qui accueillent les stagiaires')}"></div>
+        <a th:href="@{/admin/entreprises/nouveau}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Nouvelle entreprise
+        </a>
+    </div>
+
+    <form th:action="@{/admin/entreprises}" method="get" class="toolbar row g-2">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" th:value="${q}" class="form-control"
+                       placeholder="Rechercher par nom...">
+            </div>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Rechercher</button>
+            <a th:href="@{/admin/entreprises}" class="btn btn-outline-secondary">Réinitialiser</a>
+        </div>
+    </form>
+
+    <div class="text-muted small mb-2">
+        <span th:text="${#lists.size(entreprises)}">0</span> entreprise(s)
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>Entreprise</th>
+                <th>Secteur</th>
+                <th>Adresse</th>
+                <th>Contact</th>
+                <th>Tuteur</th>
+                <th class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${entreprises}">
+                <td class="fw-semibold">
+                    <i class="bi bi-building text-muted me-2"></i><span th:text="${e.nom}"></span>
+                </td>
+                <td th:text="${e.secteur}"></td>
+                <td th:text="${e.adresse}"></td>
+                <td>
+                    <div th:if="${!#strings.isEmpty(e.email)}">
+                        <i class="bi bi-envelope text-muted me-1"></i><span th:text="${e.email}"></span>
+                    </div>
+                    <div th:if="${!#strings.isEmpty(e.telephone)}">
+                        <i class="bi bi-telephone text-muted me-1"></i><span th:text="${e.telephone}"></span>
+                    </div>
+                </td>
+                <td th:text="${e.tuteur}"></td>
+                <td class="text-end actions">
+                    <a th:href="@{/admin/entreprises/{id}/modifier(id=${e.id})}"
+                       class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil-square me-1"></i>Modifier</a>
+                    <form th:action="@{/admin/entreprises/{id}/supprimer(id=${e.id})}" method="post"
+                          onsubmit="return confirm('Supprimer cette entreprise ?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(entreprises)}">
+                <td colspan="6" class="text-center text-muted py-4">Aucune entreprise trouvée.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>

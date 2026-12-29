@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Étudiant</title>
+</head>
+<body>
+<section>
+    <div class="page-head">
+        <div class="page-title">
+            <span class="page-ic"><i class="bi bi-mortarboard"></i></span>
+            <div>
+                <h1 class="h4 mb-0" th:text="${etudiant.id == null} ? 'Nouvel étudiant' : 'Modifier l\'étudiant'"></h1>
+                <div class="page-sub">Les champs marqués * sont obligatoires</div>
+            </div>
+        </div>
+    </div>
+
+    <form th:action="@{/admin/etudiants}" th:object="${etudiant}" method="post"
+          class="card card-body form-card">
+        <input type="hidden" th:field="*{id}">
+
+        <h2 class="form-section"><i class="bi bi-person"></i>Identité</h2>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="nom" class="form-label">Nom *</label>
+                <input type="text" id="nom" th:field="*{nom}" class="form-control"
+                       th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{nom}"></div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="prenom" class="form-label">Prénom *</label>
+                <input type="text" id="prenom" th:field="*{prenom}" class="form-control"
+                       th:classappend="${#fields.hasErrors('prenom')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{prenom}"></div>
+            </div>
+        </div>
+
+        <h2 class="form-section"><i class="bi bi-shield-lock"></i>Compte de connexion</h2>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="email" class="form-label">Email *</label>
+                <input type="email" id="email" th:field="*{email}" class="form-control"
+                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{email}"></div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="motDePasse" class="form-label">Mot de passe</label>
+                <input type="password" id="motDePasse" th:field="*{motDePasse}" class="form-control"
+                       autocomplete="new-password">
+                <div class="form-text" th:if="${etudiant.id != null}">
+                    Laisser vide pour conserver le mot de passe actuel.
+                </div>
+            </div>
+        </div>
+
+        <h2 class="form-section"><i class="bi bi-journal-bookmark"></i>Scolarité</h2>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label for="matricule" class="form-label">Matricule</label>
+                <input type="text" id="matricule" th:field="*{matricule}" class="form-control">
+            </div>
+
+            <div class="col-md-4">
+                <label for="filiere" class="form-label">Filière</label>
+                <select id="filiere" th:field="*{filiere}" class="form-select">
+                    <option value="">-- Choisir --</option>
+                    <option th:each="f : ${niveauxParFiliere.keySet()}" th:value="${f}" th:text="${f}"></option>
+                    <option th:if="${etudiant.filiere != null and etudiant.filiere != '' and !niveauxParFiliere.containsKey(etudiant.filiere)}"
+                            th:value="*{filiere}" th:text="*{filiere}"></option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label for="niveau" class="form-label">Niveau</label>
+                <select id="niveau" th:field="*{niveau}" class="form-select">
+                    <option value="">-- Choisir --</option>
+                    <option th:if="${etudiant.niveau != null and etudiant.niveau != ''}"
+                            th:value="*{niveau}" th:text="*{niveau}"></option>
+                </select>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+            <a th:href="@{/admin/etudiants}" class="btn btn-outline-secondary"><i class="bi bi-x-lg me-1"></i>Annuler</a>
+        </div>
+    </form>
+
+    <script th:inline="javascript">
+        (function () {
+            const niveaux = /*[[${niveauxParFiliere}]]*/ {};
+            const filiere = document.getElementById('filiere');
+            const niveau = document.getElementById('niveau');
+            function remplir(actuel) {
+                const liste = [...(niveaux[filiere.value] || [])];
+                if (actuel && !liste.includes(actuel)) liste.push(actuel);
+                niveau.replaceChildren(new Option('-- Choisir --', ''),
+                    ...liste.map(n => new Option(n, n)));
+                niveau.value = actuel;
+            }
+            remplir(niveau.value);
+            filiere.addEventListener('change', () => remplir(''));
+        })();
+    </script>
+</section>
+</body>
+</html>

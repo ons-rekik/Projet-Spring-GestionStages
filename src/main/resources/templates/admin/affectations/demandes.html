@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Proposer des encadrants</title>
+</head>
+<body>
+<section>
+    <div class="page-head">
+        <div th:replace="~{fragments/composants :: titre('bi-send', 'Proposer des encadrants', 'Chaque enseignant est sollicité si le précédent refuse')}"></div>
+        <a th:href="@{/admin/affectations}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Affectations
+        </a>
+    </div>
+
+    <div th:replace="~{fragments/composants :: contexteStage(${stage})}"></div>
+
+    <form th:if="${peutProposer}"
+          th:action="@{/admin/affectations/{id}/demandes(id=${stage.id})}"
+          method="post" class="card card-body mb-4">
+        <p class="text-muted">Choisissez au moins 2 enseignants, par ordre de préférence.</p>
+
+        <div class="row g-3" id="choix">
+            <div class="col-md-6" th:each="i : ${#numbers.sequence(1, 2)}">
+                <label class="form-label" th:text="'Choix ' + ${i}">Choix</label>
+                <select name="enseignantIds" class="form-select"
+                        th:required="${i == 1 or dejaRefuses.isEmpty()}">
+                    <option value="">-- Choisir --</option>
+                    <option th:each="e : ${enseignants}" th:value="${e.id}"
+                            th:text="${e.prenom + ' ' + e.nom + (dejaRefuses.contains(e.id) ? ' (a refusé)' : '')}"></option>
+                </select>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <button type="button" class="btn btn-outline-primary btn-sm" onclick="ajouterChoix()">
+                <i class="bi bi-plus-lg me-1"></i>Ajouter un enseignant
+            </button>
+        </div>
+
+        <div class="form-check mt-3" th:if="${!dejaRefuses.isEmpty()}">
+            <input type="checkbox" class="form-check-input" id="inclureRefuses"
+                   name="inclureRefuses" value="true">
+            <label class="form-check-label" for="inclureRefuses">
+                Inclure les enseignants qui ont refusé (un seul choix suffit alors)
+            </label>
+        </div>
+
+        <div class="mt-3">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-send me-1"></i>Envoyer
+            </button>
+        </div>
+    </form>
+
+    <div class="alert alert-info" th:if="${!peutProposer}">
+        <span th:if="${enCours}">Une demande est en cours : attendez la réponse des enseignants.</span>
+        <span th:if="${!enCours and stage.encadrantId != null}"
+              th:text="'Ce stage a déjà un encadrant : ' + ${stage.encadrantNomComplet}"></span>
+        <span th:if="${!enCours and stage.encadrantId == null}">Seul un stage en attente peut recevoir des demandes.</span>
+    </div>
+
+    <h2 class="h5">Historique des demandes</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>Tour</th>
+                <th>Choix</th>
+                <th>Enseignant</th>
+                <th>Statut</th>
+                <th>Envoyée le</th>
+                <th>Réponse le</th>
+                <th>Motif du refus</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="d : ${demandes}">
+                <td th:text="${d.tour}"></td>
+                <td th:text="${d.ordre}"></td>
+                <td th:text="${d.enseignantNomComplet}"></td>
+                <td th:switch="${d.statut.name()}">
+                    <span th:case="'EN_FILE'" class="badge bg-secondary">En file d’attente</span>
+                    <span th:case="'EN_ATTENTE'" class="badge bg-warning text-dark">En attente de réponse</span>
+                    <span th:case="'ACCEPTEE'" class="badge bg-success">Acceptée</span>
+                    <span th:case="'REFUSEE'" class="badge bg-danger">Refusée</span>
+                    <span th:case="'ANNULEE'" class="badge bg-light text-dark">Annulée</span>
+                </td>
+                <td th:text="${d.dateEnvoi != null} ? ${#temporals.format(d.dateEnvoi, 'dd/MM/yyyy HH:mm')} : '—'"></td>
+                <td th:text="${d.dateReponse != null} ? ${#temporals.format(d.dateReponse, 'dd/MM/yyyy HH:mm')} : '—'"></td>
+                <td th:text="${d.motifRefus} ?: '—'"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(demandes)}">
+                <td colspan="7" class="text-center text-muted py-4">Aucune demande pour ce stage.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function ajouterChoix() {
+            const liste = document.getElementById('choix');
+            const copie = liste.firstElementChild.cloneNode(true);
+            copie.querySelector('label').textContent = 'Choix ' + (liste.children.length + 1);
+            const select = copie.querySelector('select');
+            select.value = '';
+            select.required = false;
+            liste.appendChild(copie);
+        }
+    </script>
+</section>
+</body>
+</html>

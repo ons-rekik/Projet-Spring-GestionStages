@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/etudiant :: layout(~{::title}, ~{::section}, 'avancement')}">
+<head>
+    <title>Mon avancement</title>
+</head>
+<body>
+<section>
+    <h1 class="h4 mb-1">Avancement de mes travaux</h1>
+    <p class="text-muted">
+        Stage : <strong th:text="${stage.sujet}"></strong> ·
+        Entreprise : <span th:text="${stage.entrepriseNom}"></span>
+    </p>
+
+    <div class="mb-4">
+        <div class="d-flex justify-content-between small text-muted mb-1">
+            <span>
+                <span th:text="${nbValidees}">0</span> étape(s) validée(s) sur
+                <span th:text="${#lists.size(etapes)}">0</span>
+                <span th:if="${nbEnAttente > 0}">
+                    · <span th:text="${nbEnAttente}">0</span> en attente de validation
+                </span>
+            </span>
+            <span th:text="${pourcentageValidees} + ' %'">0 %</span>
+        </div>
+        <div class="progress">
+            <div class="progress-bar bg-success" th:style="'width: ' + ${pourcentageValidees} + '%'"></div>
+            <div class="progress-bar bg-warning" th:style="'width: ' + ${pourcentageEnAttente} + '%'"></div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>Étape</th>
+                <th>Description</th>
+                <th>Statut</th>
+                <th>Validation</th>
+                <th class="text-end">Déclarer</th>
+            </tr>
+            </thead>
+            <tbody>
+            <th:block th:each="e : ${etapes}">
+                <tr>
+                    <td class="fw-semibold" th:text="${e.titre}"></td>
+                    <td th:text="${e.description}"></td>
+                    <td><span th:replace="~{fragments/composants :: statutEtape(${e.statut})}"></span></td>
+                    <td>
+                        <span th:if="${e.validee}" class="text-success fw-semibold">Validée</span>
+                        <span th:if="${!e.validee and e.statut.name() == 'TERMINEE'}"
+                              class="text-muted small">En attente de votre encadrant</span>
+                    </td>
+                    <td class="text-end">
+                        <form th:if="${!e.validee and e.statut.name() != 'EN_COURS'}"
+                              th:action="@{/etudiant/stages/{sid}/avancement/{id}(sid=${stage.id}, id=${e.id})}"
+                              method="post" class="d-inline">
+                            <button type="submit" name="statut" value="EN_COURS"
+                                    class="btn btn-sm btn-outline-primary"
+                                    th:text="${e.statut.name() == 'TERMINEE'} ? 'Rouvrir' : 'Commencer'"></button>
+                        </form>
+                        <button th:if="${!e.validee and e.statut.name() != 'TERMINEE'}" type="button"
+                                class="btn btn-sm btn-outline-success" data-bs-toggle="collapse"
+                                th:attr="data-bs-target='#fin-' + ${e.id}">
+                            <i class="bi bi-check2 me-1"></i>Terminée
+                        </button>
+                        <span th:if="${e.validee}" class="text-muted small">Verrouillée</span>
+                    </td>
+                </tr>
+                <tr th:if="${!e.validee and e.statut.name() != 'TERMINEE'}"
+                    class="collapse" th:id="'fin-' + ${e.id}">
+                    <td colspan="5">
+                        <form th:action="@{/etudiant/stages/{sid}/avancement/{id}(sid=${stage.id}, id=${e.id})}"
+                              method="post" enctype="multipart/form-data" class="card card-body">
+                            <p class="fw-semibold mb-2">Joignez le livrable de cette tâche (un lien ou un fichier)</p>
+                            <label class="form-label">Titre</label>
+                            <input type="text" name="titre" class="form-control mb-2"
+                                   maxlength="150" th:value="${e.titre}">
+                            <label class="form-label">Lien</label>
+                            <input type="url" name="lien" class="form-control mb-2" placeholder="https://...">
+                            <label class="form-label">ou fichier (10 Mo maximum)</label>
+                            <input type="file" name="fichier" class="form-control mb-3"
+                                   accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,.png,.jpg,.jpeg">
+                            <div>
+                                <button type="submit" name="statut" value="TERMINEE" class="btn btn-success">
+                                    Envoyer et terminer la tâche
+                                </button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+            </th:block>
+            <tr th:if="${#lists.isEmpty(etapes)}">
+                <td colspan="5" class="text-center text-muted py-4">Aucune étape définie pour ce stage.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>
